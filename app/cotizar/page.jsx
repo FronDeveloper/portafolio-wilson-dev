@@ -115,7 +115,7 @@ export default function CotizarPage() {
             <FaArrowLeft aria-hidden="true" /> Volver al portafolio
           </Link>
           <a
-            href="https://wa.me/573012821174?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20quiero%20cotizar%20un%20proyecto"
+            href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20quiero%20cotizar%20un%20proyecto"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-sm bg-green-50 border border-green-200 text-green-700 px-3 py-1.5 rounded-lg hover:bg-green-500/20 transition"
@@ -360,7 +360,7 @@ export default function CotizarPage() {
         <p className="text-center text-xs text-tinta-suave mt-8">
           ¿Prefieres hablar directamente?{" "}
           <a
-            href="https://wa.me/573012821174?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20quiero%20cotizar%20un%20proyecto"
+            href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20quiero%20cotizar%20un%20proyecto"
             target="_blank"
             rel="noopener noreferrer"
             className="text-acento underline underline-offset-2 hover:text-acento"

@@ -426,7 +426,7 @@ export default async function ProyectoPage({
               rel="noopener noreferrer"
               className="text-acento underline hover:opacity-80"
             >
-              WhatsApp +57 301 2821174
+              WhatsApp +57 323 6723179
             </a>{" "}
             o{" "}
             <a

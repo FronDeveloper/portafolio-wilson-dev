@@ -53,7 +53,7 @@ export function fechaBogota(ms: number = Date.now()): string {
 
 export interface SolicitudPropuesta {
   nombre: string;
-  whatsapp: string; // normalizado, ej: 573012821174
+  whatsapp: string; // normalizado, ej: 573236723179
   email: string;
   tipo: string;
   presupuesto: string;

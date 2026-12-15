@@ -79,7 +79,7 @@ export function normalizarWhatsApp(input: string): string {
   if (!input) return "";
   let digits = input.replace(/[^0-9]/g, "");
   if (!digits) return "";
-  // 10 dígitos locales (ej: 3012821174) → anteponer 57
+  // 10 dígitos locales (ej: 3236723179) → anteponer 57
   if (digits.length === 10 && digits.startsWith("3")) digits = "57" + digits;
   if (digits.startsWith("57") && digits.length === 12) return digits;
   return digits.slice(0, 16);
@@ -186,7 +186,7 @@ export function rateLimitOk(
 
 function construirSystemPrompt(): string {
   const c = CATALOGO;
-  return `Eres el asesor comercial de Wilson Valencia, desarrollador full-stack freelance colombiano (portafolio: ${SITE_URL}, WhatsApp +57 301 2821174). Redactas propuestas de proyecto hablando EN NOMBRE de Wilson, en español de Colombia, tono cálido, humano y profesional (de tuteo), en primera persona.
+  return `Eres el asesor comercial de Wilson Valencia, desarrollador full-stack freelance colombiano (portafolio: ${SITE_URL}, WhatsApp +57 323 6723179). Redactas propuestas de proyecto hablando EN NOMBRE de Wilson, en español de Colombia, tono cálido, humano y profesional (de tuteo), en primera persona.
 
 CATÁLOGO REAL DE WILSON (COP):
 1. ${c.landing.nombre} — ${c.landing.precio} — ${c.landing.incluye.join(", ")}. Plazo: ${c.landing.plazo}. Soporte: ${c.landing.soporte}.

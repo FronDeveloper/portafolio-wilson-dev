@@ -18,7 +18,7 @@ import Wordmark from "@/components/Wordmark";
  */
 
 const HISTORY_KEY = "alma_propuestas_v1";
-const WHATSAPP = "573012821174";
+const WHATSAPP = "573236723179";
 
 const TIPOS = [
   { id: "landing", label: "Landing / Sitio institucional" },
@@ -138,12 +138,12 @@ ${mdToHtmlBody(md)}
     </table>
     <p style="margin:14px 0 0; font-size:12px; color:#52657E;">
       <strong style="color:#0F294E;">Wilson Valencia</strong> — Desarrollador Full-Stack<br>
-      WhatsApp +57 301 2821174 · wilson.arroyo12@gmail.com
+      WhatsApp +57 323 6723179 · wilson.arroyo12@gmail.com
     </p>
   </div>
   <div style="margin-top:28px; border-top:1px solid #D8E1EC; padding-top:18px;">
     <p style="margin:0; font-size:12px; color:#6B7A90;">
-      Wilson Valencia · WhatsApp +57 301 2821174 ·
+      Wilson Valencia · WhatsApp +57 323 6723179 ·
       <a href="${SITE_URL}" style="color:#52657E;">${SITE_HOST}</a> ·
       <a href="https://cal.com/wvalencia/llamada-inicial" style="color:#52657E;">Agendar 15 min</a>
     </p>

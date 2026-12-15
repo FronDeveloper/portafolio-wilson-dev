@@ -23,7 +23,7 @@ export const SITE_URL =
 /** Dominio sin protocolo, para textos y firmas. */
 export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-export const WHATSAPP_PHONE = "573012821174";
+export const WHATSAPP_PHONE = "573236723179";
 export const CONTACT_EMAIL = "wilson.arroyo12@gmail.com";
 
 /**

@@ -65,7 +65,7 @@ export default function AboutPage() {
                   <p>📍 Medellín, Colombia</p>
                   <p>💻 Trabajo remoto global</p>
                   <p>📧 wilson.arroyo12@gmail.com</p>
-                  <p>📱 +57 301 2821174</p>
+                  <p>📱 +57 323 6723179</p>
                 </div>
                 <a
                   href="/cotizar"

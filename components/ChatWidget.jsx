@@ -31,7 +31,7 @@ import {
   getAttribution,
 } from "@/lib/analytics/meta-events";
 
-const WHATSAPP_PHONE = "573012821174";
+const WHATSAPP_PHONE = "573236723179";
 const STORAGE_KEY = "alma_chat_v2";
 const STORAGE_TTL = 1000 * 60 * 60 * 24 * 7; // 7 días
 const MAX_MENSAJES = 40;

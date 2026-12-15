@@ -214,7 +214,7 @@ Marca esta lista:
 - [ ] 4 historias destacadas: Casos · Precios · Proceso · Testimonios.
 - [ ] Un testimonio real (aunque sea una captura de WhatsApp con permiso).
 - [ ] Píxel de Meta instalado y verificando eventos (ya está el componente; falta comprobar en Events Manager).
-- [ ] Enlace de WhatsApp con mensaje precargado (`wa.me/573012821174?text=...`).
+- [ ] Enlace de WhatsApp con mensaje precargado (`wa.me/573236723179?text=...`).
 - [ ] Página de destino que cargue rápido y se vea bien en móvil (hoy `/cotizar`).
 
 **Cómo pautar sin quemar plata:**

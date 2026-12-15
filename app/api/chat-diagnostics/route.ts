@@ -181,7 +181,7 @@ export async function GET(request: Request) {
     if (!phone || !apikey) {
       result.callmebot = {
         configured: false,
-        nota: "Opcional: aviso por WhatsApp real. El bot gratuito de CallMeBot estuvo sin cupos (callmebot.com). Si consigues tu apikey, configura CALLMEBOT_PHONE (formato +573012821174) y CALLMEBOT_APIKEY.",
+        nota: "Opcional: aviso por WhatsApp real. El bot gratuito de CallMeBot estuvo sin cupos (callmebot.com). Si consigues tu apikey, configura CALLMEBOT_PHONE (formato +573236723179) y CALLMEBOT_APIKEY.",
       };
     } else {
       const reqUrl = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(
@@ -202,7 +202,7 @@ export async function GET(request: Request) {
           ok: false,
           status: res.status,
           respuesta: body,
-          hint: "Verifica CALLMEBOT_PHONE (formato +573012821174, con el +) y CALLMEBOT_APIKEY",
+          hint: "Verifica CALLMEBOT_PHONE (formato +573236723179, con el +) y CALLMEBOT_APIKEY",
         };
       }
     }

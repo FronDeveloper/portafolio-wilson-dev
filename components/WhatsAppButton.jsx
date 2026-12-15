@@ -4,7 +4,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { trackMetaEvent } from "@/lib/analytics/meta-events";
 
 export default function WhatsAppButton() {
-  const phone = "573012821174";
+  const phone = "573236723179";
   const message = "Hola, vi tu portafolio y me interesa trabajar contigo";
 
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;

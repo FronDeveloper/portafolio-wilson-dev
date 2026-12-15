@@ -116,7 +116,7 @@ export default function Faq() {
 
       <div className="text-center mt-8">
         <a
-          href="https://wa.me/573012821174?text=Hola%20Wilson%2C%20tengo%20una%20pregunta%20sobre%20tu%20servicio%20%F0%9F%98%8A"
+          href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20tengo%20una%20pregunta%20sobre%20tu%20servicio%20%F0%9F%98%8A"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-sm text-tinta hover:text-acento transition-colors"

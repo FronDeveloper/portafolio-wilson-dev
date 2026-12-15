@@ -51,7 +51,7 @@ https://indexxel.com/cotizar
 Si prefieres que escriban directo por WhatsApp:
 
 ```text
-https://wa.me/573012821174?text=Hola%20Wilson%2C%20vi%20Indexxel%20y%20quiero%20contarte%20mi%20proyecto
+https://wa.me/573236723179?text=Hola%20Wilson%2C%20vi%20Indexxel%20y%20quiero%20contarte%20mi%20proyecto
 ```
 
 Lo importante: **el mensaje precargado**. Así la persona no tiene que pensar qué

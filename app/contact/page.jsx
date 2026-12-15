@@ -252,7 +252,7 @@ export default function Contact() {
         <div className="mt-10 pt-6 border-t border-borde">
           <h3 className="text-lg font-semibold mb-3">También puedes contactarme directamente:</h3>
           <p className="text-tinta-suave">📧 wilson.arroyo12@gmail.com</p>
-          <p className="text-tinta-suave">💬 WhatsApp: +57 301 2821174</p>
+          <p className="text-tinta-suave">💬 WhatsApp: +57 323 6723179</p>
         </div>
       </section>
     </main>

@@ -21,7 +21,7 @@ import {
 import { BRAND } from "@/lib/brand";
 import { SITE_HOST, SITE_URL } from "@/lib/pricing";
 
-const WILSON_WA = "573012821174";
+const WILSON_WA = "573236723179";
 
 export default function PropuestaReview({ payload, token }) {
   const [texto, setTexto] = useState(payload.p);

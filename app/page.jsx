@@ -227,7 +227,7 @@ export default function Home() {
               Escribirme ahora →
             </Link>
             <a
-              href="https://wa.me/573012821174?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
+              href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
               target="_blank"
               rel="noopener noreferrer"
               className="px-8 py-3 border border-white/20 rounded-xl font-semibold hover:border-white/50 hover:bg-white/5 hover:text-white transition"

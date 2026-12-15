@@ -25,7 +25,7 @@ import {
 } from "@/lib/analytics/meta-events";
 import { PRESUPUESTOS, TIPOS_PROYECTO } from "@/lib/pricing";
 
-const WILSON_WA = "573012821174";
+const WILSON_WA = "573236723179";
 
 function contactoInicial(contacto = "") {
   if (contacto.includes("@")) {

@@ -334,7 +334,7 @@ async function notifyByTelegram(lead: LeadData, origen: Origen): Promise<boolean
 }
 
 async function notifyByCallMeBot(lead: LeadData, origen: Origen): Promise<boolean> {
-  const phone = process.env.CALLMEBOT_PHONE; // formato +573012821174
+  const phone = process.env.CALLMEBOT_PHONE; // formato +573236723179
   const apikey = process.env.CALLMEBOT_APIKEY;
   if (!phone || !apikey) {
     console.log("[Alma] CallMeBot no configurado (CALLMEBOT_PHONE / CALLMEBOT_APIKEY) — sin aviso por WhatsApp");

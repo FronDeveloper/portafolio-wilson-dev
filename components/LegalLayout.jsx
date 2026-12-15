@@ -27,7 +27,7 @@ export default function LegalLayout({ title, updated, children }) {
             <a href="mailto:wilson.arroyo12@gmail.com" className="text-acento underline">
               wilson.arroyo12@gmail.com
             </a>{" "}
-            · WhatsApp +57 301 282 1174
+            · WhatsApp +57 3236723179
           </p>
         </div>
       </div>

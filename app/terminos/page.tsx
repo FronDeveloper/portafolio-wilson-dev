@@ -17,7 +17,7 @@ export default function TerminosPage() {
           Wilson Valencia, desarrollador de software independiente con domicilio
           en Medellín, Colombia. Correo:{" "}
           <a href="mailto:wilson.arroyo12@gmail.com">wilson.arroyo12@gmail.com</a>.
-          WhatsApp: +57 301 282 1174.
+          WhatsApp: +57 3236723179.
         </p>
         <p>
           Estos términos aplican a las cotizaciones, propuestas y servicios de

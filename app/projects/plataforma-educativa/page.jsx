@@ -283,7 +283,7 @@ export default function PlataformaEducativaProject() {
             💼 Ver landing de ventas
           </a>
           <a
-            href="https://wa.me/573012821174?text=Hola%20Wilson,%20me%20interesa%20la%20plataforma%20educativa%20para%20mi%20colegio"
+            href="https://wa.me/573236723179?text=Hola%20Wilson,%20me%20interesa%20la%20plataforma%20educativa%20para%20mi%20colegio"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block px-6 py-3 bg-green-700 text-white rounded-xl font-semibold hover:bg-green-800 transition"
