@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
 import Link from "next/link";
+import Testimonios from "@/components/Testimonios";
 
 export const metadata = {
   title: "Fundación FAEBO — Sitio institucional para fundación social",
@@ -44,6 +45,7 @@ export default function FaeboProject() {
             alt="Fundación FAEBO"
             fill
             sizes="(max-width: 768px) 100vw, 1000px"
+            loading="eager"
             className="object-cover object-top"
           />
         </div>
@@ -71,7 +73,20 @@ export default function FaeboProject() {
           <p className="text-gray-400">
             Diseñé y desarrollé un sitio web claro, accesible y enfocado en
             resaltar el impacto social, mejorando la visibilidad y el contacto
-            con donantes y voluntarios.
+            con donantes y voluntarios. Incluye páginas de proyectos, galería,
+            blog y un canal de donaciones.
+          </p>
+          <p className="text-gray-400 mt-3">
+            El sitio está publicado y en funcionamiento en{" "}
+            <a
+              href="https://fundacionfaebo.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#C2B280] underline hover:opacity-80"
+            >
+              fundacionfaebo.com
+            </a>
+            .
           </p>
         </div>
 
@@ -86,21 +101,14 @@ export default function FaeboProject() {
           </div>
         </div>
 
-        {/* ⚠️ BANNER DE ADVERTENCIA - ELIMINAR CUANDO EL SITIO ESTÉ PUBLICADO */}
-        <div className="bg-yellow-500/10 border border-yellow-500 p-4 rounded-lg mb-6">
-          <p className="text-yellow-400 text-sm">
-            ⚠️ Este sitio está actualmente en fase de despliegue. 
-            El código está completado y funcionando localmente.
-          </p>
-        </div>
-
         <div className="flex gap-4 flex-wrap">
-          {/* 🔁 CUANDO EL SITIO ESTÉ PUBLICADO, REEMPLAZAR href="#"" por la URL real */}
           <a
-            href="#"
-            className="inline-block px-6 py-3 bg-gray-700 text-gray-200 rounded-xl font-semibold cursor-not-allowed"
+            href="https://fundacionfaebo.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block px-6 py-3 bg-[#C2B280] text-black rounded-xl font-semibold hover:opacity-80 transition"
           >
-            🚧 Próximamente disponible
+            🌐 Ver sitio en vivo
           </a>
           <a
             href="https://github.com/FronDeveloper/fundacion-faebo"
@@ -112,6 +120,14 @@ export default function FaeboProject() {
           </a>
         </div>
       </section>
+
+      {/* Testimonios del proyecto — aparece cuando haya uno aprobado */}
+      <Testimonios
+        proyecto="faebo"
+        tema="oscuro"
+        titulo="Lo que dice la fundación"
+        descripcion="Testimonios publicados solo con autorización del cliente."
+      />
 
       {/* CTA de cierre — P1 del informe: los casos terminaban sin siguiente paso */}
       <section className="border-t border-gray-800 mt-14 pt-10 pb-16 text-center">
@@ -135,6 +151,15 @@ export default function FaeboProject() {
             Escríbeme directo
           </a>
         </div>
+        <p className="text-gray-500 text-xs mt-6">
+          ¿Desarrollé este proyecto para ti?{" "}
+          <Link
+            href="/testimonios?proyecto=faebo"
+            className="text-[#C2B280] underline hover:opacity-80"
+          >
+            Deja tu testimonio
+          </Link>
+        </p>
       </section>
     </main>
   );

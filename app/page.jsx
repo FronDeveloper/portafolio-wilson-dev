@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import Link from "next/link";
 import SeccionPrecios from "@/components/SeccionPrecios";
 import Faq from "@/components/Faq";
+import Testimonios from "@/components/Testimonios";
+import { TESTIMONIOS } from "@/lib/testimonios";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -182,24 +184,31 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Nota honesta sobre testimonios */}
-        <div className="bg-superficie border border-borde rounded-xl p-5 flex gap-4 items-start">
-          <span className="text-xl flex-shrink-0">💬</span>
-          <div>
-            <p className="text-sm font-semibold text-tinta mb-1">
-              ¿Buscas referencias directas?
-            </p>
-            <p className="text-xs text-tinta-suave leading-relaxed">
-              Estoy construyendo mi base de clientes activamente. Si quieres hablar con alguien
-              que haya trabajado conmigo o ver el código fuente de cualquier proyecto,{" "}
-              <a href="/cotizar" className="text-acento hover:underline font-medium">
-                escríbeme directamente
-              </a>{" "}
-              y lo coordino sin problema.
-            </p>
+        {/* Nota honesta sobre testimonios — solo mientras no haya uno aprobado */}
+        {TESTIMONIOS.length === 0 && (
+          <div className="bg-superficie border border-borde rounded-xl p-5 flex gap-4 items-start">
+            <span className="text-xl flex-shrink-0">💬</span>
+            <div>
+              <p className="text-sm font-semibold text-tinta mb-1">
+                ¿Buscas referencias directas?
+              </p>
+              <p className="text-xs text-tinta-suave leading-relaxed">
+                Estoy construyendo mi base de clientes activamente. Si quieres hablar con alguien
+                que haya trabajado conmigo o ver el código fuente de cualquier proyecto,{" "}
+                <a href="/cotizar" className="text-acento hover:underline font-medium">
+                  escríbeme directamente
+                </a>{" "}
+                y lo coordino sin problema.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </section>
+
+      {/* TESTIMONIOS — solo aparece cuando hay uno aprobado en lib/testimonios.ts */}
+      <Testimonios
+        descripcion="Testimonios de clientes reales, publicados solo con su autorización."
+      />
 
       {/* PRECIOS — moneda automática: Colombia ve COP, resto del mundo USD */}
       <SeccionPrecios />

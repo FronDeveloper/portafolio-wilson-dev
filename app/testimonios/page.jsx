@@ -1,16 +1,26 @@
 "use client";
 
 import Navbar from "@/components/Navbar";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 
 /**
  * /testimonios — los clientes reales de Wilson pueden dejar su opinión.
  * NADA se publica automático: el testimonio llega por correo a Wilson,
  * él lo revisa y solo se publica con su aprobación y el permiso dado.
+ *
+ * Acepta ?proyecto=ID (ej. ?proyecto=faebo) para que el cliente deje el
+ * testimonio sobre un proyecto concreto y el correo llegue con ese contexto.
  */
 
-export default function TestimoniosPage() {
+function FormularioTestimonio() {
+  const searchParams = useSearchParams();
+  const proyectoId = searchParams.get("proyecto") || "";
+  const proyectoInfo = PROYECTOS_CON_TESTIMONIOS[proyectoId] || null;
+  const proyecto = proyectoInfo ? proyectoId : "";
+
   const [formData, setFormData] = useState({
     nombre: "",
     cargo: "",
@@ -43,7 +53,7 @@ export default function TestimoniosPage() {
       const response = await fetch("/api/testimonios", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, consent }),
+        body: JSON.stringify({ ...formData, consent, proyecto }),
       });
 
       if (response.ok) {
@@ -81,6 +91,28 @@ export default function TestimoniosPage() {
           Nada se publica automático: Wilson revisa cada testimonio
           personalmente y solo lo publica con tu permiso y tu nombre.
         </p>
+
+        {proyectoInfo && (
+          <div className="bg-superficie border border-borde rounded-xl p-5 mb-8">
+            <p className="text-sm text-tinta">
+              Estás dejando un testimonio sobre{" "}
+              <strong>{proyectoInfo.nombre}</strong>.
+            </p>
+            {proyectoInfo.url && (
+              <p className="text-xs text-tinta-suave mt-1">
+                Sitio publicado:{" "}
+                <a
+                  href={proyectoInfo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-acento underline hover:opacity-80"
+                >
+                  {proyectoInfo.url.replace(/^https?:\/\//, "")}
+                </a>
+              </p>
+            )}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           {/* Honeypot anti-bots (P0-4): los humanos no lo ven. Si un bot lo
@@ -214,5 +246,25 @@ export default function TestimoniosPage() {
         )}
       </section>
     </main>
+  );
+}
+
+export default function TestimoniosPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="text-tinta min-h-screen">
+          <Navbar />
+          <div className="px-8 md:px-20 py-20 max-w-3xl mx-auto">
+            <h1 className="text-4xl md:text-5xl font-bold mb-6">
+              Deja tu <span className="text-acento">testimonio</span>
+            </h1>
+            <p className="text-tinta-suave">Cargando formulario…</p>
+          </div>
+        </main>
+      }
+    >
+      <FormularioTestimonio />
+    </Suspense>
   );
 }

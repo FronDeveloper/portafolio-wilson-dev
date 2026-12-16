@@ -145,14 +145,14 @@ export default function Projects({ headingLevel = "h2" }) {
         <ProjectCard
           headingLevel={cardHeading}
           title="Fundación FAEBO"
-          description="Plataforma web institucional para visibilizar impacto social."
+          description="Sitio institucional publicado para una fundación social colombiana: proyectos, galería, blog y donaciones."
           problem="La fundación no tenía presencia digital ni canal de contacto eficiente."
-          solution="Creé un sitio institucional claro, accesible y enfocado en generar confianza para donantes."
+          solution="Creé un sitio institucional claro, accesible y enfocado en generar confianza para donantes. Está en vivo en fundacionfaebo.com."
           tech="HTML / CSS / JS"
           link="/projects/faebo"
           image="/images/faebo.jpg"
-          status="proximamente"
-          liveUrl={null}
+          status="completado"
+          liveUrl="https://fundacionfaebo.com"
           metrics={[
             { value: "1°", label: "Presencia digital" },
             { value: "100%", label: "Accesible" },

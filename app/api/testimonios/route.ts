@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { rateLimitOk } from "@/lib/propuestas";
+import { PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +71,9 @@ export async function POST(request: Request) {
         ? body.testimonio.trim().slice(0, 800)
         : "";
     const consent = body.consent === true;
+    const proyectoRaw = texto(body.proyecto, 40);
+    const proyecto = PROYECTOS_CON_TESTIMONIOS[proyectoRaw] ? proyectoRaw : "";
+    const proyectoInfo = proyecto ? PROYECTOS_CON_TESTIMONIOS[proyecto] : null;
 
     if (!nombre || !testimonio) {
       return NextResponse.json(
@@ -110,11 +114,25 @@ export async function POST(request: Request) {
     const fecha = new Date().toLocaleString("es-CO", {
       timeZone: "America/Bogota",
     });
+    const fechaISO = new Date().toLocaleDateString("en-CA", {
+      timeZone: "America/Bogota",
+    });
+
+    // Bloque TypeScript listo para pegar en lib/testimonios.ts (previo commit).
+    const snippet = `  {
+    nombre: ${JSON.stringify(nombre)},
+    cargo: ${JSON.stringify(cargo)},
+    texto: ${JSON.stringify(testimonio)},${proyecto ? `\n    proyecto: ${JSON.stringify(proyecto)},` : ""}
+    fecha: ${JSON.stringify(fechaISO)},
+  },`;
 
     const { error } = await resend.emails.send({
       from,
       to: [to],
-      subject: `⭐ Nuevo testimonio para revisar — ${nombre.replace(/[\r\n]+/g, " ")}`,
+      subject: `⭐ Nuevo testimonio para revisar — ${nombre.replace(
+        /[\r\n]+/g,
+        " "
+      )}${proyectoInfo ? ` (${proyectoInfo.nombre})` : ""}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #0B0B0B; padding: 40px; border-radius: 12px;">
           <div style="text-align: center; margin-bottom: 30px;">
@@ -131,6 +149,9 @@ export async function POST(request: Request) {
               <tr><td style="padding: 8px 0; color: #888;">Cargo / empresa:</td><td style="padding: 8px 0; color: #fff;">${
                 cargo ? escapeHtml(cargo) : "No indicó"
               }</td></tr>
+              <tr><td style="padding: 8px 0; color: #888;">Proyecto:</td><td style="padding: 8px 0; color: #fff;">${
+                proyectoInfo ? escapeHtml(proyectoInfo.nombre) : "General (sin proyecto indicado)"
+              }</td></tr>
             </table>
           </div>
 
@@ -139,6 +160,19 @@ export async function POST(request: Request) {
             <p style="color: #aaa; font-size: 14px; line-height: 1.7; white-space: pre-wrap;">${escapeHtml(
               testimonio
             )}</p>
+          </div>
+
+          <div style="background: #111; border: 1px solid #333; border-radius: 8px; padding: 25px; margin-bottom: 20px;">
+            <h2 style="color: #fff; font-size: 18px; margin-bottom: 10px;">📌 Bloque listo para publicar</h2>
+            <p style="color: #888; font-size: 12px; line-height: 1.6; margin-bottom: 12px;">
+              Si decides publicarlo, copia este bloque al final del arreglo
+              <code style="color: #C2B280;">TESTIMONIOS</code> en
+              <code style="color: #C2B280;">lib/testimonios.ts</code>, haz commit y push.
+              Aparecerá en la home y en la página del proyecto.
+            </p>
+            <pre style="background: #0B0B0B; border: 1px solid #222; border-radius: 6px; padding: 15px; color: #C2B280; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin: 0;">${escapeHtml(
+              snippet
+            )}</pre>
           </div>
 
           <div style="text-align: center; margin-top: 30px;">
