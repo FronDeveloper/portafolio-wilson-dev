@@ -54,6 +54,9 @@ export interface Hito {
   descripcion: string;
   estado: EstadoHito;
   fecha: string;
+  /** Nombre que dejó el cliente al aprobar la etapa (vacío = sin aprobar). */
+  aprobadoPor: string;
+  aprobadoEn: string;
   orden: number;
 }
 
@@ -163,6 +166,8 @@ async function ensureSchema(pool: PgPool): Promise<void> {
       descripcion TEXT NOT NULL DEFAULT '',
       estado TEXT NOT NULL DEFAULT 'pendiente',
       fecha TEXT NOT NULL DEFAULT '',
+      aprobado_por TEXT NOT NULL DEFAULT '',
+      aprobado_en TIMESTAMPTZ,
       orden INTEGER NOT NULL DEFAULT 0
     );
 
@@ -194,6 +199,10 @@ async function ensureSchema(pool: PgPool): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS hitos_proyecto_idx ON hitos (proyecto_id, orden);
     CREATE INDEX IF NOT EXISTS pagos_proyecto_idx ON pagos (proyecto_id, orden);
+
+    -- Migración para bases creadas antes de la aprobación del cliente.
+    ALTER TABLE hitos ADD COLUMN IF NOT EXISTS aprobado_por TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hitos ADD COLUMN IF NOT EXISTS aprobado_en TIMESTAMPTZ;
   `);
   _schemaReady = true;
 }
@@ -213,6 +222,10 @@ function mapHito(r: Record<string, unknown>): Hito {
     descripcion: String(r.descripcion || ""),
     estado: ESTADOS_HITO.includes(estado) ? estado : "pendiente",
     fecha: String(r.fecha || ""),
+    aprobadoPor: String(r.aprobado_por || ""),
+    aprobadoEn: r.aprobado_en
+      ? new Date(r.aprobado_en as string).toISOString()
+      : "",
     orden: Number(r.orden) || 0,
   };
 }
@@ -314,7 +327,8 @@ async function adjuntarHitosYPagos(
   const ids = proyectos.map((p) => Number(p.id));
   const [hitosRes, pagosRes] = await Promise.all([
     pool.query(
-      `SELECT id, proyecto_id, titulo, descripcion, estado, fecha, orden
+      `SELECT id, proyecto_id, titulo, descripcion, estado, fecha,
+              aprobado_por, aprobado_en, orden
        FROM hitos WHERE proyecto_id = ANY($1::bigint[]) ORDER BY orden, id`,
       [ids]
     ),
@@ -473,15 +487,20 @@ export async function actualizarHito(
     const pool = await getPool();
     if (!pool) return null;
     await ensureSchema(pool);
+    const estado = data.estado && ESTADOS_HITO.includes(data.estado)
+      ? data.estado
+      : "pendiente";
     const { rowCount } = await pool.query(
-      `UPDATE hitos SET titulo=$2, descripcion=$3, estado=$4, fecha=$5 WHERE id=$1`,
+      // Si la etapa deja de estar completada, la aprobación del cliente ya no aplica.
+      `UPDATE hitos SET titulo=$2, descripcion=$3, estado=$4, fecha=$5,
+         aprobado_por = CASE WHEN $4 = 'completado' THEN aprobado_por ELSE '' END,
+         aprobado_en = CASE WHEN $4 = 'completado' THEN aprobado_en ELSE NULL END
+       WHERE id=$1`,
       [
         id,
         data.titulo.slice(0, 160),
         (data.descripcion || "").slice(0, 1000),
-        data.estado && ESTADOS_HITO.includes(data.estado)
-          ? data.estado
-          : "pendiente",
+        estado,
         (data.fecha || "").slice(0, 10),
       ]
     );
@@ -502,6 +521,63 @@ export async function eliminarHito(id: number): Promise<boolean | null> {
   } catch (err) {
     console.error("[Proyectos] Error al eliminar hito:", err);
     return false;
+  }
+}
+
+export type ResultadoAprobacion =
+  | { estado: "ok"; proyecto: string; hito: string; cliente: string }
+  | { estado: "ya_aprobado" }
+  | { estado: "no_encontrado" }
+  | { estado: "no_completado" }
+  | { estado: "sin_db" }
+  | { estado: "error" };
+
+/**
+ * El cliente aprueba una etapa ya completada desde su enlace privado.
+ * El token del proyecto es la única credencial; solo se aprueba lo que
+ * Indexxel marcó como completado y una sola vez.
+ */
+export async function aprobarHitoPorToken(
+  token: string,
+  hitoId: number,
+  nombre: string
+): Promise<ResultadoAprobacion> {
+  try {
+    const pool = await getPool();
+    if (!pool) return { estado: "sin_db" };
+    await ensureSchema(pool);
+
+    const { rows } = await pool.query(
+      `SELECT h.id, h.titulo, h.estado, h.aprobado_en, p.nombre AS proyecto
+       FROM hitos h
+       JOIN proyectos p ON p.id = h.proyecto_id
+       WHERE p.token = $1 AND h.id = $2
+       LIMIT 1`,
+      [token, hitoId]
+    );
+    if (rows.length === 0) return { estado: "no_encontrado" };
+
+    const fila = rows[0];
+    if (String(fila.estado) !== "completado") return { estado: "no_completado" };
+    if (fila.aprobado_en) return { estado: "ya_aprobado" };
+
+    const cliente = nombre.replace(/\s+/g, " ").trim().slice(0, 80);
+    const { rowCount } = await pool.query(
+      `UPDATE hitos SET aprobado_por=$2, aprobado_en=now()
+       WHERE id=$1 AND aprobado_en IS NULL`,
+      [hitoId, cliente]
+    );
+    if ((rowCount ?? 0) === 0) return { estado: "ya_aprobado" };
+
+    return {
+      estado: "ok",
+      proyecto: String(fila.proyecto || ""),
+      hito: String(fila.titulo || ""),
+      cliente,
+    };
+  } catch (err) {
+    console.error("[Proyectos] Error al aprobar hito:", err);
+    return { estado: "error" };
   }
 }
 

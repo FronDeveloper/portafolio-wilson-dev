@@ -24,6 +24,8 @@ interface Hito {
   descripcion: string;
   estado: EstadoHito;
   fecha: string;
+  aprobadoPor?: string;
+  aprobadoEn?: string;
 }
 
 interface Pago {
@@ -282,7 +284,7 @@ export default function PanelProyectosPage() {
               🗂
             </div>
             <h1 className="text-tinta text-xl font-semibold">Portal de clientes</h1>
-            <p className="text-tinta-suave text-sm mt-1">Acceso privado de Wilson</p>
+            <p className="text-tinta-suave text-sm mt-1">Acceso privado de Indexxel</p>
           </div>
           {session === "checking" ? (
             <p className="text-center text-tinta-suave text-sm">Verificando sesión…</p>
@@ -450,8 +452,8 @@ function Proyectos({
     <div>
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="text-tinta-suave text-xs">
-          Comparte el enlace de cada proyecto con tu cliente: ve avances, hitos
-          y pagos sin crear cuenta.
+          Comparte el enlace de cada proyecto con tu cliente: ve avances, hitos,
+          pagos y aprueba las etapas completadas sin crear cuenta.
         </p>
         <button
           onClick={() => setCreando((v) => !v)}
@@ -948,6 +950,12 @@ function Hitos({
                 {h.titulo}
                 {h.fecha ? (
                   <span className="text-tinta-suave"> · {fechaCorta(h.fecha)}</span>
+                ) : null}
+                {h.aprobadoEn ? (
+                  <span className="block text-[10px] text-emerald-700 mt-0.5">
+                    ✓ Aprobado por {h.aprobadoPor || "el cliente"} ·{" "}
+                    {new Date(h.aprobadoEn).toLocaleDateString("es-CO")}
+                  </span>
                 ) : null}
               </span>
               <select

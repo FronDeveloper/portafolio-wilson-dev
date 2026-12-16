@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AprobarHito from "@/components/AprobarHito";
 import {
   ETIQUETA_HITO,
   ETIQUETA_PROYECTO,
@@ -14,10 +15,10 @@ import { CONTACT_EMAIL, SITE_HOST, WHATSAPP_PHONE } from "@/lib/pricing";
 /**
  * /proyecto/[token] — Portal privado del cliente.
  *
- * Wilson crea el proyecto en /panel/proyectos y comparte el enlace.
- * El cliente ve avances, hitos y el estado de sus pagos. El token es
- * la única credencial: por eso la página es noindex y no se enlaza
- * desde el sitio público.
+ * Indexxel crea el proyecto en /panel/proyectos y comparte el enlace.
+ * El cliente ve avances, hitos y el estado de sus pagos, y aprueba las
+ * etapas completadas. El token es la única credencial: por eso la página
+ * es noindex y no se enlaza desde el sitio público.
  */
 
 export const runtime = "nodejs";
@@ -71,6 +72,17 @@ function fechaLegible(valor: string): string {
   });
 }
 
+function fechaHoraLegible(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("es-CO", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Bogota",
+  });
+}
+
 export default async function ProyectoPage({
   params,
 }: {
@@ -102,7 +114,7 @@ export default async function ProyectoPage({
     config.banco || config.numeroCuenta || config.titular
   );
   const whatsapp = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-    `Hola Wilson, te escribo por el proyecto "${proyecto.nombre}" 👋`
+    `Hola, te escribo por el proyecto "${proyecto.nombre}" 👋`
   )}`;
 
   return (
@@ -113,13 +125,13 @@ export default async function ProyectoPage({
           <Link
             href="/"
             className="flex items-center gap-2.5 group"
-            title="Wilson Valencia — inicio"
+            title="Indexxel — inicio"
           >
             <span className="w-9 h-9 rounded-lg bg-acento text-white font-extrabold text-sm flex items-center justify-center">
-              WV
+              IX
             </span>
             <span className="text-sm font-semibold text-tinta group-hover:text-acento transition">
-              Wilson Valencia
+              Indexxel
             </span>
           </Link>
           <span className="text-[11px] text-tinta-suave border border-borde rounded-full px-3 py-1">
@@ -203,7 +215,7 @@ export default async function ProyectoPage({
           {totalHitos === 0 ? (
             <div className="bg-superficie border border-borde rounded-2xl p-6 text-center">
               <p className="text-tinta-suave text-sm">
-                Aún no hay etapas publicadas. Wilson las irá agregando a medida
+                Aún no hay etapas publicadas. Las iremos agregando a medida
                 que avance el trabajo.
               </p>
             </div>
@@ -248,6 +260,18 @@ export default async function ProyectoPage({
                         <p className="text-tinta-suave text-[11px] mt-1.5">
                           {fechaLegible(hito.fecha)}
                         </p>
+                      ) : null}
+                      {hito.aprobadoEn ? (
+                        <p className="text-emerald-700 text-[11px] mt-1.5">
+                          ✓ Aprobada por {hito.aprobadoPor} el{" "}
+                          {fechaHoraLegible(hito.aprobadoEn)}
+                        </p>
+                      ) : hito.estado === "completado" ? (
+                        <AprobarHito
+                          token={proyecto.token}
+                          hitoId={hito.id}
+                          titulo={hito.titulo}
+                        />
                       ) : null}
                     </div>
                   </li>
@@ -419,7 +443,7 @@ export default async function ProyectoPage({
         {/* Pie */}
         <footer className="border-t border-borde pt-6 mt-10">
           <p className="text-tinta-suave text-xs leading-relaxed">
-            ¿Dudas sobre tu proyecto? Escríbele a Wilson:{" "}
+            ¿Dudas sobre tu proyecto? Escríbenos:{" "}
             <a
               href={whatsapp}
               target="_blank"
@@ -437,8 +461,8 @@ export default async function ProyectoPage({
             </a>
           </p>
           <p className="text-tinta-suave text-[11px] mt-3">
-            Este enlace es privado: no lo compartas públicamente. Wilson Valencia
-            · Desarrollador Full-Stack ·{" "}
+            Este enlace es privado: no lo compartas públicamente. Indexxel ·
+            Desarrollo de software a la medida ·{" "}
             <Link href="/" className="text-acento underline hover:opacity-80">
               {SITE_HOST}
             </Link>
