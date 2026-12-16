@@ -316,7 +316,7 @@ export default function CotizarPage() {
                 className="mt-0.5 h-4 w-4 accent-acento shrink-0"
               />
               <span>
-                Autorizo a Wilson Valencia a tratar mis datos para responder
+                Autorizo a Indexxel a tratar mis datos para responder
                 esta solicitud, conforme a la{" "}
                 <Link href="/privacidad" className="text-acento underline">
                   política de privacidad

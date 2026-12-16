@@ -455,7 +455,7 @@ export default function ChatWidget() {
                 className="w-full mb-2 flex items-center justify-center gap-2 text-[11px] text-tinta hover:text-tinta border border-borde hover:border-[#25D366]/50 rounded-lg py-2 transition"
               >
                 <FaWhatsapp className="text-[#25D366]" aria-hidden="true" />
-                ¿Prefieres hablar con Wilson? Escríbele por WhatsApp
+                ¿Prefieres hablar con alguien del equipo? Escríbe por WhatsApp
               </button>
               <div className="flex items-center gap-2">
                 <input
