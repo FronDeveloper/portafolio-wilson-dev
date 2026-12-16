@@ -5,7 +5,7 @@ import Link from "next/link";
 export const metadata = {
   title: "FlowBill — Sistema de gestión y facturación para agencias",
   description:
-    "¿Tu agencia gestiona proyectos en Excel y facturas en Word? Mira cómo construí FlowBill: sistema SaaS completo con Kanban, facturación con IVA y portal del cliente en Next.js y Supabase.",
+    "¿Tu agencia gestiona proyectos en Excel y facturas en Word? Mira cómo construimos FlowBill: sistema SaaS completo con Kanban, facturación con IVA y portal del cliente en Next.js y Supabase.",
   keywords: [
     "sistema de gestión proyectos next.js",
     "software facturación agencias colombia",
@@ -126,7 +126,7 @@ export default function FlowBillProject() {
               🟢 La solución
             </h2>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Desarrollé un sistema completo que centraliza todo: desde que
+              Desarrollamos un sistema completo que centraliza todo: desde que
               llega un cliente hasta que se cobra la factura. Incluye un portal
               independiente donde el cliente ve el avance de su proyecto en
               tiempo real y aprueba entregables sin salir de la plataforma.

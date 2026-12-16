@@ -8,7 +8,7 @@ import { BRAND } from "@/lib/brand";
 
 const ENLACES = [
   { href: "/", label: "Inicio" },
-  { href: "/about", label: "Sobre mí" },
+  { href: "/about", label: "Sobre Indexxel" },
   { href: "/projects", label: "Proyectos" },
   { href: "/ventachat", label: "VentaChat" },
   { href: "/contact", label: "Contacto" },

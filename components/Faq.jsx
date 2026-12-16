@@ -55,14 +55,14 @@ const FAQS = [
     a: `${CAPACIDADES_PAGO.resumen} ${CAPACIDADES_PAGO.proceso} El proveedor final depende del país y de la cuenta que uses; por eso lo confirmamos antes de implementar. ${CAPACIDADES_PAGO.limite}`,
   },
   {
-    q: "¿Trabajas solo con clientes de Colombia?",
-    a: `No. Trabajo 100% remoto con clientes de cualquier país. La comunicación es directa por WhatsApp o videollamada, y para clientes internacionales los precios se manejan en USD (desde ${formatearUSD(
+    q: "¿Atienden solo a clientes de Colombia?",
+    a: `No. Trabajamos 100% remoto con clientes de cualquier país. La comunicación es directa por WhatsApp o videollamada, y para clientes internacionales los precios se manejan en USD (desde ${formatearUSD(
       LANDING.desde.usd
     )} USD una landing), con el mismo estándar de calidad y entrega.`,
   },
   {
     q: "¿Qué necesito para empezar?",
-    a: "Solo una conversación. Cuéntame tu idea por WhatsApp o por el formulario de cotización, y en menos de 24 horas recibes una propuesta inicial con alcance, plazo e inversión claros. No necesitas tener nada técnico resuelto: de eso me encargo yo.",
+    a: "Solo una conversación. Cuéntanos tu idea por WhatsApp o por el formulario de cotización, y en menos de 24 horas recibes una propuesta inicial con alcance, plazo e inversión claros. No necesitas tener nada técnico resuelto: de eso nos encargamos nosotros.",
   },
 ];
 
@@ -116,13 +116,13 @@ export default function Faq() {
 
       <div className="text-center mt-8">
         <a
-          href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20tengo%20una%20pregunta%20sobre%20tu%20servicio%20%F0%9F%98%8A"
+          href="https://wa.me/573236723179?text=Hola%2C%20tengo%20una%20pregunta%20sobre%20el%20servicio%20%F0%9F%98%8A"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-sm text-tinta hover:text-acento transition-colors"
         >
           <FaWhatsapp className="text-[#25D366]" />
-          ¿Otra duda? Escríbeme por WhatsApp y la resuelvo hoy mismo
+          ¿Otra duda? Escríbenos por WhatsApp y la resolvemos hoy mismo
         </a>
       </div>
     </section>

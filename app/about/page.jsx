@@ -51,7 +51,7 @@ export default function AboutPage() {
               <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden border border-acento/30 shadow-lg mx-auto md:mx-0">
                 <Image
                   src="/profile.jpg"
-                  alt="Wilson Valencia"
+                  alt="Fundador de Indexxel"
                   fill
                   sizes="(max-width: 768px) 256px, 320px"
                   className="object-cover"
@@ -71,7 +71,7 @@ export default function AboutPage() {
                   href="/cotizar"
                   className="inline-block mt-4 w-full text-center px-4 py-2 bg-acento text-white font-semibold rounded-xl hover:opacity-80 transition"
                 >
-                  Contáctame
+                  Contáctanos
                 </a>
               </div>
             </motion.div>
@@ -84,32 +84,31 @@ export default function AboutPage() {
               className="space-y-6"
             >
               <h1 className="text-3xl md:text-4xl font-bold">
-                Sobre <span className="text-acento">mí</span>
+                Sobre <span className="text-acento">Indexxel</span>
               </h1>
 
               {/* CAMBIO 4: párrafo humanizado */}
               <div className="space-y-4 text-tinta-suave leading-relaxed">
                 <p>
-                  Soy Wilson Valencia, desarrollador full-stack con base en
-                  Medellín, Colombia. Me dedico a construir aplicaciones web
-                  que resuelven problemas reales de negocio — desde sistemas
-                  de gestión empresarial hasta e-commerce y dashboards con
-                  inteligencia artificial.
+                  Indexxel es un estudio de desarrollo de software con base en
+                  Medellín, Colombia. Construimos aplicaciones web que resuelven
+                  problemas reales de negocio — desde sistemas de gestión
+                  empresarial hasta e-commerce y dashboards con inteligencia
+                  artificial.
                 </p>
 
                 <p>
-                  Empecé en el desarrollo por curiosidad gracias a un amigo que me mostró este mundo, y me quedé porque
-                  me apasiona el momento en que una idea se convierte en algo
-                  que la gente realmente usa. Trabajo principalmente con
-                  Next.js, TypeScript y Supabase, aunque lo que más me
-                  interesa no es el stack sino entender el problema antes de
-                  escribir la primera línea de código.
+                  El estudio nació por curiosidad: entender cómo una idea se
+                  convierte en algo que la gente realmente usa. Trabajamos
+                  principalmente con Next.js, TypeScript y Supabase, aunque lo
+                  que más nos interesa no es el stack sino entender el problema
+                  antes de escribir la primera línea de código.
                 </p>
 
                 <p>
-                  Ofrezco servicios de desarrollo freelance a empresas y
-                  personas que necesitan software a medida — no plantillas.
-                  Si tienes un proyecto en mente, me interesa escucharlo.
+                  Trabajamos con empresas y personas que necesitan software a
+                  medida — no plantillas. Si tienes un proyecto en mente, nos
+                  interesa escucharlo.
                 </p>
               </div>
 
@@ -142,7 +141,7 @@ export default function AboutPage() {
             className="mt-20"
           >
             <h2 className="text-2xl font-semibold mb-8 text-center">
-              Tecnologías que <span className="text-acento">domino</span>
+              Tecnologías que <span className="text-acento">usamos</span>
             </h2>
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {skills.map((skill, index) => (
@@ -175,7 +174,7 @@ export default function AboutPage() {
             className="mt-16 text-center"
           >
             <p className="text-tinta-suave mb-4">
-              ¿Tienes un proyecto en mente o quieres saber más sobre mi trabajo?
+              ¿Tienes un proyecto en mente o quieres saber más sobre nuestro trabajo?
             </p>
             <a
               href="/cotizar"

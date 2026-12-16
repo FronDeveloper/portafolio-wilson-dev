@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Proyectos y casos de estudio",
   description:
-    "Proyectos reales de Wilson Valencia: FlowBill (SaaS de gestión), tiendas online con pasarelas colombianas, dashboards y apps publicadas en Google Play.",
+    "Proyectos reales de Indexxel: FlowBill (SaaS de gestión), tiendas online con pasarelas colombianas, dashboards y apps publicadas en Google Play.",
   alternates: { canonical: "/projects" },
   openGraph: {
     images: ["/og-indexxel.png"],

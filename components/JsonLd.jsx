@@ -36,9 +36,9 @@ export default function JsonLd() {
         "@id": `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: BRAND.name,
-        description: `${BRAND.name} — desarrollo de software a la medida en Colombia. Portafolio de Wilson Valencia, desarrollador full-stack freelance.`,
+        description: `${BRAND.name} - desarrollo de software a la medida en Colombia. Portafolio de Indexxel, estudio de desarrollo de software.`,
         inLanguage: "es-CO",
-        publisher: { "@id": `${SITE_URL}/#persona` },
+        publisher: { "@id": `${SITE_URL}/#servicio` },
       },
       {
         "@type": "Person",
@@ -46,9 +46,9 @@ export default function JsonLd() {
         name: "Wilson Valencia",
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/profile.jpg`,
-        jobTitle: "Desarrollador Full-Stack Freelance",
+        jobTitle: "Fundador de Indexxel",
         description:
-          "Desarrollador full-stack freelance en Colombia. Sistemas de gestión, SaaS, e-commerce y aplicaciones web con Next.js, TypeScript y Supabase.",
+          "Fundador de Indexxel, estudio de desarrollo de software en Colombia. Sistemas de gestión, SaaS, e-commerce y aplicaciones web con Next.js, TypeScript y Supabase.",
         email: `mailto:${CONTACT_EMAIL}`,
         sameAs: [
           "https://github.com/FronDeveloper",

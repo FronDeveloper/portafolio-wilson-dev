@@ -40,7 +40,7 @@ const SUGERENCIAS = [
   "Quiero una landing page",
   "¿Precio de una tienda online?",
   "Necesito una app a medida",
-  "Hablar con Wilson",
+  "Hablar con el equipo",
 ];
 
 /** @typedef {{ role: "user" | "assistant", content: string }} Mensaje */
@@ -177,7 +177,7 @@ export default function ChatWidget() {
 
       const respuesta =
         data?.reply ||
-        "Uy, tuve un problemita técnico. ¿Me lo repites? O escríbele directo a Wilson por WhatsApp 👇";
+        "Uy, tuvimos un problemita técnico. ¿Me lo repites? O escríbenos directo por WhatsApp 👇";
       setMensajes([...nuevos, { role: "assistant", content: respuesta }]);
 
       if (data?.leadCaptured) {
@@ -205,7 +205,7 @@ export default function ChatWidget() {
         {
           role: "assistant",
           content:
-            "No pude conectarme 😕. Intenta de nuevo o escríbele a Wilson por WhatsApp, él responde rapidísimo.",
+            "No pudimos conectarnos 😕. Intenta de nuevo o escríbenos por WhatsApp, respondemos rapidísimo.",
         },
       ]);
     } finally {
@@ -215,8 +215,8 @@ export default function ChatWidget() {
 
   const whatsappDirecto = () => {
     const saludo = lead.nombre
-      ? `Hola Wilson! Soy ${lead.nombre}, acabo de hablar con Alma en tu portafolio 👋`
-      : "Hola Wilson! Vi tu portafolio y quiero hablar de mi proyecto 👋";
+      ? `Hola! Soy ${lead.nombre}, acabo de hablar con Alma en el portafolio de Indexxel 👋`
+      : "Hola! Vi el portafolio de Indexxel y quiero hablar de mi proyecto 👋";
     window.open(
       `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(saludo)}`,
       "_blank",
@@ -339,7 +339,7 @@ export default function ChatWidget() {
                   </p>
                   <p className="text-tinta-suave text-xs leading-relaxed">
                     Cuéntame qué necesitas para tu proyecto y te orientaré con
-                    los precios y servicios de Wilson.
+                    los precios y servicios de Indexxel.
                   </p>
                 </div>
               )}
@@ -378,10 +378,10 @@ export default function ChatWidget() {
               {leadState === "saved" && (
                 <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
                   <p className="text-green-700 text-sm font-semibold mb-1">
-                    ✅ Wilson ya recibió tu mensaje
+                    ✅ Recibimos tu mensaje
                   </p>
                   <p className="text-tinta text-xs mb-3">
-                    Te escribirá al contacto que dejaste.
+                    Te escribiremos al contacto que dejaste.
                   </p>
                   <button
                     onClick={() => setShowPropuesta(true)}
@@ -399,7 +399,7 @@ export default function ChatWidget() {
                     onClick={whatsappDirecto}
                     className="w-full border border-[#25D366]/50 text-[#25D366] hover:bg-[#25D366]/10 font-semibold text-xs py-2.5 rounded-lg transition flex items-center justify-center gap-1.5"
                   >
-                    <FaWhatsapp aria-hidden="true" /> Hablar con Wilson ahora
+                    <FaWhatsapp aria-hidden="true" /> Hablar por WhatsApp ahora
                   </button>
                 </div>
               )}
@@ -488,7 +488,7 @@ export default function ChatWidget() {
                 <FaLock className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   Si dejas tu contacto, la conversación se envía por correo a
-                  Wilson para responderte.{" "}
+                  Indexxel para responderte.{" "}
                   <Link href="/privacidad" className="underline hover:text-acento">
                     Privacidad
                   </Link>

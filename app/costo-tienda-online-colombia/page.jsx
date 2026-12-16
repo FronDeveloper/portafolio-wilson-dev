@@ -17,7 +17,7 @@ const CTA_COTIZAR =
   "/cotizar?utm_source=seo-tienda-online&utm_medium=pagina&utm_campaign=tienda-online-precio";
 
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-  "Hola Wilson, vi la guía de precios y quiero cotizar una tienda online"
+  "Hola, vi la guía de precios y quiero cotizar una tienda online"
 )}`;
 
 const FACTORES = [
@@ -250,7 +250,7 @@ export default function CostoTiendaOnline() {
               ¿Hablamos de tu tienda?
             </h2>
             <p className="text-[#52657E] mb-3 max-w-md mx-auto text-sm">
-              Cuéntame qué vendes y te doy una cotización clara en menos de 24
+              Cuéntanos qué vendes y te damos una cotización clara en menos de 24
               horas, sin compromiso.
             </p>
             <p className="text-[#0F294E] text-sm font-semibold mb-8">

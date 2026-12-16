@@ -70,7 +70,7 @@ export default function InsightAIDashboardProject() {
         <div className="mb-10">
           <h2 className="text-2xl font-semibold mb-3">Solución implementada</h2>
           <p className="text-gray-400">
-            Desarrollé un dashboard intuitivo con gráficos interactivos, gestión de inventario en tiempo real,
+            Desarrollamos un dashboard intuitivo con gráficos interactivos, gestión de inventario en tiempo real,
             análisis de ventas por período y categorías, y un chatbot con IA que responde preguntas sobre el negocio.
             Incluye autenticación segura, gestión de clientes y exportación de reportes.
           </p>

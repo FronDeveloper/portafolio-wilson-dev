@@ -72,7 +72,7 @@ export default function Contact() {
         const data = await response.json().catch(() => null);
         setError(
           data?.error ||
-            "Hubo un error. Por favor intenta de nuevo o escríbeme por WhatsApp."
+            "Hubo un error. Por favor intenta de nuevo o escríbenos por WhatsApp."
         );
       }
     } catch (err) {
@@ -95,7 +95,7 @@ export default function Contact() {
         </h1>
 
         <p className="text-tinta-suave mb-6 text-lg">
-          ¿Tienes una idea o proyecto? Escríbeme y trabajemos juntos.
+          ¿Tienes una idea o proyecto? Escríbenos y trabajemos juntos.
         </p>
 
         <div className="bg-superficie p-4 rounded-lg mb-8 border border-borde">
@@ -103,7 +103,7 @@ export default function Contact() {
             📩 <strong>Respuesta garantizada en menos de 24 horas</strong>
           </p>
           <p className="text-tinta-suave text-sm mt-1">
-            Cuéntame sobre tu proyecto y te daré una cotización inicial sin compromiso.
+            Cuéntanos sobre tu proyecto y te daremos una cotización inicial sin compromiso.
           </p>
         </div>
 
@@ -184,7 +184,7 @@ export default function Contact() {
               onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
               disabled={loading}
               className={inputClass}
-              placeholder="Cuéntame sobre tu proyecto..."
+              placeholder="Cuéntanos sobre tu proyecto..."
             />
           </div>
 
@@ -225,7 +225,7 @@ export default function Contact() {
         {success && (
           <div className="bg-green-50 border border-green-500 p-4 rounded-lg mt-6">
             <p className="text-green-700">
-              ✅ ¡Mensaje enviado correctamente! Te responderé en menos de 24 horas.
+              ✅ ¡Mensaje enviado correctamente! Te responderemos en menos de 24 horas.
             </p>
           </div>
         )}
@@ -233,7 +233,7 @@ export default function Contact() {
         {error && (
           <div className="bg-red-500/10 border border-red-500 p-4 rounded-lg mt-6">
             <p className="text-red-700">
-              ❌ {error} Si prefieres, escríbeme directamente a wilson.arroyo12@gmail.com
+              ❌ {error} Si prefieres, escríbenos directamente a wilson.arroyo12@gmail.com
             </p>
           </div>
         )}
@@ -244,7 +244,7 @@ export default function Contact() {
           </h2>
           <p className="text-tinta text-sm mb-4">
             Agenda una llamada de 15 minutos: revisamos qué necesitas, si te
-            puedo ayudar y qué sigue. Sin compromiso.
+            podemos ayudar y qué sigue. Sin compromiso.
           </p>
           <AgendarLlamada ubicacion="contacto" />
         </div>

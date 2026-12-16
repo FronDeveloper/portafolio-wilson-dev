@@ -69,7 +69,7 @@ export default function EcommerceProject() {
         <div className="mb-10">
           <h2 className="text-2xl font-semibold mb-3">Solución implementada</h2>
           <p className="text-gray-400">
-            Desarrollé un ecommerce completo con Next.js, Tailwind CSS y pasarela de pago.
+            Desarrollamos un ecommerce completo con Next.js, Tailwind CSS y pasarela de pago.
             El sitio permite navegación por categorías, filtro de productos, carrito persistente
             y checkout optimizado para móviles.
           </p>

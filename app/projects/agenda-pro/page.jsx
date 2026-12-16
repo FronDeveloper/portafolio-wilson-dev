@@ -5,7 +5,7 @@ import Link from "next/link";
 export const metadata = {
   title: "AgendaPro — Sistema de citas online para negocios",
   description:
-    "¿Recibes reservas por WhatsApp y se te cruzan las citas? Así construí AgendaPro: sistema de agendamiento con calendario, notificaciones automáticas por email y WhatsApp. Next.js y Supabase.",
+    "¿Recibes reservas por WhatsApp y se te cruzan las citas? Así construimos AgendaPro: sistema de agendamiento con calendario, notificaciones automáticas por email y WhatsApp. Next.js y Supabase.",
   keywords: [
     "sistema de citas online colombia",
     "software agendamiento negocios",
@@ -71,7 +71,7 @@ export default function AgendaProProject() {
         <div className="mb-10">
           <h2 className="text-2xl font-semibold mb-3">Solución implementada</h2>
           <p className="text-gray-400">
-            Desarrollé un sistema completo con calendario interactivo (día/semana/mes), portal de reservas
+            Desarrollamos un sistema completo con calendario interactivo (día/semana/mes), portal de reservas
             público con disponibilidad en tiempo real, dashboard de administración para gestionar servicios
             y staff, y sistema de notificaciones automáticas por email y WhatsApp con recordatorios.
           </p>

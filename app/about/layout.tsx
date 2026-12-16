@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sobre mí — Desarrollador Full-Stack",
+  title: "Sobre Indexxel — Desarrollo de software a medida",
   description:
-    "Soy Wilson Valencia, desarrollador full-stack freelance en Medellín, Colombia. Especializado en Next.js, TypeScript y Supabase. Disponible para proyectos de software a medida.",
+    "Indexxel es un estudio de desarrollo de software en Medellín, Colombia. Construimos aplicaciones web a medida con Next.js, TypeScript y Supabase. Abiertos a nuevos proyectos.",
   keywords: [
-    "wilson valencia desarrollador",
-    "desarrollador freelance medellín",
-    "programador full-stack colombia",
-    "next.js typescript supabase colombia",
-    "desarrollo software freelance",
+    "indexxel",
+    "estudio de desarrollo medellín",
+    "desarrollo de software colombia",
+    "aplicaciones web a medida",
+    "next.js typescript supabase",
   ],
   openGraph: {
     images: ["/og-indexxel.png"],
-    title: "Sobre mí — Desarrollador Full-Stack",
+    title: "Sobre Indexxel — Desarrollo de software a medida",
     description:
-      "Desarrollador full-stack en Medellín. Construyo aplicaciones web a medida con Next.js, TypeScript y Supabase. Disponible para proyectos.",
+      "Estudio de desarrollo de software en Medellín. Construimos aplicaciones web a medida con Next.js, TypeScript y Supabase.",
     url: "/about",
   },
   alternates: {

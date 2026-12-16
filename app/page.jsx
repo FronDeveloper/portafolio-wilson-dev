@@ -67,12 +67,12 @@ export default function Home() {
       {/* CÓMO TRABAJO */}
       <HowIWork />
 
-      {/* ¿POR QUÉ TRABAJAR CONMIGO? */}
+      {/* ¿POR QUÉ TRABAJAR CON INDEXEL? */}
       <section className="px-8 md:px-20 py-16 max-w-5xl mx-auto">
         <h2 className="text-3xl font-semibold mb-10 text-center">
           ¿Por qué trabajar{" "}
           <span className="texto-gradiente-clara">
-            conmigo?
+            con Indexxel?
           </span>
         </h2>
         <div className="grid md:grid-cols-3 gap-6">
@@ -80,12 +80,12 @@ export default function Home() {
             {
               icon: "🎯",
               title: "Enfoque en resultados",
-              desc: "Primero entiendo tu problema, luego propongo la solución técnica. No al revés.",
+              desc: "Primero entendemos tu problema, luego proponemos la solución técnica. No al revés.",
             },
             {
               icon: "💬",
               title: "Comunicación directa",
-              desc: "Sin intermediarios. Hablas directamente con quien construye tu producto.",
+              desc: "Sin intermediarios. Hablas directamente con quienes construyen tu producto.",
             },
             {
               icon: "🔒",
@@ -161,7 +161,7 @@ export default function Home() {
             {
               metric: "24h",
               label: "Tiempo de respuesta",
-              desc: "Todos mis proyectos y propuestas tienen respuesta garantizada en menos de 24 horas hábiles.",
+              desc: "Todos los proyectos y propuestas tienen respuesta garantizada en menos de 24 horas hábiles.",
               tag: "Compromiso real",
               icon: "⚡",
               color: "from-orange-500/10 to-orange-500/5 border-orange-500/20",
@@ -193,8 +193,8 @@ export default function Home() {
                 ¿Buscas referencias directas?
               </p>
               <p className="text-xs text-tinta-suave leading-relaxed">
-                Estoy construyendo mi base de clientes activamente. Si quieres hablar con alguien
-                que haya trabajado conmigo o ver el código fuente de cualquier proyecto,{" "}
+                Estamos construyendo nuestra base de clientes activamente. Si quieres hablar con alguien
+                que haya trabajado con nosotros o ver el código fuente de cualquier proyecto,{" "}
                 <a href="/cotizar" className="text-acento hover:underline font-medium">
                   escríbeme directamente
                 </a>{" "}
@@ -236,7 +236,7 @@ export default function Home() {
               Escribirme ahora →
             </Link>
             <a
-              href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
+              href="https://wa.me/573236723179?text=Hola%2C%20vi%20el%20portafolio%20de%20Indexxel%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
               target="_blank"
               rel="noopener noreferrer"
               className="px-8 py-3 border border-white/20 rounded-xl font-semibold hover:border-white/50 hover:bg-white/5 hover:text-white transition"

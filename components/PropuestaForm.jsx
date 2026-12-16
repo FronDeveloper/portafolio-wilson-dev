@@ -256,7 +256,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
 
               <div>
                 <label htmlFor="prop-detalles" className="block text-tinta text-xs mb-1.5">
-                  Cuéntame tu proyecto
+                  Cuéntanos tu proyecto
                 </label>
                 <textarea
                   id="prop-detalles"

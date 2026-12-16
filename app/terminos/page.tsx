@@ -4,7 +4,7 @@ import { SITE_HOST } from "@/lib/pricing";
 export const metadata = {
   title: "Términos y condiciones del servicio",
   description:
-    "Condiciones de cotización, contratación, pagos, entregas, soporte y propiedad intelectual de los servicios de desarrollo de Wilson Valencia.",
+    "Condiciones de cotización, contratación, pagos, entregas, soporte y propiedad intelectual de los servicios de desarrollo de Indexxel.",
   alternates: { canonical: "/terminos" },
 };
 
@@ -14,8 +14,8 @@ export default function TerminosPage() {
       <section>
         <h2>1. Quién presta el servicio</h2>
         <p>
-          Wilson Valencia, desarrollador de software independiente con domicilio
-          en Medellín, Colombia. Correo:{" "}
+          Indexxel, operado por Wilson Valencia, desarrollador de software con
+          domicilio en Medellín, Colombia. Correo:{" "}
           <a href="mailto:wilson.arroyo12@gmail.com">wilson.arroyo12@gmail.com</a>.
           WhatsApp: +57 3236723179.
         </p>
@@ -140,12 +140,12 @@ export default function TerminosPage() {
         <p>
           El código y los entregables desarrollados se transfieren al cliente una
           vez recibido el pago total, salvo que la propuesta indique otra cosa.
-          Wilson conserva el derecho de reutilizar conocimientos, componentes
+          Indexxel conserva el derecho de reutilizar conocimientos, componentes
           genéricos y librerías de su autoría que no contengan información
           confidencial del cliente.
         </p>
         <p>
-          Wilson puede incluir el proyecto en su portafolio y mostrar capturas o
+          Indexxel puede incluir el proyecto en su portafolio y mostrar capturas o
           una descripción general, salvo que exista un acuerdo de confidencialidad
           o una solicitud expresa del cliente.
         </p>
@@ -156,7 +156,7 @@ export default function TerminosPage() {
         <p>
           Cuando el proyecto requiera pasarelas de pago, el cliente es responsable
           de la titularidad de la cuenta, del cumplimiento de los requisitos del
-          proveedor y de la aprobación comercial. Wilson investiga, implementa y
+          proveedor y de la aprobación comercial. Indexxel investiga, implementa y
           prueba la integración, pero no puede garantizar la aprobación de la
           cuenta ni el comportamiento de servicios externos.
         </p>
@@ -179,7 +179,7 @@ export default function TerminosPage() {
           Cualquiera de las partes puede terminar el proyecto por escrito. Si el
           cliente cancela, se factura el trabajo ejecutado hasta la fecha y el
           anticipo no es reembolsable cuando ya se inició la ejecución, salvo
-          acuerdo distinto. Si Wilson cancela sin causa imputable al cliente,
+          acuerdo distinto. Si Indexxel cancela sin causa imputable al cliente,
           devolverá la parte proporcional del anticipo no ejecutada.
         </p>
       </section>
@@ -206,7 +206,7 @@ export default function TerminosPage() {
       <section>
         <h2>14. Cambios</h2>
         <p>
-          Puedo actualizar estos términos para reflejar cambios en los servicios
+          Podemos actualizar estos términos para reflejar cambios en los servicios
           o en la ley. La versión aplicable a un proyecto es la aceptada al
           momento de contratar.
         </p>

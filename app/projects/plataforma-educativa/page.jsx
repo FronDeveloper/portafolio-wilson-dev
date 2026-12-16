@@ -177,7 +177,7 @@ export default function PlataformaEducativaProject() {
               🟢 La solución
             </h2>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Desarrollé una plataforma multi-institución completa: cada
+              Desarrollamos una plataforma multi-institución completa: cada
               colegio tiene su propia URL con colores, logo y datos
               personalizables sin tocar código. Incluye 6 roles de usuario
               (super admin, rector, coordinador, docente, estudiante, padre),

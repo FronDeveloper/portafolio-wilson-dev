@@ -10,7 +10,7 @@ import { testimoniosDe, PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 export default function Testimonios({
   proyecto = null,
   headingLevel = "h2",
-  titulo = "Lo que dicen quienes han trabajado conmigo",
+  titulo = "Lo que dicen quienes han trabajado con nosotros",
   descripcion = null,
   tema = "claro",
 }) {

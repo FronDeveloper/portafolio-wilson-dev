@@ -75,7 +75,7 @@ export default function VentaChatAIProject() {
         <div className="mb-10">
           <h2 className="text-2xl font-semibold mb-3">Solución implementada</h2>
           <p className="text-gray-400">
-            Construí un bot que conecta WhatsApp directamente (Baileys) con un cerebro híbrido:
+            Construimos un bot que conecta WhatsApp directamente (Baileys) con un cerebro híbrido:
             reglas deterministas para saludos, menús y cortesías, e IA (Groq · GPT-OSS 120B) para
             todo lo demás, con el contexto del negocio inyectado en el prompt del sistema. Las
             conversaciones se guardan en Supabase (Postgres) para auditoría y métricas, y el cliente

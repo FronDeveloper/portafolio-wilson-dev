@@ -5,7 +5,7 @@ import { SITE_HOST } from "@/lib/pricing";
 export const metadata = {
   title: "Política de privacidad y tratamiento de datos",
   description:
-    "Cómo Wilson Valencia recolecta, usa y protege tus datos personales, y cómo ejercer tus derechos conforme a la Ley 1581 de 2012 de Colombia.",
+    "Cómo Indexxel (Wilson Valencia) recolecta, usa y protege tus datos personales, y cómo ejercer tus derechos conforme a la Ley 1581 de 2012 de Colombia.",
   alternates: { canonical: "/privacidad" },
 };
 
@@ -15,8 +15,8 @@ export default function PrivacidadPage() {
       <section>
         <h2>1. Responsable del tratamiento</h2>
         <p>
-          Wilson Valencia, desarrollador de software independiente con domicilio
-          en Medellín, Colombia. Correo:{" "}
+          Indexxel, operado por Wilson Valencia, desarrollador de software con
+          domicilio en Medellín, Colombia. Correo:{" "}
           <a href="mailto:wilson.arroyo12@gmail.com">wilson.arroyo12@gmail.com</a>.
           WhatsApp: +57 3236723179.
         </p>
@@ -27,7 +27,7 @@ export default function PrivacidadPage() {
       </section>
 
       <section>
-        <h2>2. Qué datos recolecto</h2>
+        <h2>2. Qué datos recolectamos</h2>
         <ul>
           <li>
             <strong>Datos de contacto:</strong> nombre, correo electrónico y
@@ -41,7 +41,7 @@ export default function PrivacidadPage() {
           <li>
             <strong>Conversaciones con Alma:</strong> los mensajes que escribes en
             el chat. Se guardan en el almacenamiento local de tu navegador y, si
-            dejas tu contacto, se envían por correo a Wilson junto con el aviso
+            dejas tu contacto, se envían por correo a Indexxel junto con el aviso
             del lead.
           </li>
           <li>
@@ -51,14 +51,14 @@ export default function PrivacidadPage() {
           </li>
         </ul>
         <p>
-          No solicito datos sensibles (salud, biometría, origen étnico,
+          No solicitamos datos sensibles (salud, biometría, origen étnico,
           convicciones políticas o religiosas, datos financieros completos). No
-          pido contraseñas ni claves de acceso de tus plataformas.
+          pedimos contraseñas ni claves de acceso de tus plataformas.
         </p>
       </section>
 
       <section>
-        <h2>3. Para qué los uso</h2>
+        <h2>3. Para qué los usamos</h2>
         <ul>
           <li>Responder tu solicitud y preparar una propuesta comercial.</li>
           <li>Comunicarme contigo por correo o WhatsApp sobre el proyecto.</li>
@@ -67,16 +67,16 @@ export default function PrivacidadPage() {
           <li>Prevenir abuso, spam y accesos no autorizados.</li>
         </ul>
         <p>
-          No vendo tus datos ni los uso para enviarte publicidad de terceros.
+          No vendemos tus datos ni los usamos para enviarte publicidad de terceros.
         </p>
       </section>
 
       <section>
         <h2>4. Base legal y autorización</h2>
         <p>
-          Trato tus datos con tu autorización previa, expresa e informada, que
+          Tratamos tus datos con tu autorización previa, expresa e informada, que
           otorgas al marcar la casilla de consentimiento en los formularios o al
-          dejar tu contacto en el chat. También puedo tratarlos para cumplir
+          dejar tu contacto en el chat. También podemos tratarlos para cumplir
           obligaciones legales o contractuales cuando corresponda, conforme a la
           Ley 1581 de 2012 y al Decreto 1377 de 2013 de Colombia.
         </p>
@@ -85,7 +85,7 @@ export default function PrivacidadPage() {
       <section>
         <h2>5. Con quién se comparten</h2>
         <p>
-          Para operar el sitio uso proveedores que actúan como encargados del
+          Para operar el sitio usamos proveedores que actúan como encargados del
           tratamiento o responsables independientes:
         </p>
         <ul>
@@ -109,13 +109,13 @@ export default function PrivacidadPage() {
         <p>
           Algunos de estos proveedores pueden almacenar datos fuera de Colombia.
           En esos casos se aplican sus políticas y salvaguardas contractuales.
-          También puedo revelar información si una autoridad competente lo
+          También podemos revelar información si una autoridad competente lo
           exige.
         </p>
       </section>
 
       <section>
-        <h2>6. Cuánto tiempo los conservo</h2>
+        <h2>6. Cuánto tiempo los conservamos</h2>
         <ul>
           <li>
             <strong>Solicitudes y leads:</strong> hasta 2 años desde el último
@@ -163,21 +163,21 @@ export default function PrivacidadPage() {
           ante la Superintendencia de Industria y Comercio (SIC).
         </p>
         <p>
-          Para ejercerlos escríbeme a{" "}
+          Para ejercerlos escríbenos a{" "}
           <a href="mailto:wilson.arroyo12@gmail.com">
             wilson.arroyo12@gmail.com
           </a>{" "}
           con el asunto “Derechos de datos”, indicando tu nombre y el derecho que
-          deseas ejercer. Responderé en los términos legales aplicables.
+          deseas ejercer. Responderemos en los términos legales aplicables.
         </p>
       </section>
 
       <section>
         <h2>9. Seguridad</h2>
         <p>
-          Aplico medidas razonables de seguridad técnica y organizativa para
-          proteger la información. Ningún sistema es infalible: si detecto un
-          incidente que afecte tus datos, te informaré y tomaré las medidas
+          Aplicamos medidas razonables de seguridad técnica y organizativa para
+          proteger la información. Ningún sistema es infalible: si detectamos un
+          incidente que afecte tus datos, te informaremos y tomaremos las medidas
           necesarias.
         </p>
       </section>
@@ -186,14 +186,14 @@ export default function PrivacidadPage() {
         <h2>10. Menores de edad</h2>
         <p>
           El sitio está dirigido a personas mayores de 18 años con capacidad para
-          contratar. No recolecto conscientemente datos de menores.
+          contratar. No recolectamos conscientemente datos de menores.
         </p>
       </section>
 
       <section>
         <h2>11. Cambios a esta política</h2>
         <p>
-          Puedo actualizar esta política para reflejar cambios en el sitio o en
+          Podemos actualizar esta política para reflejar cambios en el sitio o en
           la ley. La versión vigente es la publicada en esta página, con su fecha
           de actualización.
         </p>

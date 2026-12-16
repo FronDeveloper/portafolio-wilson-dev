@@ -14,21 +14,21 @@ const STEPS = [
     number: "02",
     icon: "💡",
     title: "Propongo la solución",
-    desc: "Te presento una propuesta clara con alcance, tecnología, tiempo estimado y precio. Sin letra pequeña. Si algo no cuadra lo ajustamos antes de empezar.",
+    desc: "Te presentamos una propuesta clara con alcance, tecnología, tiempo estimado y precio. Sin letra pequeña. Si algo no cuadra lo ajustamos antes de empezar.",
     detail: "Cotización sin compromiso en menos de 24h.",
   },
   {
     number: "03",
     icon: "⚙️",
-    title: "Construyo con visibilidad",
-    desc: "Trabajo en entregas parciales para que puedas ver el avance desde el principio, dar feedback y ajustar sin esperar al final. Nada de sorpresas.",
+    title: "Construimos con visibilidad",
+    desc: "Trabajamos en entregas parciales para que puedas ver el avance desde el principio, dar feedback y ajustar sin esperar al final. Nada de sorpresas.",
     detail: "Actualizaciones regulares y demo en vivo.",
   },
   {
     number: "04",
     icon: "🚀",
     title: "Entrego y acompaño",
-    desc: "El lanzamiento no es el final. Incluyo 30 días de soporte para corregir detalles, capacitarte y asegurar que todo funcione como esperabas.",
+    desc: "El lanzamiento no es el final. Incluimos 30 días de soporte para corregir detalles, capacitarte y asegurar que todo funcione como esperabas.",
     detail: "30 días de soporte incluidos siempre.",
   },
 ];
@@ -46,7 +46,7 @@ export default function HowIWork() {
         <h2 className="text-3xl md:text-4xl font-bold mb-3">
           ¿Cómo{" "}
           <span className="bg-gradient-to-r from-acento to-acento bg-clip-text text-transparent">
-            trabajo?
+            trabajamos?
           </span>
         </h2>
         <p className="text-tinta-suave max-w-xl mx-auto text-sm">
@@ -104,7 +104,7 @@ export default function HowIWork() {
             Iniciar un proyecto →
           </a>
           <a
-            href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20vi%20tu%20portafolio%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
+            href="https://wa.me/573236723179?text=Hola%2C%20vi%20el%20portafolio%20de%20Indexxel%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3 border border-borde rounded-xl font-semibold hover:border-acento hover:text-acento transition"

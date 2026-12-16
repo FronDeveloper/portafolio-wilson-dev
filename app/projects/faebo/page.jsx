@@ -71,7 +71,7 @@ export default function FaeboProject() {
         <div className="mb-10">
           <h2 className="text-2xl font-semibold mb-3">Solución implementada</h2>
           <p className="text-gray-400">
-            Diseñé y desarrollé un sitio web claro, accesible y enfocado en
+            Diseñamos y desarrollamos un sitio web claro, accesible y enfocado en
             resaltar el impacto social, mejorando la visibilidad y el contacto
             con donantes y voluntarios. Incluye páginas de proyectos, galería,
             blog y un canal de donaciones.
@@ -135,7 +135,7 @@ export default function FaeboProject() {
           ¿Quieres un sistema así para tu empresa?
         </h2>
         <p className="text-gray-400 max-w-xl mx-auto mb-7">
-          Cuéntame tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
+          Cuéntanos tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a
@@ -148,11 +148,11 @@ export default function FaeboProject() {
             href="/contact"
             className="inline-block px-6 py-3 border border-gray-600 text-gray-300 rounded-xl font-semibold hover:bg-white/10 transition"
           >
-            Escríbeme directo
+            Escríbenos directo
           </a>
         </div>
         <p className="text-gray-500 text-xs mt-6">
-          ¿Desarrollé este proyecto para ti?{" "}
+          ¿Desarrollamos este proyecto para ti?{" "}
           <Link
             href="/testimonios?proyecto=faebo"
             className="text-[#C2B280] underline hover:opacity-80"

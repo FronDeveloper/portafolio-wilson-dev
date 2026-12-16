@@ -7,9 +7,9 @@ import Link from "next/link";
 import { PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 
 /**
- * /testimonios — los clientes reales de Wilson pueden dejar su opinión.
- * NADA se publica automático: el testimonio llega por correo a Wilson,
- * él lo revisa y solo se publica con su aprobación y el permiso dado.
+ * /testimonios — los clientes reales de Indexxel pueden dejar su opinión.
+ * NADA se publica automático: el testimonio llega por correo a Indexxel,
+ * se revisa y solo se publica con aprobación y el permiso dado.
  *
  * Acepta ?proyecto=ID (ej. ?proyecto=faebo) para que el cliente deje el
  * testimonio sobre un proyecto concreto y el correo llegue con ese contexto.
@@ -84,11 +84,11 @@ function FormularioTestimonio() {
         </h1>
 
         <p className="text-tinta-suave mb-4 text-lg">
-          ¿Trabajaste con Wilson y quieres compartir cómo fue? Tu experiencia
+          ¿Trabajaste con el equipo de Indexxel y quieres compartir cómo fue? Tu experiencia
           ayuda a otros empresarios a decidir con confianza.
         </p>
         <p className="text-tinta-suave text-sm mb-8">
-          Nada se publica automático: Wilson revisa cada testimonio
+          Nada se publica automático: Indexxel revisa cada testimonio
           personalmente y solo lo publica con tu permiso y tu nombre.
         </p>
 
@@ -190,7 +190,7 @@ function FormularioTestimonio() {
               }
               disabled={loading}
               className={inputClass}
-              placeholder="Cuéntame qué problema resolvimos, cómo fue trabajar juntos y qué resultado obtuviste..."
+              placeholder="Cuéntanos qué problema resolvimos, cómo fue trabajar juntos y qué resultado obtuviste..."
             />
           </div>
 
@@ -216,7 +216,7 @@ function FormularioTestimonio() {
               >
                 política de privacidad
               </Link>
-              . Entiendo que Wilson lo revisará antes de publicarlo.
+              . Entiendo que Indexxel lo revisará antes de publicarlo.
             </label>
           </div>
 
@@ -232,7 +232,7 @@ function FormularioTestimonio() {
         {success && (
           <div className="bg-green-50 border border-green-500 p-4 rounded-lg mt-6">
             <p className="text-green-700">
-              ✅ ¡Gracias! Tu testimonio llegó a Wilson y lo revisará
+              ✅ ¡Gracias! Tu testimonio llegó a Indexxel y lo revisará
               personalmente. Si lo publica, aparecerá en el portafolio con tu
               nombre.
             </p>

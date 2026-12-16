@@ -41,7 +41,7 @@ export default function GraciasPage() {
                 1
               </span>
               <span>
-                Reviso tu solicitud y te respondo por email con una propuesta
+                Revisamos tu solicitud y te respondemos por email con una propuesta
                 inicial (precio + alcance + tiempo).
               </span>
             </li>
@@ -78,12 +78,12 @@ export default function GraciasPage() {
             ¿Necesitas una respuesta más rápida?
           </p>
           <a
-            href="https://wa.me/573236723179?text=Hola%20Wilson%2C%20acabo%20de%20enviar%20mi%20solicitud%20de%20cotizaci%C3%B3n%20desde%20tu%20portafolio"
+            href="https://wa.me/573236723179?text=Hola%2C%20acabo%20de%20enviar%20mi%20solicitud%20de%20cotizaci%C3%B3n%20desde%20el%20portafolio%20de%20Indexxel"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-green-500 text-black px-6 py-3 rounded-xl font-semibold text-sm hover:bg-green-400 transition"
           >
-            <FaWhatsapp className="text-lg" aria-hidden="true" /> Escríbeme por WhatsApp ahora
+            <FaWhatsapp className="text-lg" aria-hidden="true" /> Escríbenos por WhatsApp ahora
           </a>
         </div>
 

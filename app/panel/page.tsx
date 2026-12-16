@@ -51,7 +51,7 @@ function inline(s: string): string {
   return s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
-/** Markdown simple → HTML con la marca de Wilson (tema claro, apto para PDF). */
+/** Markdown simple → HTML con la marca de Indexxel (tema claro, apto para PDF). */
 function mdToHtmlBody(md: string): string {
   const lines = escapeHtml(md).split(/\r?\n/);
   const out: string[] = [];
@@ -104,8 +104,8 @@ function buildProposalHtml(md: string, clientName: string): string {
 <div style="max-width:720px; margin:0 auto; background:#ffffff; padding:48px 52px;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:34px;">
     <div>
-      <p style="margin:0; font-size:20px; font-weight:700; color:#0F294E;">Wilson Valencia</p>
-      <p style="margin:2px 0 0; font-size:12px; color:#52657E;">Desarrollador Full-Stack — ${SITE_HOST}</p>
+      <p style="margin:0; font-size:20px; font-weight:700; color:#0F294E;">Indexxel</p>
+      <p style="margin:2px 0 0; font-size:12px; color:#52657E;">Desarrollo de software a medida — ${SITE_HOST}</p>
     </div>
     <p style="margin:0; font-size:12px; color:#6B7A90;">${hoy}</p>
   </div>
@@ -137,13 +137,13 @@ ${mdToHtmlBody(md)}
       </tr>
     </table>
     <p style="margin:14px 0 0; font-size:12px; color:#52657E;">
-      <strong style="color:#0F294E;">Wilson Valencia</strong> — Desarrollador Full-Stack<br>
-      WhatsApp +57 323 6723179 · wilson.arroyo12@gmail.com
+      <strong style="color:#0F294E;">Indexxel</strong> — Desarrollo de software a medida<br>
+      Wilson Valencia · WhatsApp +57 323 6723179 · wilson.arroyo12@gmail.com
     </p>
   </div>
   <div style="margin-top:28px; border-top:1px solid #D8E1EC; padding-top:18px;">
     <p style="margin:0; font-size:12px; color:#6B7A90;">
-      Wilson Valencia · WhatsApp +57 323 6723179 ·
+      Indexxel · WhatsApp +57 323 6723179 ·
       <a href="${SITE_URL}" style="color:#52657E;">${SITE_HOST}</a> ·
       <a href="https://cal.com/wvalencia/llamada-inicial" style="color:#52657E;">Agendar 15 min</a>
     </p>
@@ -336,7 +336,7 @@ export default function PanelPage() {
               <Wordmark tamano={44} className="text-xl font-semibold" />
             </div>
             <h1 className="text-tinta text-xl font-semibold">Panel de propuestas</h1>
-            <p className="text-tinta-suave text-sm mt-1">Acceso privado de Wilson</p>
+            <p className="text-tinta-suave text-sm mt-1">Acceso privado de Indexxel</p>
           </div>
           {session === "checking" ? (
             <p className="text-center text-tinta-suave text-sm">Verificando sesión…</p>

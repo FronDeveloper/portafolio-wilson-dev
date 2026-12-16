@@ -24,7 +24,7 @@ Para habilitar otro, agrega su id y el nombre/URL del proyecto.
 
 ## Mensaje listo para enviar (WhatsApp o correo)
 
-> Hola, [nombre]. Soy Wilson, desarrollé el sitio de Fundación FAEBO.
+> Hola, [nombre]. Soy Wilson, de Indexxel, y desarrollé el sitio de Fundación FAEBO.
 >
 > Ya el sitio está publicado y funcionando en https://fundacionfaebo.com. Si te
 > parece bien, me ayudaría mucho que dejaras un testimonio corto sobre cómo fue

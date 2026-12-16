@@ -18,7 +18,7 @@ export default function Footer() {
                 <Wordmark tamano={26} className="text-lg font-bold" />
               </p>
               <p className="text-xs text-texto-claro-suave">
-                © {new Date().getFullYear()} {BRAND.founder}. Todos los derechos
+                © {new Date().getFullYear()} {BRAND.name}. Todos los derechos
                 reservados.
               </p>
             </div>

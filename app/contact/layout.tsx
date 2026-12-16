@@ -3,18 +3,18 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contacto — Cotiza tu proyecto web",
   description:
-    "¿Necesitas un sistema de gestión, e-commerce o aplicación web? Escríbeme y recibe una propuesta en menos de 24 horas. Desarrollador full-stack freelance en Colombia.",
+    "¿Necesitas un sistema de gestión, e-commerce o aplicación web? Escríbenos y recibe una propuesta en menos de 24 horas. Desarrollo de software a medida en Colombia.",
   keywords: [
     "contratar desarrollador web colombia",
     "cotizar desarrollo de software colombia",
-    "programador freelance disponible colombia",
+    "indexxel desarrollo de software",
     "desarrollo web a medida cotización",
   ],
   openGraph: {
     images: ["/og-indexxel.png"],
     title: "Contacto — Cotiza tu proyecto web",
     description:
-      "Cuéntame tu idea y recibe una propuesta en menos de 24 horas. Desarrollo web a medida en Colombia.",
+      "Cuéntanos tu idea y recibe una propuesta en menos de 24 horas. Desarrollo web a medida en Colombia.",
     url: "/contact",
   },
   alternates: {

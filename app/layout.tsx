@@ -21,21 +21,21 @@ export const metadata: Metadata = {
   description:
     "Desarrollo de software a la medida en Colombia: sistemas de gestión, SaaS, e-commerce y dashboards con Next.js, TypeScript y Supabase. Cotización en menos de 24h.",
   keywords: [
-    "desarrollador full-stack freelance colombia",
+    "estudio de desarrollo de software colombia",
     "programador next.js colombia",
     "desarrollo de software a medida colombia",
-    "desarrollador web freelancer medellín",
+    "desarrollo web medellín",
     "sistemas de gestión empresarial",
     "ecommerce colombia next.js",
     "dashboard supabase colombia",
-    "programador freelance colombia",
+    "indexxel",
     "desarrollo web profesional colombia",
     "aplicaciones web next.js typescript",
     "software a medida para empresas colombia",
-    "wilson valencia desarrollador",
+    "indexxel desarrollo de software",
   ],
-  authors: [{ name: "Wilson Valencia", url: SITE_URL }],
-  creator: "Wilson Valencia",
+  authors: [{ name: "Indexxel", url: SITE_URL }],
+  creator: "Indexxel",
   openGraph: {
     type: "website",
     locale: "es_CO",
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} — Desarrollo de software a la medida en Colombia`,
     description:
-      "Construyo sistemas de gestión, SaaS, e-commerce y dashboards con Next.js y Supabase. Soluciones a medida para empresas colombianas. Disponible para proyectos.",
+      "Construimos sistemas de gestión, SaaS, e-commerce y dashboards con Next.js y Supabase. Soluciones a medida para empresas colombianas. Disponibles para proyectos.",
     images: [
       {
         url: "/og-indexxel.png",
         width: 1200,
         height: 630,
-        alt: `${BRAND.name} — Convierto ideas en sistemas que venden`,
+        alt: `${BRAND.name} — Convertimos ideas en sistemas que venden`,
       },
     ],
   },
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${BRAND.name} — Desarrollo de software a la medida en Colombia`,
     description:
-      "Construyo sistemas de gestión, SaaS, e-commerce y dashboards con Next.js y Supabase. Disponible para proyectos.",
+      "Construimos sistemas de gestión, SaaS, e-commerce y dashboards con Next.js y Supabase. Disponibles para proyectos.",
     images: ["/og-indexxel.png"],
   },
   robots: {

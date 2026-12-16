@@ -45,7 +45,7 @@ export default function Hero() {
           transition={{ duration: 0.6 }}
           className="text-4xl md:text-6xl font-bold leading-tight tracking-tight text-center md:text-left"
         >
-          Convierto ideas en{" "}
+          Convertimos ideas en{" "}
           <span className="relative inline-block">
             <span className="texto-gradiente">sistemas que venden</span>
             <motion.span
@@ -63,7 +63,7 @@ export default function Hero() {
           transition={{ delay: 0.2, duration: 0.6 }}
           className="mt-6 text-texto-claro-suave text-lg text-center md:text-left"
         >
-          No solo programo — construyo plataformas que{" "}
+          No solo programamos — construimos plataformas que{" "}
           <span className="text-texto-claro font-medium">automatizan tu operación, generan ventas y eliminan el trabajo manual.</span>{" "}
           E-commerce, SaaS y dashboards a medida con Next.js y Supabase.
         </motion.p>
@@ -114,7 +114,7 @@ export default function Hero() {
           transition={{ delay: 0.6, duration: 0.6 }}
           className="mt-8 text-xs text-texto-claro-suave text-center md:text-left"
         >
-          {BRAND.founder} · {BRAND.founderRole} · Colombia
+          {BRAND.name} · {BRAND.descriptor} · Colombia
         </motion.p>
       </div>
 
@@ -129,7 +129,7 @@ export default function Hero() {
           href="https://www.linkedin.com/in/wilson-valencia-939069408/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Perfil de LinkedIn de Wilson Valencia"
+          aria-label="Perfil de LinkedIn de Indexxel"
           className="hover:text-white transition hover:scale-110 transform"
         >
           <FaLinkedin aria-hidden="true" />
@@ -138,14 +138,14 @@ export default function Hero() {
           href="https://github.com/FronDeveloper"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Perfil de GitHub de Wilson Valencia"
+          aria-label="Perfil de GitHub de Indexxel"
           className="hover:text-white transition hover:scale-110 transform"
         >
           <FaGithub aria-hidden="true" />
         </a>
         <a
           href="mailto:wilson.arroyo12@gmail.com"
-          aria-label="Escribir un correo a Wilson Valencia"
+          aria-label="Escribir un correo a Indexxel"
           className="hover:text-white transition hover:scale-110 transform"
         >
           <MdEmail aria-hidden="true" />

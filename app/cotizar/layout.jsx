@@ -3,7 +3,7 @@
 export const metadata = {
   title: "Cotiza tu proyecto — Respuesta en 24h",
   description:
-    "Cotiza tu landing page, tienda online o sistema a medida con Wilson Valencia. Recibe una propuesta clara con precio, plazo y alcance en menos de 24 horas. Sin compromiso.",
+    "Cotiza tu landing page, tienda online o sistema a medida con Indexxel. Recibe una propuesta clara con precio, plazo y alcance en menos de 24 horas. Sin compromiso.",
   keywords: [
     "cotización página web colombia",
     "cuánto cuesta una página web",

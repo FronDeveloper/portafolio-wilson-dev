@@ -15,7 +15,7 @@ const CTA_COTIZAR =
   "/cotizar?utm_source=landing-ventachat&utm_medium=cta&utm_campaign=ventachat";
 
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-  "Hola Wilson, vi VentaChat y quiero probarlo con mi negocio"
+  "Hola, vi VentaChat y quiero probarlo con mi negocio"
 )}`;
 
 const FAQS = [
@@ -279,7 +279,7 @@ export default function VentaChatLanding() {
               Cada cliente sin respuesta es una venta perdida
             </h2>
             <p className="text-[#52657E] mb-8 max-w-md mx-auto text-sm">
-              Déjalo respondiendo esta misma semana. Cuéntame de tu negocio y
+              Déjalo respondiendo esta misma semana. Cuéntanos de tu negocio y
               arrancamos con el piloto gratis.
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
