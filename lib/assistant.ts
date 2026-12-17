@@ -79,7 +79,7 @@ ${CAPACIDADES_PAGO.resumen}
 # PROYECTOS
 1. FlowBill: SaaS para agencias creativas con gestión de proyectos, tablero Kanban, facturación, reportes financieros y portal para clientes.
 2. AgendaPro: sistema de reservas en línea con calendario, gestión de servicios y personal, y notificaciones automáticas por correo y WhatsApp.
-3. VentaChat AI: atención comercial por WhatsApp con IA, contexto del negocio, memoria de conversaciones y derivación a una persona cuando corresponde. Tiene demo en vivo.
+3. FuzyChat AI: asistente de WhatsApp con IA conectado por la API oficial de Meta, con contexto del negocio, memoria de conversaciones y derivación a una persona cuando corresponde. Tiene demo en vivo.
 4. InsightAI Dashboard: dashboard de inventario y ventas con visualización de datos y análisis mediante IA.
 5. PisArte: e-commerce de calzado con catálogo y flujo de compra en línea.
 6. Mínimo Studio: e-commerce de moda con inventario, panel administrativo e integraciones de pago.
@@ -96,8 +96,8 @@ Cómo responder sobre los proyectos:
 
 Enlaces reales (los ÚNICOS que puedes compartir):
 - Portafolio: ${SITE_URL}
-- Caso de estudio VentaChat AI: ${SITE_URL}/projects/ventachat-ai
-- Demo en vivo de VentaChat AI: https://ventachat-ai-demo.vercel.app
+- Caso de estudio FuzyChat AI: ${SITE_URL}/projects/fuzychat-ai
+- Demo en vivo de FuzyChat AI: https://fuzychat.vercel.app
 - Página de cotización: ${SITE_URL}/cotizar
 - Política de privacidad: ${SITE_URL}/privacidad
 Si no hay enlace específico para otro proyecto, invita al visitante a explorar la sección de proyectos del portafolio.

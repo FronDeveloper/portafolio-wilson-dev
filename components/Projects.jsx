@@ -36,15 +36,15 @@ export default function Projects({ headingLevel = "h2" }) {
       >
         <ProjectCard
           headingLevel={cardHeading}
-          title="VentaChat AI"
-          description="Bot de WhatsApp con IA que atiende clientes 24/7: responde preguntas, cotiza y deriva a humano cuando hace falta. Incluye demo web funcional donde la IA responde en vivo."
+          title="FuzyChat AI"
+          description="Asistente de WhatsApp con IA conectado por la API oficial de Meta: responde 24/7 con la información del negocio, deriva a humano y guarda cada conversación. Incluye demo web y panel admin."
           problem="Los negocios pierden ventas por responder el WhatsApp horas después: el cliente pregunta, nadie contesta y termina comprando en otra parte."
-          solution="Construimos un bot que conecta WhatsApp con IA (Groq): responde al instante con el contexto del negocio, guarda las conversaciones en Supabase y deriva a humano ante casos sensibles. La demo web permite probarlo sin instalar nada."
-          tech="Next.js 15 / Baileys / Groq IA / Supabase / Prisma / Docker"
-          link="/projects/ventachat-ai"
-          image="/images/ventachat-ai.jpg"
+          solution="Construimos un bot conectado a la API oficial de WhatsApp Business (Meta Cloud API): responde en segundos con el contexto del negocio, guarda las conversaciones en Supabase y deriva a humano ante casos sensibles. La demo web permite probarlo sin instalar nada."
+          tech="Next.js 15 / Meta Cloud API / Groq IA / Supabase / Prisma / Vercel"
+          link="/projects/fuzychat-ai"
+          image="/images/fuzychat-ai.png"
           status="completado"
-          liveUrl="https://ventachat-ai-demo.vercel.app"
+          liveUrl="https://fuzychat.vercel.app"
           metrics={[
             { value: "24/7", label: "Atención automática" },
             { value: "~2s", label: "Respuesta de la IA" },

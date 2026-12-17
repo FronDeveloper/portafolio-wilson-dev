@@ -47,6 +47,18 @@ const nextConfig: NextConfig = {
     }
     return [{ source: "/(.*)", headers }];
   },
+  async redirects() {
+    // VentaChat AI pasó a llamarse FuzyChat AI: conservamos las URLs viejas
+    // (enlaces compartidos, redes y resultados de búsqueda) con un 301.
+    return [
+      { source: "/ventachat", destination: "/fuzychat", permanent: true },
+      {
+        source: "/projects/ventachat-ai",
+        destination: "/projects/fuzychat-ai",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

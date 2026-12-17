@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/pricing";
 const PROYECTOS = [
   "flowbill",
   "agenda-pro",
-  "ventachat-ai",
+  "fuzychat-ai",
   "insightai-dashboard",
   "minimo-studio",
   "ecommerce",
@@ -34,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: ahora,
       changeFrequency: "weekly",
       priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/fuzychat`,
+      lastModified: ahora,
+      changeFrequency: "monthly",
+      priority: 0.8,
     },
     {
       url: `${SITE_URL}/about`,

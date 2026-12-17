@@ -4,18 +4,18 @@ import Footer from "@/components/Footer";
 import { formatearCOP, WHATSAPP_PHONE } from "@/lib/pricing";
 
 /* ============================================================
- *  VentaChat — landing del producto (paso 2 del plan de crecimiento)
+ *  FuzyChat — landing del producto (paso 2 del plan de crecimiento)
  *
- *  ⚠️ AJUSTA AQUÍ el precio mensual de VentaChat antes de publicar.
+ *  ⚠️ AJUSTA AQUÍ el precio mensual de FuzyChat antes de publicar.
  *    Se muestra en la tarjeta de precio; todo lo demás sale solo.
  * ============================================================ */
 const PRECIO_MENSUAL = { cop: 149_000, usd: 39 };
 
 const CTA_COTIZAR =
-  "/cotizar?utm_source=landing-ventachat&utm_medium=cta&utm_campaign=ventachat";
+  "/cotizar?utm_source=landing-fuzychat&utm_medium=cta&utm_campaign=fuzychat";
 
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-  "Hola, vi VentaChat y quiero probarlo con mi negocio"
+  "Hola, vi FuzyChat y quiero probarlo con mi negocio"
 )}`;
 
 const FAQS = [
@@ -29,35 +29,36 @@ const FAQS = [
   },
   {
     q: "¿Necesito WhatsApp Business o una cuenta especial?",
-    a: "La configuración inicial la hago yo. Me cuentas qué información debe manejar (productos, precios, horarios, políticas) y en pocos días queda respondiendo con tus reglas.",
+    a: "La configuración inicial la hacemos nosotros. Nos cuentas qué información debe manejar (productos, precios, horarios, políticas) y el número se conecta por la API oficial de WhatsApp Business (Meta Cloud API). Te acompañamos en la verificación paso a paso.",
   },
   {
     q: "¿Cuánto tarda la configuración?",
-    a: "En general queda funcionando en pocos días, según qué tan organizada esté la información de tu negocio. Antes de activarlo con tus clientes, pruebas las respuestas tú mismo.",
+    a: "En general queda funcionando en pocos días, según qué tan organizada esté la información de tu negocio y el tiempo de verificación de Meta. Antes de activarlo con tus clientes, pruebas las respuestas tú mismo.",
   },
   {
     q: "¿Cómo funciona el piloto gratis de 4 semanas?",
-    a: "Lo dejo instalado y respondiendo con la información de tu negocio, sin costo. Al final me cuentas qué tal te fue: si te sirve lo mantenemos con el plan mensual, y si no, lo desactivamos sin problema.",
+    a: "Lo dejamos instalado y respondiendo con la información de tu negocio, sin costo. Al final nos cuentas qué tal te fue: si te sirve lo mantenemos con el plan mensual, y si no, lo desactivamos sin problema.",
   },
 ];
 
 export const metadata = {
-  title: "VentaChat — Chatbot de WhatsApp con IA para tu negocio",
+  title: "FuzyChat — Asistente de WhatsApp con IA para tu negocio",
   description:
-    "Tu WhatsApp responde en ~2 segundos, 24/7, con la información de tu negocio: precios, horarios y pedidos. Piloto gratis de 4 semanas y demo en vivo.",
+    "Tu WhatsApp responde en ~2 segundos, 24/7, con la información de tu negocio: precios, horarios y pedidos. Conexión por la API oficial de Meta, piloto gratis de 4 semanas y demo en vivo.",
   keywords: [
     "chatbot whatsapp para negocios",
     "bot de whatsapp con ia",
     "automatizar whatsapp pyme",
+    "api oficial whatsapp business",
     "chatbot atención al cliente 24/7",
     "agente ia whatsapp colombia",
   ],
-  alternates: { canonical: "/ventachat" },
+  alternates: { canonical: "/fuzychat" },
   openGraph: {
-    title: "VentaChat — Tu vendedor 24/7 en WhatsApp",
+    title: "FuzyChat — Tu vendedor 24/7 en WhatsApp",
     description:
-      "La IA responde a tus clientes en ~2 segundos con la información de tu negocio. Piloto gratis de 4 semanas.",
-    url: "/ventachat",
+      "La IA responde a tus clientes en ~2 segundos con la información de tu negocio. Conexión por la API oficial de Meta y piloto gratis de 4 semanas.",
+    url: "/fuzychat",
     images: ["/opengraph-image"],
   },
 };
@@ -72,7 +73,7 @@ const jsonLd = {
   })),
 };
 
-export default function VentaChatLanding() {
+export default function FuzyChatLanding() {
   return (
     <>
       <Navbar />
@@ -98,10 +99,10 @@ export default function VentaChatLanding() {
             </span>
           </h1>
           <p className="mt-6 text-[#52657E] text-lg max-w-2xl mx-auto">
-            VentaChat es un bot con inteligencia artificial entrenado con la
-            información de tu negocio: responde precios, horarios y pedidos las
-            24 horas. Y cuando el caso lo necesita, deriva la conversación a un
-            humano.
+            FuzyChat es un asistente con inteligencia artificial entrenado con la
+            información de tu negocio y conectado por la API oficial de WhatsApp
+            Business: responde precios, horarios y pedidos las 24 horas. Y cuando
+            el caso lo necesita, deriva la conversación a un humano.
           </p>
 
           <div className="mt-10 flex gap-4 justify-center flex-wrap">
@@ -109,14 +110,16 @@ export default function VentaChatLanding() {
               href={CTA_COTIZAR}
               className="px-8 py-3 bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] text-white rounded-xl font-semibold hover:bg-[#1E40AF] transition shadow-lg shadow-blue-500/20"
             >
-              Probalo con tu negocio →
+              Pruébalo con tu negocio →
             </Link>
-            <Link
-              href="/projects/ventachat-ai"
+            <a
+              href="https://fuzychat.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="px-8 py-3 border border-[#D8E1EC] rounded-xl font-semibold text-[#0F294E] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition"
             >
               Ver demo en vivo
-            </Link>
+            </a>
           </div>
 
           <div className="mt-10 flex gap-8 justify-center text-sm">
@@ -287,7 +290,7 @@ export default function VentaChatLanding() {
                 href={CTA_COTIZAR}
                 className="px-8 py-3 bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] text-white rounded-xl font-semibold hover:bg-[#1E40AF] transition shadow-lg shadow-blue-500/20"
               >
-                Probalo con tu negocio →
+                Pruébalo con tu negocio →
               </Link>
               <a
                 href={WHATSAPP_URL}

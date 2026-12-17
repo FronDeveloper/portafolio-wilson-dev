@@ -6,7 +6,7 @@
  *  por este. Mantén tus clases y tu .map tal como los tienes.
  *
  *  Etiquetas usadas:
- *  - "Producto propio"  → es tuyo y está vivo (VentaChat, ARISE, Saberly)
+ *  - "Producto propio"  → es tuyo y está vivo (FuzyChat, ARISE, Saberly)
  *  - "Proyecto de portafolio" → demo funcional que construiste para dominar el stack
  *  - "Cliente real" → trabajo pagado (Faebo, al cerrar)
  *
@@ -22,7 +22,7 @@ const RESULTADOS = [
   {
     metric: "~2 s",
     label: "Respuesta con IA",
-    desc: "VentaChat responde a tus clientes por WhatsApp en segundos, 24/7, con la información de tu negocio. Demo en vivo disponible.",
+    desc: "FuzyChat responde a tus clientes por WhatsApp en segundos, 24/7, con la información de tu negocio. Demo en vivo disponible.",
     tag: "Producto propio · IA",
   },
   {

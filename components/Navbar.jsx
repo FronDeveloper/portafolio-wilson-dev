@@ -10,7 +10,7 @@ const ENLACES = [
   { href: "/", label: "Inicio" },
   { href: "/about", label: "Sobre Indexxel" },
   { href: "/projects", label: "Proyectos" },
-  { href: "/ventachat", label: "VentaChat" },
+  { href: "/fuzychat", label: "FuzyChat" },
   { href: "/contact", label: "Contacto" },
 ];
 

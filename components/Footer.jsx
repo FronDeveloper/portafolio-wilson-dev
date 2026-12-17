@@ -33,8 +33,8 @@ export default function Footer() {
               <Link href="/cotizar" className="text-texto-claro-suave hover:text-white transition">
                 Cotizar
               </Link>
-              <Link href="/ventachat" className="text-texto-claro-suave hover:text-white transition">
-                VentaChat
+              <Link href="/fuzychat" className="text-texto-claro-suave hover:text-white transition">
+                FuzyChat
               </Link>
               <Link href="/costo-tienda-online-colombia" className="text-texto-claro-suave hover:text-white transition">
                 Guía de precios
