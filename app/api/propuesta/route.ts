@@ -11,7 +11,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { enviarEmail } from "@/lib/email";
 import {
   generarPropuesta,
   firmarToken,
@@ -34,15 +34,6 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-let _resend: Resend | null = null;
-function getResend(): Resend {
-  if (_resend) return _resend;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY no está configurada");
-  _resend = new Resend(apiKey);
-  return _resend;
-}
 
 const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
 
@@ -221,9 +212,8 @@ export async function POST(request: Request) {
       </div>
     `;
 
-    const resend = getResend();
-    const { error } = await resend.emails.send({
-      from: `Alma Propuestas <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`,
+    const { error } = await enviarEmail({
+      nombreRemitente: "Propuestas Indexxel",
       to: [NOTIFY_EMAIL],
       subject: `📝 Propuesta para ${nombre} — ${PROYECTO_LABELS[tipo] || "Proyecto web"}`,
       html,

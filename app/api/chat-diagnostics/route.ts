@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { enviarEmail } from "@/lib/email";
 
 /**
  * GET /api/chat-diagnostics?key=TU_CLAVE
@@ -17,10 +17,16 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
-const FROM = `Alma Diagnóstico <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`;
 
 function hintResend(message: string): string {
   const m = message.toLowerCase();
+  if (m.includes("not verified") || m.includes("domain is not verified")) {
+    return (
+      "El dominio de EMAIL_FROM no está verificado en Resend. Verifica el DNS en " +
+      "resend.com → Domains (en Hostinger) o cambia EMAIL_FROM a un dominio verificado. " +
+      "Mientras tanto el código usa onboarding@resend.dev como respaldo."
+    );
+  }
   if (m.includes("testing") || m.includes("your own email") || m.includes("test emails")) {
     return (
       "Resend está en MODO PRUEBA: sin dominio verificado solo envía al email con el que " +
@@ -106,11 +112,10 @@ export async function GET(request: Request) {
         hint: "Agrégala en Vercel → Settings → Environment Variables (la misma que usa tu formulario de contacto).",
       };
     } else {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      const { data, error } = await resend.emails.send({
-        from: FROM,
+      const { data, error, remitente } = await enviarEmail({
+        nombreRemitente: "Diagnóstico Indexxel",
         to: [to],
-        subject: "🔍 Prueba de diagnóstico — Alma",
+        subject: "🔍 Prueba de diagnóstico — Indexxel",
         html: `<div style="font-family:sans-serif;padding:24px;">
           <h2 style="color:#C2B280;">✅ El envío de emails del portafolio funciona</h2>
           <p>Si lees esto en tu bandeja, Resend está entregando correctamente a <b>${to}</b>.</p>
@@ -128,6 +133,7 @@ export async function GET(request: Request) {
         result.resend = {
           ok: true,
           id: data?.id,
+          remitente: remitente || null,
           detalle: `Email de prueba enviado a ${to} — revisa bandeja de entrada y SPAM`,
         };
       }

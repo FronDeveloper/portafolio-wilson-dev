@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { enviarEmail } from "@/lib/email";
 import { ASSISTANT_NAME, DEFAULT_NOTIFY_EMAIL, SYSTEM_PROMPT, WHATSAPP_PHONE } from "@/lib/assistant";
 import { completarChat, hayProveedorIA } from "@/lib/ai";
 import { guardarLead } from "@/lib/leads-db";
@@ -139,17 +139,7 @@ function extractLead(reply: string): { visibleReply: string; lead: LeadData | nu
   return { visibleReply, lead: null };
 }
 
-// ── Email con Resend (mismo patrón que /api/cotizar) ────────────────────────
-let _resend: Resend | null = null;
-function getResend(): Resend {
-  if (_resend) return _resend;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY no está configurada");
-  _resend = new Resend(apiKey);
-  return _resend;
-}
-
-const from = `Chatbot Portafolio <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`;
+// ── Email con Resend (vía lib/email: remitente con respaldo) ────────────────
 
 function escapeHtml(text: string): string {
   return text
@@ -202,7 +192,6 @@ async function notifyLeadByEmail(
   origen: Origen
 ): Promise<boolean> {
   try {
-    const resend = getResend();
     const to = process.env.NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL;
 
     const contactIsPhone = (lead.contact.replace(/\D/g, "") || "").length >= 7 && !lead.contact.includes("@");
@@ -212,8 +201,8 @@ async function notifyLeadByEmail(
         )}" style="color: #25D366;">${escapeHtml(lead.contact)}</a>`
       : `<a href="mailto:${escapeHtml(lead.contact)}" style="color: #C2B280;">${escapeHtml(lead.contact)}</a>`;
 
-    const { error } = await resend.emails.send({
-      from,
+    const { error } = await enviarEmail({
+      nombreRemitente: "Chatbot Indexxel",
       to: [to],
       ...(lead.contact.includes("@") ? { replyTo: lead.contact } : {}),
       subject: `✨ Nuevo lead de ${ASSISTANT_NAME} — ${lead.name.replace(/[\r\n]+/g, " ")}`,

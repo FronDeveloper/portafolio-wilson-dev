@@ -196,7 +196,7 @@ export default function Home() {
                 Estamos construyendo nuestra base de clientes activamente. Si quieres hablar con alguien
                 que haya trabajado con nosotros o ver el código fuente de cualquier proyecto,{" "}
                 <a href="/cotizar" className="text-acento hover:underline font-medium">
-                  escríbeme directamente
+                  escríbenos directamente
                 </a>{" "}
                 y lo coordino sin problema.
               </p>

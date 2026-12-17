@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { enviarEmail } from "@/lib/email";
 import {
   PROYECTO_LABELS,
   etiquetaPresupuesto,
@@ -15,15 +15,6 @@ export const dynamic = "force-dynamic";
 // Margen para esperar el correo + la escritura en la base de datos
 export const maxDuration = 30;
 
-let _resend: Resend | null = null;
-function getResend(): Resend {
-  if (_resend) return _resend;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY no está configurada");
-  _resend = new Resend(apiKey);
-  return _resend;
-}
-
 function escapeHtml(v: string): string {
   return v
     .replace(/&/g, "&amp;")
@@ -36,8 +27,6 @@ function escapeHtml(v: string): string {
 function texto(v: unknown, max: number): string {
   return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
-
-const from = `Portafolio Lead <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`;
 
 function origenFilas(utm: Record<string, string>): string {
   const filas: [string, string][] = [
@@ -144,11 +133,7 @@ export async function POST(request: Request) {
       referrer: texto(utmRaw.referrer, 300),
     };
 
-    let resend: Resend;
-    try {
-      resend = getResend();
-    } catch (err) {
-      console.error("Resend init error:", err);
+    if (!process.env.RESEND_API_KEY) {
       return NextResponse.json(
         { error: "Servicio de email no configurado" },
         { status: 503 }
@@ -161,8 +146,8 @@ export async function POST(request: Request) {
       timeZone: "America/Bogota",
     });
 
-    const { error } = await resend.emails.send({
-      from,
+    const { error } = await enviarEmail({
+      nombreRemitente: "Cotización Indexxel",
       to: [to],
       replyTo: email,
       subject: `🎯 Nueva cotización — ${name.replace(/[\r\n]+/g, " ")} (${
@@ -233,16 +218,9 @@ export async function POST(request: Request) {
       `,
     });
 
-    if (error) {
-      console.error("Resend error:", error);
-      return NextResponse.json(
-        { error: "Error al enviar el email. Intenta de nuevo o escríbeme por WhatsApp." },
-        { status: 500 }
-      );
-    }
-
-    // Copia del lead para el panel /panel/leads. Se ESPERA (no fire-and-forget):
-    // en Vercel la función se congela al responder y la escritura se perdería.
+    // Copia del lead para el panel /panel/leads. Se guarda aunque el correo
+    // falle: el lead no se pierde. Se ESPERA (no fire-and-forget): en Vercel
+    // la función se congela al responder y la escritura se perdería.
     await guardarLead({
       origen: "cotizar",
       nombre: name,
@@ -252,6 +230,14 @@ export async function POST(request: Request) {
       necesidad: description || PROYECTO_LABELS[projectType],
       utm,
     }).catch(() => {});
+
+    if (error) {
+      console.error("Resend error:", error);
+      return NextResponse.json(
+        { error: "Error al enviar el email. Intenta de nuevo o escríbenos por WhatsApp." },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

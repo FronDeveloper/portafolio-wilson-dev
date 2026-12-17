@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { enviarEmail } from "@/lib/email";
 import { rateLimitOk } from "@/lib/propuestas";
 import { PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 
@@ -14,15 +14,6 @@ export const dynamic = "force-dynamic";
  * Sin base de datos: mismo patrón que las propuestas.
  */
 
-let _resend: Resend | null = null;
-function getResend(): Resend {
-  if (_resend) return _resend;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY no está configurada");
-  _resend = new Resend(apiKey);
-  return _resend;
-}
-
 function escapeHtml(v: string): string {
   return v
     .replace(/&/g, "&amp;")
@@ -35,8 +26,6 @@ function escapeHtml(v: string): string {
 function texto(v: unknown, max: number): string {
   return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
-
-const from = `Testimonios Portafolio <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`;
 
 export async function POST(request: Request) {
   try {
@@ -99,11 +88,7 @@ export async function POST(request: Request) {
       );
     }
 
-    let resend: Resend;
-    try {
-      resend = getResend();
-    } catch (err) {
-      console.error("Resend init error:", err);
+    if (!process.env.RESEND_API_KEY) {
       return NextResponse.json(
         { error: "Servicio de email no configurado" },
         { status: 503 }
@@ -126,8 +111,8 @@ export async function POST(request: Request) {
     fecha: ${JSON.stringify(fechaISO)},
   },`;
 
-    const { error } = await resend.emails.send({
-      from,
+    const { error } = await enviarEmail({
+      nombreRemitente: "Testimonios Indexxel",
       to: [to],
       subject: `⭐ Nuevo testimonio para revisar — ${nombre.replace(
         /[\r\n]+/g,

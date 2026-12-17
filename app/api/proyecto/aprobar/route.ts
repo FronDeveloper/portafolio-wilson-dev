@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { enviarEmail } from "@/lib/email";
 import { clientIp, createRateLimiter } from "@/lib/proposal";
 import { aprobarHitoPorToken, hayBaseDeDatos } from "@/lib/proyectos-db";
 import { CONTACT_EMAIL, SITE_HOST } from "@/lib/pricing";
@@ -45,9 +45,8 @@ async function avisarAprobacion(datos: {
   });
 
   try {
-    const resend = new Resend(apiKey);
-    await resend.emails.send({
-      from: `Aprobaciones Indexxel <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`,
+    await enviarEmail({
+      nombreRemitente: "Aprobaciones Indexxel",
       to: [to],
       subject: `✅ ${datos.cliente} aprobó una etapa — ${datos.proyecto}`,
       html: `
