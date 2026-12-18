@@ -5,7 +5,7 @@ import Link from "next/link";
 export const metadata = {
   title: "FlowBill — Sistema de gestión y facturación para agencias",
   description:
-    "¿Tu agencia gestiona proyectos en Excel y facturas en Word? Mira cómo construimos FlowBill: sistema SaaS completo con Kanban, facturación con IVA y portal del cliente en Next.js y Supabase.",
+    "FlowBill: sistema de gestión de proyectos y facturación para agencias creativas, con Kanban, facturación con IVA, reportes y portal del cliente. Demostración funcional disponible en vivo.",
   keywords: [
     "sistema de gestión proyectos next.js",
     "software facturación agencias colombia",
@@ -17,7 +17,7 @@ export const metadata = {
     images: ["/og-indexxel.png"],
     title: "FlowBill — Sistema SaaS de gestión y facturación",
     description:
-      "Sistema completo para agencias creativas: Kanban, facturación con IVA, portal del cliente y reportes financieros. Construido con Next.js 14 y Supabase.",
+      "Sistema completo para agencias creativas: Kanban, facturación con IVA, portal del cliente y reportes financieros. Demostración en vivo disponible.",
     url: "/projects/flowbill",
   },
   alternates: {
@@ -71,6 +71,17 @@ const modules = [
   },
 ];
 
+const capturas = [
+  { src: "/images/flowbill-dashboard.png", alt: "FlowBill — Dashboard con KPIs y gráficas de ingresos" },
+  { src: "/images/flowbill-projects.png", alt: "FlowBill — Gestión de proyectos con vista previa para clientes" },
+  { src: "/images/flowbill-kanban.png", alt: "FlowBill — Tablero Kanban por estado de proyecto" },
+  { src: "/images/flowbill-invoices.png", alt: "FlowBill — Facturación con IVA 19% automático" },
+  { src: "/images/flowbill-portal.png", alt: "FlowBill — Portal del cliente" },
+  { src: "/images/flowbill-portal-client.png", alt: "FlowBill — Portal del cliente con vista del proyecto" },
+  { src: "/images/flowbill-portal-login.png", alt: "FlowBill — Acceso al portal del cliente" },
+  { src: "/images/flowbill-reports.png", alt: "FlowBill — Reportes financieros" },
+];
+
 export default function FlowBillProject() {
   return (
     <main className="min-h-screen bg-[#0D1117] text-white">
@@ -89,12 +100,13 @@ export default function FlowBillProject() {
           <h1 className="text-4xl md:text-5xl font-bold text-[#C2B280]">
             FlowBill
           </h1>
-          <span className="text-xs font-bold bg-green-900/50 text-green-400 border border-green-700 px-3 py-1 rounded-full">
-            ✓ En producción
+          <span className="text-xs font-bold bg-blue-900/50 text-blue-300 border border-blue-700 px-3 py-1 rounded-full">
+            Demo funcional
           </span>
         </div>
         <p className="text-gray-400 text-lg mb-10">
-          Sistema SaaS de gestión de proyectos y facturación para agencias creativas y consultoras pequeñas. Su demo pública ya funciona con layout responsive y cuenta con base PWA en el front.
+          Sistema de gestión de proyectos y facturación para agencias creativas y consultoras pequeñas.
+          Funciona como demostración con datos de ejemplo, con enlaces de acceso disponibles.
         </p>
 
         {/* Hero image */}
@@ -199,7 +211,7 @@ export default function FlowBillProject() {
           </div>
         </div>
 
-        {/* Key decisions */}
+        {/* Decisiones técnicas destacadas */}
         <div className="mb-12">
           <h2 className="text-2xl font-semibold mb-4">
             Decisiones técnicas destacadas
@@ -208,58 +220,63 @@ export default function FlowBillProject() {
             <div className="flex gap-3">
               <span className="text-[#C2B280] flex-shrink-0 mt-0.5">→</span>
               <p>
-                <span className="text-white font-medium">Modo demo sin backend:</span>{" "}
-                El sistema funciona completamente con datos en memoria usando React
-                state, lo que permite demostraciones inmediatas sin configurar
-                Supabase. La arquitectura está lista para conectar la base de datos
-                real en cualquier momento.
+                <span className="text-white font-medium">Modo demo con datos de ejemplo:</span>{" "}
+                la demostración funciona con datos de ejemplo, lo que permite probar el sistema sin configurar Supabase.
               </p>
             </div>
             <div className="flex gap-3">
               <span className="text-[#C2B280] flex-shrink-0 mt-0.5">→</span>
               <p>
                 <span className="text-white font-medium">Autenticación dual:</span>{" "}
-                El middleware maneja dos sistemas de auth independientes — uno para
-                el equipo de la agencia (Supabase Auth) y otro para los clientes
-                (cookie-based) — con rutas completamente separadas.
-              </p>
-            </div>
-            <div className="flex gap-3">
-              <span className="text-[#C2B280] flex-shrink-0 mt-0.5">→</span>
-              <p>
-                <span className="text-white font-medium">Schema con RLS:</span>{" "}
-                Base de datos PostgreSQL diseñada con Row Level Security para que
-                cada cliente solo pueda acceder a sus propios datos, incluso
-                compartiendo la misma base de datos.
+                el sistema maneja dos sistemas de auth independientes — uno para
+                el equipo de la agencia y otro para los clientes — con rutas completamente separadas.
               </p>
             </div>
             <div className="flex gap-3">
               <span className="text-[#C2B280] flex-shrink-0 mt-0.5">→</span>
               <p>
                 <span className="text-white font-medium">Semáforo de salud calculado:</span>{" "}
-                El estado del proyecto (🟢🟡🔴) se calcula dinámicamente cruzando
-                tareas vencidas, fecha de entrega y porcentaje de avance — sin
-                que el equipo tenga que actualizarlo manualmente.
+                el estado del proyecto (🟢🟡🔴) se calcula dinámicamente cruzando
+                tareas vencidas, fecha de entrega y porcentaje de avance.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Results */}
+        {/* Galería de capturas reales */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-semibold mb-2">Capturas de la demostración</h2>
+          <p className="text-gray-400 text-sm mb-6">
+            Imágenes reales del sistema en funcionamiento. La demo usa datos de ejemplo.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            {capturas.map((c) => (
+              <div key={c.src} className="relative rounded-xl overflow-hidden border border-gray-800">
+                <Image
+                  src={c.src}
+                  alt={c.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Key decisions / funcionalidades */}
         <div className="bg-[#111] p-6 rounded-xl border border-gray-800 mb-10">
           <h3 className="text-xl font-semibold mb-3 text-[#C2B280]">
-            📊 Lo que incluye el sistema
+            Lo que incluye el sistema
           </h3>
           <div className="grid md:grid-cols-2 gap-2 text-sm text-gray-400">
             {[
-              "7 módulos completos y funcionales",
-              "8 tablas en PostgreSQL con relaciones",
+              "Módulos completos y funcionales",
               "Portal del cliente con auth independiente",
               "Facturación con IVA 19% automático",
               "Kanban con drag & drop nativo",
               "Reportes financieros con Recharts",
-              "Schema SQL con RLS y triggers",
-              "Deploy en Vercel listo para producción",
+              "Rutas separadas para agencia y clientes",
             ].map((r) => (
               <p key={r} className="flex items-center gap-2">
                 <span className="text-green-400">✓</span> {r}
@@ -288,9 +305,9 @@ export default function FlowBillProject() {
           </a>
         </div>
 
-        {/* Acceso a la demo — P0 del informe: no publicar credenciales */}
+        {/* Aviso de datos de ejemplo */}
         <p className="mt-6 text-sm text-gray-400">
-          ¿Quieres ver el sistema por dentro? Solicita acceso de demostración al escribirme.
+          ¿Quieres ver el sistema por dentro? Solicita acceso de demostración al escribirnos por el formulario de contacto.
         </p>
 
       </section>
@@ -301,20 +318,20 @@ export default function FlowBillProject() {
           ¿Quieres un sistema así para tu empresa?
         </h2>
         <p className="text-gray-400 max-w-xl mx-auto mb-7">
-          Cuéntame tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
+          Cuéntanos tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a
             href="/cotizar"
             className="inline-block px-6 py-3 bg-[#C2B280] text-black rounded-xl font-semibold hover:opacity-80 transition"
           >
-            Cotizar mi proyecto →
+            Cotizar mi proyecto
           </a>
           <a
             href="/contact"
             className="inline-block px-6 py-3 border border-gray-600 text-gray-300 rounded-xl font-semibold hover:bg-white/10 transition"
           >
-            Escríbeme directo
+            Escríbanos por contacto
           </a>
         </div>
       </section>

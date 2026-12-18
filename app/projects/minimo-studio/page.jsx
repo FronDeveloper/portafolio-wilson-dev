@@ -201,7 +201,7 @@ export default function MinimoStudioProject() {
           ¿Quieres un sistema así para tu empresa?
         </h2>
         <p className="text-gray-400 max-w-xl mx-auto mb-7">
-          Cuéntame tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
+          Cuéntanos tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a
@@ -214,7 +214,7 @@ export default function MinimoStudioProject() {
             href="/contact"
             className="inline-block px-6 py-3 border border-gray-600 text-gray-300 rounded-xl font-semibold hover:bg-white/10 transition"
           >
-            Escríbeme directo
+            Escríbanos por contacto
           </a>
         </div>
       </section>

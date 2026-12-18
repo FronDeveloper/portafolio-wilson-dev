@@ -19,7 +19,7 @@ export const metadata = {
     images: ["/og-indexxel.png"],
     title: "FuzyChat AI — Asistente de WhatsApp con IA 24/7",
     description:
-      "Atiende tu WhatsApp con IA por la API oficial de Meta: respuestas en ~2 segundos, derivación a humano y conversaciones guardadas en base de datos. Demo en vivo disponible.",
+      "Atiende tu WhatsApp con IA por la API oficial de Meta: respuestas con la información del negocio, derivación a humano y conversaciones guardadas en base de datos. Demo en vivo disponible.",
     url: "/projects/fuzychat-ai",
   },
   alternates: {
@@ -92,7 +92,7 @@ export default function FuzyChatAIProject() {
           <div className="space-y-2 text-gray-400">
             <p>• Conexión por la API oficial de WhatsApp Business (Meta Cloud API), sin riesgo de baneo</p>
             <p>• Verificación del número ante Meta acompañada paso a paso</p>
-            <p>• Respuestas de IA en ~2 segundos con Groq, sin costo en su tier gratuito</p>
+            <p>• Respuestas de IA con la información del negocio</p>
             <p>• Cerebro híbrido: reglas deterministas + IA con contexto del negocio</p>
             <p>• Memoria de conversación: la IA recuerda el hilo completo del cliente</p>
             <p>• Derivación a humano con alerta y contexto de la conversación</p>
@@ -152,7 +152,7 @@ export default function FuzyChatAIProject() {
           ¿Quieres un sistema así para tu empresa?
         </h2>
         <p className="text-gray-400 max-w-xl mx-auto mb-7">
-          Cuéntame tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
+          Cuéntanos tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/pricing";
+import { SLUGS_SERVICIO } from "@/lib/servicios";
 
 const PROYECTOS = [
   "flowbill",
@@ -7,8 +8,8 @@ const PROYECTOS = [
   "fuzychat-ai",
   "insightai-dashboard",
   "minimo-studio",
-  "ecommerce",
-  "plataforma-educativa",
+  "pisarte",
+  "saberly",
   "rpg",
   "faebo",
 ];
@@ -54,6 +55,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/servicios`,
+      lastModified: ahora,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/alianzas`,
+      lastModified: ahora,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
       url: `${SITE_URL}/privacidad`,
       lastModified: ahora,
       changeFrequency: "yearly",
@@ -74,5 +87,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...estaticas, ...proyectos];
+  const servicios: MetadataRoute.Sitemap = SLUGS_SERVICIO.map((slug) => ({
+    url: `${SITE_URL}/servicios/${slug}`,
+    lastModified: ahora,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...estaticas, ...proyectos, ...servicios];
 }

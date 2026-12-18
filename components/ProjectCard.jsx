@@ -13,9 +13,9 @@ export default function ProjectCard({
   tech,
   link,
   image,
-  status = "completado",
+  status = null,
   liveUrl = null,
-  metrics = [],
+  facts = [],
   headingLevel = "h3",
 }) {
   const CardTitle = headingLevel;
@@ -38,9 +38,11 @@ export default function ProjectCard({
             sizes="(max-width: 768px) 100vw, 33vw"
             className="object-cover transition-transform duration-500 hover:scale-110"
           />
-          {status === "proximamente" && (
+          {status && (
             <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-              <span className="text-amber-700 text-sm font-semibold px-2 py-1 rounded">Próximamente</span>
+              <span className="text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-amber-300/40">
+                {status}
+              </span>
             </div>
           )}
           <div className="absolute inset-0 bg-tinta/40 opacity-0 hover:opacity-100 transition flex items-center justify-center">
@@ -59,22 +61,20 @@ export default function ProjectCard({
             {description}
           </p>
 
-          {/* Métricas / Resultados */}
-          {metrics.length > 0 && (
-            <div className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
-              {metrics.map((metric, idx) => (
-                <div
-                  key={idx}
-                  className="min-w-0 bg-fondo border border-borde rounded-lg p-2 text-center"
-                >
-                  <p className="text-acento font-bold text-base sm:text-lg leading-tight break-words">
-                    {metric.value}
-                  </p>
-                  <p className="text-tinta-suave text-[10px] leading-tight mt-1 break-words">
-                    {metric.label}
-                  </p>
-                </div>
-              ))}
+          {/* Hechos verificables (antes: métricas no verificadas) */}
+          {facts.length > 0 && (
+            <div className="mt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave mb-2">
+                Funcionalidades verificadas
+              </p>
+              <ul className="space-y-1.5">
+                {facts.map((f, idx) => (
+                  <li key={idx} className="flex items-start gap-2 text-sm text-tinta">
+                    <FaCheckCircle className="text-acento flex-shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

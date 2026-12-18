@@ -10,7 +10,7 @@ export default function Projects({ headingLevel = "h2" }) {
 
   return (
     <section className="px-8 md:px-20 py-20 max-w-6xl mx-auto">
-      
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -22,8 +22,8 @@ export default function Projects({ headingLevel = "h2" }) {
           Casos de <span className="text-acento">estudio</span>
         </Heading>
         <p className="text-tinta-suave max-w-2xl mx-auto">
-          Cada caso documenta el problema, la solución y lo que quedó funcionando
-          en producción.
+          Cada caso documenta el problema, la solución y las funcionalidades verificables
+          que quedaron implementadas.
         </p>
       </motion.div>
 
@@ -43,12 +43,12 @@ export default function Projects({ headingLevel = "h2" }) {
           tech="Next.js 15 / Meta Cloud API / Groq IA / Supabase / Prisma / Vercel"
           link="/projects/fuzychat-ai"
           image="/images/fuzychat-ai.png"
-          status="completado"
+          status="Producto propio · Demo en vivo"
           liveUrl="https://fuzychat.vercel.app"
-          metrics={[
-            { value: "24/7", label: "Atención automática" },
-            { value: "~2s", label: "Respuesta de la IA" },
-            { value: "$0", label: "Costo de IA (Groq)" },
+          facts={[
+            "Conexión por la API oficial de WhatsApp (Meta Cloud API)",
+            "Conversaciones guardadas en Supabase",
+            "Deriva a humano ante casos sensibles",
           ]}
         />
 
@@ -61,12 +61,12 @@ export default function Projects({ headingLevel = "h2" }) {
           tech="Next.js 14 / TypeScript / Supabase / Tailwind / Recharts"
           link="/projects/flowbill"
           image="/images/flowbill.jpg"
-          status="completado"
+          status="Demo funcional"
           liveUrl="https://flowbill-web.vercel.app"
-          metrics={[
-            { value: "100%", label: "Facturación automatizada" },
-            { value: "3x", label: "Más rápido que Excel" },
-            { value: "0", label: "Facturas perdidas" },
+          facts={[
+            "Kanban con columnas por estado de proyecto",
+            "Facturación con IVA 19% automático y estados de factura",
+            "Portal del cliente con login independiente",
           ]}
         />
 
@@ -79,12 +79,12 @@ export default function Projects({ headingLevel = "h2" }) {
           tech="Next.js 14 / Supabase / Resend / Twilio / Tailwind"
           link="/projects/agenda-pro"
           image="/images/agenda-pro.jpg"
-          status="completado"
+          status="Demo funcional"
           liveUrl="https://agenda-procol.vercel.app"
-          metrics={[
-            { value: "70%", label: "Menos ausencias" },
-            { value: "24/7", label: "Reservas automáticas" },
-            { value: "2x", label: "Más citas agendadas" },
+          facts={[
+            "Calendario interactivo de citas",
+            "Notificaciones automáticas por email y WhatsApp",
+            "Portal de reservas para los clientes",
           ]}
         />
 
@@ -97,30 +97,30 @@ export default function Projects({ headingLevel = "h2" }) {
           tech="Next.js / Supabase / Recharts / Tailwind"
           link="/projects/insightai-dashboard"
           image="/images/insightai-dashboard.jpg"
-          status="completado"
+          status="Demo funcional"
           liveUrl="https://vitainsight.vercel.app"
-          metrics={[
-            { value: "100%", label: "Visibilidad de inventario" },
-            { value: "5min", label: "Para entender el negocio" },
-            { value: "IA", label: "Análisis predictivo" },
+          facts={[
+            "Gráficos interactivos de métricas",
+            "Análisis de ventas con inteligencia artificial",
+            "Gestión de inventario",
           ]}
         />
 
         <ProjectCard
           headingLevel={cardHeading}
-          title="Ecommerce de Calzado"
-          description="Tienda online 100% funcional con productos reales y pasarela de pago."
-          problem="El cliente necesitaba vender productos online de forma sencilla y rápida."
-          solution="Desarrollamos un ecommerce con flujo de compra optimizado, diseño moderno y navegación intuitiva."
+          title="Pisarte"
+          description="Tienda online con productos reales y pasarela de pago."
+          problem="El cliente necesitaba vender sus productos de calzado en línea sin complicaciones técnicas."
+          solution="Desarrollamos una tienda completa con Next.js, Tailwind CSS y pasarela de pago."
           tech="Next.js / Stripe / Tailwind"
-          link="/projects/ecommerce"
-          image="/images/ecommerce.jpg"
-          status="completado"
+          link="/projects/pisarte"
+          image="/images/pisarte.jpg"
+          status="Tienda publicada"
           liveUrl="https://pisarteoficial.com"
-          metrics={[
-            { value: "50+", label: "Pedidos procesados" },
-            { value: "0%", label: "Errores en checkout" },
-            { value: "3.2s", label: "Tiempo de carga" },
+          facts={[
+            "Catálogo de productos y navegación por categorías",
+            "Carrito de compras con persistencia",
+            "Pasarela de pago integrada",
           ]}
         />
 
@@ -133,12 +133,12 @@ export default function Projects({ headingLevel = "h2" }) {
           tech="Next.js 15 / Prisma / PostgreSQL / Stripe / Wompi / PSE / NextAuth / Tailwind"
           link="/projects/minimo-studio"
           image="/images/minimo-studio.jpg"
-          status="completado"
+          status="Demo funcional"
           liveUrl="https://minimo-studio.vercel.app"
-          metrics={[
-            { value: "3", label: "Pasarelas de pago" },
-            { value: "100%", label: "Inventario en tiempo real" },
-            { value: "<2s", label: "Carga de catálogo" },
+          facts={[
+            "Integraciones de pago: Stripe, Wompi, PSE y Efecty",
+            "Panel de administración y gestión de inventario",
+            "Autenticación de usuarios",
           ]}
         />
 
@@ -151,48 +151,48 @@ export default function Projects({ headingLevel = "h2" }) {
           tech="HTML / CSS / JS"
           link="/projects/faebo"
           image="/images/faebo.jpg"
-          status="completado"
+          status="Cliente real · En producción"
           liveUrl="https://fundacionfaebo.com"
-          metrics={[
-            { value: "1°", label: "Presencia digital" },
-            { value: "100%", label: "Accesible" },
-            { value: "SEO", label: "Optimizado" },
+          facts={[
+            "Sitio institucional con galería y canal de contacto",
+            "Accesibilidad responsive",
+            "En producción en fundacionfaebo.com",
           ]}
         />
 
         <ProjectCard
           headingLevel={cardHeading}
           title="ARISE — App RPG Fitness"
-          description="App móvil que convierte tu entrenamiento en un RPG al estilo Solo Leveling. Niveles, XP y misiones diarias."
+          description="App móvil que convierte el entrenamiento en un RPG al estilo Solo Leveling. Niveles, XP y misiones diarias."
           problem="Las apps de fitness no retienen usuarios porque no hay progresión visual ni motivación emocional para volver."
           solution="Construimos una app donde cada entreno otorga XP, sube niveles y desbloquea recompensas — como un RPG real."
           tech="Flutter · Dart · Firebase"
           link="/projects/rpg"
           image="/images/rpg-app.jpg"
-          status="completado"
+          status="Publicada en Google Play"
           liveUrl="https://play.google.com/store/apps/details?id=com.arisesystem.arise_app"
-          metrics={[
-            { value: "500+", label: "Descargas en Play Store" },
-            { value: "49%", label: "Conversión registro" },
-            { value: "ES/EN", label: "Bilingüe" },
+          facts={[
+            "Niveles, XP y misiones diarias",
+            "Disponible en Google Play",
+            "Construida con Flutter y Firebase",
           ]}
         />
 
         <ProjectCard
           headingLevel={cardHeading}
-          title="Plataforma Educativa"
+          title="Saberly"
           description="Plataforma web multi-institución para colegios: sitio público + panel admin + portales para rector, docentes, estudiantes y padres de familia."
           problem="Los colegios pequeños no tienen presencia digital ni un sistema para comunicarse con padres, gestionar admisiones o publicar calificaciones. Todo se hace por WhatsApp y papel."
           solution="Desarrollamos una plataforma multi-tenant completa: cada colegio tiene su propia URL, colores y logo. Incluye 6 roles, circulares digitales, autorizaciones firmadas, citas padre-docente, galería y más."
           tech="PHP / MySQL / JavaScript / HTML5 / CSS3 / Multi-tenant"
-          link="/projects/plataforma-educativa"
-          image="/images/plataforma-educativa.jpg"
-          status="completado"
-          liveUrl="https://plataformaeducativa.co"
-          metrics={[
-            { value: "6", label: "Roles de usuario" },
-            { value: "27", label: "Tablas en BD" },
-            { value: "Multi", label: "Institución" },
+          link="/projects/saberly"
+          image="/images/saberly.jpg"
+          status="Producto propio · Publicado"
+          liveUrl="https://saberly.co"
+          facts={[
+            "Plataforma multi-institución con personalización por colegio",
+            "6 roles con permisos granulares",
+            "Portales para docentes, padres y estudiantes",
           ]}
         />
 

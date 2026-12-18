@@ -48,13 +48,24 @@ const nextConfig: NextConfig = {
     return [{ source: "/(.*)", headers }];
   },
   async redirects() {
-    // VentaChat AI pasó a llamarse FuzyChat AI: conservamos las URLs viejas
-    // (enlaces compartidos, redes y resultados de búsqueda) con un 301.
+    // VentaChat AI pasó a llamarse FuzyChat AI, Saberly y Pisarte son los
+    // nombres actuales: conservamos las URLs viejas (enlaces compartidos,
+    // redes y resultados de búsqueda) con un 308.
     return [
       { source: "/ventachat", destination: "/fuzychat", permanent: true },
       {
         source: "/projects/ventachat-ai",
         destination: "/projects/fuzychat-ai",
+        permanent: true,
+      },
+      {
+        source: "/projects/ecommerce",
+        destination: "/projects/pisarte",
+        permanent: true,
+      },
+      {
+        source: "/projects/plataforma-educativa",
+        destination: "/projects/saberly",
         permanent: true,
       },
     ];

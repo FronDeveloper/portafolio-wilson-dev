@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Plataforma Educativa Multi-Institución — Sitios web para colegios",
+  title: "Saberly — Plataforma educativa multi-institución",
   description:
-    "Plataforma web multi-tenant para colegios: sitio institucional, panel administrativo, portal de docentes, padres y estudiantes. Multi-institución con personalización de colores y logo. Demo en vivo disponible.",
+    "Plataforma web multi-institución para colegios: sitio institucional, panel administrativo y portales para docentes, padres y estudiantes. Cada colegio tiene su propia URL, colores y logo. Publicada en https://saberly.co.",
   keywords: [
     "sitio web colegios colombia",
     "plataforma educativa multi-institución",
@@ -18,13 +18,13 @@ export const metadata = {
   ],
   openGraph: {
     images: ["/og-indexxel.png"],
-    title: "Plataforma Educativa Multi-Institución — Sitios web para colegios",
+    title: "Saberly — Plataforma educativa multi-institución",
     description:
-      "Plataforma completa para colegios: sitio público, panel admin, portales para docentes, padres y estudiantes. Multi-institución, 6 roles, personalizable. Demo en vivo.",
-    url: "/projects/plataforma-educativa",
+      "Plataforma completa para colegios: sitio público, panel admin, portales para docentes, padres y estudiantes. Multi-institución, 6 roles, personalizable. Publicada en https://saberly.co.",
+    url: "/projects/saberly",
   },
   alternates: {
-    canonical: "/projects/plataforma-educativa",
+    canonical: "/projects/saberly",
   },
 };
 
@@ -75,7 +75,7 @@ const modules = [
 ];
 
 const roles = [
-  { icon: "👑", name: "Super Admin", desc: "Controla todas las instituciones (Wilson)" },
+  { icon: "👑", name: "Super Admin", desc: "Controla todas las instituciones" },
   { icon: "👨‍💼", name: "Rector", desc: "Admin completo de su institución" },
   { icon: "👥", name: "Coordinador", desc: "Asistente del rector" },
   { icon: "👨‍🏫", name: "Docente", desc: "Sus materias, calificaciones, asistencia" },
@@ -114,21 +114,21 @@ export default function PlataformaEducativaProject() {
         {/* Title */}
         <div className="flex items-center gap-4 mb-4 flex-wrap">
           <h1 className="text-4xl md:text-5xl font-bold text-[#C2B280]">
-            Plataforma Educativa
+            Saberly
           </h1>
           <span className="text-xs font-bold bg-green-900/50 text-green-400 border border-green-700 px-3 py-1 rounded-full">
-            ✓ En producción
+            Producto propio · Publicado
           </span>
         </div>
         <p className="text-gray-400 text-lg mb-10">
-          Plataforma web multi-institución para colegios: sitio público + panel admin + portales para rector, docentes, estudiantes y padres de familia. Actualmente alojada en Hostinger bajo el dominio plataformaeducativa.co.
+          Plataforma web multi-institución para colegios: sitio público + panel admin + portales para rector, docentes, estudiantes y padres de familia. Publicada en https://saberly.co.
         </p>
 
         {/* Hero image */}
         <div className="relative w-full h-72 md:h-96 mb-12 rounded-2xl overflow-hidden border border-gray-800">
           <Image
-            src="/images/plataforma-educativa.jpg"
-            alt="Plataforma Educativa Multi-Institución"
+            src="/images/saberly.jpg"
+            alt="Saberly — Plataforma educativa multi-institución"
             fill
             sizes="(max-width: 768px) 100vw, 1000px"
             className="object-cover"
@@ -139,20 +139,20 @@ export default function PlataformaEducativaProject() {
         {/* Quick info */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
           <div className="bg-[#111] border border-gray-800 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-[#C2B280]">Multi</p>
+            <p className="text-gray-400 text-xs mt-1">Institución: cada colegio tiene su propia URL, colores y logo</p>
+          </div>
+          <div className="bg-[#111] border border-gray-800 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-[#C2B280]">6</p>
             <p className="text-gray-400 text-xs mt-1">Roles de usuario</p>
           </div>
           <div className="bg-[#111] border border-gray-800 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-[#C2B280]">27</p>
-            <p className="text-gray-400 text-xs mt-1">Tablas en BD</p>
+            <p className="text-2xl font-bold text-[#C2B280]">3</p>
+            <p className="text-gray-400 text-xs mt-1">Tipos de portal</p>
           </div>
           <div className="bg-[#111] border border-gray-800 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-[#C2B280]">64+</p>
-            <p className="text-gray-400 text-xs mt-1">Archivos PHP</p>
-          </div>
-          <div className="bg-[#111] border border-gray-800 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-[#C2B280]">Multi</p>
-            <p className="text-gray-400 text-xs mt-1">Institución</p>
+            <p className="text-2xl font-bold text-[#C2B280]">✓</p>
+            <p className="text-gray-400 text-xs mt-1">Accesibilidad WCAG 2.1 AA</p>
           </div>
         </div>
 
@@ -261,13 +261,13 @@ export default function PlataformaEducativaProject() {
 
         {/* Acceso a la demo — P0 del informe: no publicar credenciales */}
         <p className="mt-6 text-sm text-gray-400">
-          ¿Quieres ver el sistema por dentro? Solicita acceso de demostración al escribirme.
+          ¿Quieres ver el sistema por dentro? Solicita acceso de demostración al escribirnos por el formulario de contacto.
         </p>
 
         {/* CTAs */}
         <div className="flex gap-4 flex-wrap">
           <a
-            href="https://plataformaeducativa.co"
+            href="https://saberly.co"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block px-6 py-3 bg-[#C2B280] text-black rounded-xl font-semibold hover:bg-[#D4C090] transition"
@@ -275,7 +275,7 @@ export default function PlataformaEducativaProject() {
             🌐 Ver demo en vivo
           </a>
           <a
-            href="https://plataformaeducativa.co/"
+            href="https://saberly.co/"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block px-6 py-3 border border-gray-600 rounded-xl font-semibold hover:bg-white hover:text-black transition"
@@ -283,7 +283,7 @@ export default function PlataformaEducativaProject() {
             💼 Ver landing de ventas
           </a>
           <a
-            href="https://wa.me/573236723179?text=Hola%20Wilson,%20me%20interesa%20la%20plataforma%20educativa%20para%20mi%20colegio"
+            href="https://wa.me/573236723179?text=Hola,%20me%20interesa%20Saberly%20para%20mi%20colegio"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block px-6 py-3 bg-green-700 text-white rounded-xl font-semibold hover:bg-green-800 transition"
@@ -299,20 +299,20 @@ export default function PlataformaEducativaProject() {
           ¿Quieres un sistema así para tu empresa?
         </h2>
         <p className="text-gray-400 max-w-xl mx-auto mb-7">
-          Cuéntame tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
+          Cuéntanos tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a
             href="/cotizar"
             className="inline-block px-6 py-3 bg-[#C2B280] text-black rounded-xl font-semibold hover:opacity-80 transition"
           >
-            Cotizar mi proyecto →
+            Cotizar mi proyecto
           </a>
           <a
             href="/contact"
             className="inline-block px-6 py-3 border border-gray-600 text-gray-300 rounded-xl font-semibold hover:bg-white/10 transition"
           >
-            Escríbeme directo
+            Escríbanos por contacto
           </a>
         </div>
       </section>
