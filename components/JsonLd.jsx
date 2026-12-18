@@ -15,6 +15,7 @@ import {
   formatearCOP,
   formatearUSD,
 } from "@/lib/pricing";
+import { SERVICIOS } from "@/lib/servicios";
 import { BRAND } from "@/lib/brand";
 
 const DESCRIPCIONES = {
@@ -36,19 +37,26 @@ export default function JsonLd() {
         "@id": `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: BRAND.name,
-        description: `${BRAND.name} - desarrollo de software a la medida en Colombia. Portafolio de Indexxel, estudio de desarrollo de software.`,
+        description: `${BRAND.name} - ${BRAND.descriptor} en Colombia. Portafolio de ${BRAND.name}, estudio de desarrollo de software.`,
         inLanguage: "es-CO",
         publisher: { "@id": `${SITE_URL}/#servicio` },
       },
+      ...SERVICIOS.map((s) => ({
+        "@type": "Service",
+        "@id": `${SITE_URL}/servicios/${s.slug}`,
+        name: s.nombre,
+        description: s.descripcion,
+        url: `${SITE_URL}/servicios/${s.slug}`,
+      })),
       {
         "@type": "Person",
         "@id": `${SITE_URL}/#persona`,
         name: "Wilson Valencia",
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/profile.jpg`,
-        jobTitle: "Fundador de Indexxel",
+        jobTitle: "Fundador y desarrollador de software",
         description:
-          "Fundador de Indexxel, estudio de desarrollo de software en Colombia. Sistemas de gestión, SaaS, e-commerce y aplicaciones web con Next.js, TypeScript y Supabase.",
+          "Fundador y desarrollador de software. Páginas web, tiendas online, SaaS, sistemas a medida, automatización e IA y aplicaciones móviles con Next.js, TypeScript y Supabase.",
         email: `mailto:${CONTACT_EMAIL}`,
         sameAs: [
           "https://github.com/FronDeveloper",
@@ -75,7 +83,7 @@ export default function JsonLd() {
         name: BRAND.name,
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/opengraph-image`,
-        description: `${BRAND.name}: desarrollo de software a la medida en Colombia — landing pages, tiendas online, SaaS y sistemas de gestión. Cotización en menos de 24 horas.`,
+        description: `${BRAND.name}: páginas web, tiendas online, SaaS, sistemas a medida, automatización e IA y aplicaciones móviles. Cotización en menos de 24 horas.`,
         email: CONTACT_EMAIL,
         telephone: TELEFONO,
         priceRange: `${formatearCOP(PLANES[0].desde.cop)} - ${formatearCOP(
