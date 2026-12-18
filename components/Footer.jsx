@@ -27,8 +27,20 @@ export default function Footer() {
               aria-label="Enlaces del pie de página"
               className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm"
             >
+              <Link href="/" className="text-texto-claro-suave hover:text-white transition">
+                Inicio
+              </Link>
+              <Link href="/servicios" className="text-texto-claro-suave hover:text-white transition">
+                Servicios
+              </Link>
               <Link href="/projects" className="text-texto-claro-suave hover:text-white transition">
                 Proyectos
+              </Link>
+              <Link href="/about" className="text-texto-claro-suave hover:text-white transition">
+                Sobre Indexxel
+              </Link>
+              <Link href="/alianzas" className="text-texto-claro-suave hover:text-white transition">
+                Alianzas
               </Link>
               <Link href="/cotizar" className="text-texto-claro-suave hover:text-white transition">
                 Cotizar

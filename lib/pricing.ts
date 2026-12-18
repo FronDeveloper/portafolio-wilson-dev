@@ -112,7 +112,7 @@ export const PLANES: Plan[] = [
     desde: { cop: 6_000_000, usd: 1_500 },
     plazo: "6-8 semanas",
     soporteMeses: 6,
-    tipos: ["saas", "app", "dashboard"],
+    tipos: ["saas", "app", "dashboard", "sistema", "automatizacion", "alianza", "mantenimiento"],
     incluye: [
       "Desarrollo a medida",
       "Panel de administración",
@@ -302,30 +302,116 @@ export function etiquetaPresupuesto(valor: string): string {
  * Tipos de proyecto del formulario
  * ---------------------------------------------------------- */
 
+/**
+ * Claves canónicas visibles en /cotizar (8 tarjetas guiadas).
+ * `dashboard`, `mantenimiento` y `otro` siguen siendo válidas en la
+ * API, en las propuestas y en el panel (compatibilidad con claves viejas).
+ */
+export const TIPOS_PROYECTO = [
+  "landing",
+  "ecommerce",
+  "saas",
+  "sistema",
+  "automatizacion",
+  "app",
+  "orientacion",
+  "alianza",
+] as const;
+
+export type TipoProyectoVisible = (typeof TIPOS_PROYECTO)[number];
+
+/** Metadatos de los tipos visibles (etiquetas cortas, descripciones e iconos). */
+export const TIPOS_PROYECTO_INFO: Record<TipoProyectoVisible, { label: string; short: string; desc: string; icon: string }> = {
+  landing: {
+    label: "Landing Page / Sitio web",
+    short: "Landing",
+    desc: "Páginas corporativas, landing pages y sitios institucionales.",
+    icon: "🌐",
+  },
+  ecommerce: {
+    label: "E-commerce / Tienda online",
+    short: "Tienda online",
+    desc: "Catálogos, carritos, pasarelas de pago y paneles de administración.",
+    icon: "🛒",
+  },
+  saas: {
+    label: "SaaS / Sistema a medida",
+    short: "SaaS",
+    desc: "Productos por suscripción, portales, dashboards, roles y gestión de usuarios.",
+    icon: "🧩",
+  },
+  sistema: {
+    label: "Sistema a medida",
+    short: "Sistema",
+    desc: "CRM, gestión de inventarios, facturación, reservas y digitalización de procesos.",
+    icon: "⚙️",
+  },
+  automatizacion: {
+    label: "Automatización e inteligencia artificial",
+    short: "Automatización",
+    desc: "Asistentes conversacionales, integraciones, automatizaciones comerciales y herramientas inteligentes.",
+    icon: "🤖",
+  },
+  app: {
+    label: "App móvil",
+    short: "App móvil",
+    desc: "Aplicaciones Android e iOS y soluciones conectadas con servicios web.",
+    icon: "📱",
+  },
+  orientacion: {
+    label: "Necesito orientación",
+    short: "Orientación",
+    desc: "Una idea clara y necesitas ayuda para definir el camino a seguir.",
+    icon: "🔎",
+  },
+  alianza: {
+    label: "Desarrollo para agencias (alianzas)",
+    short: "Alianzas",
+    desc: "Desarrollo tecnológico bajo marca blanca para agencias y estudios creativos.",
+    icon: "🤝",
+  },
+};
+
+/**
+ * Todas las claves aceptadas por la API y las propuestas (visibles + legacy).
+ * `dashboard`, `mantenimiento` y `otro` son claves legacy que siguen válidas.
+ */
 export const PROYECTO_LABELS: Record<string, string> = {
   landing: "Landing Page / Sitio web",
   ecommerce: "E-commerce / Tienda online",
   saas: "SaaS / Sistema a medida",
+  sistema: "Sistema a medida",
+  automatizacion: "Automatización e inteligencia artificial",
   app: "App móvil",
+  orientacion: "Necesito orientación",
+  alianza: "Desarrollo para agencias (alianzas)",
+  // Claves legacy (se conservan en la API, propuestas y panel)
   dashboard: "Dashboard / Panel administrativo",
   mantenimiento: "Mantenimiento de un proyecto existente",
   otro: "No estoy seguro / Necesito asesoría",
 };
 
-export const TIPOS_PROYECTO = Object.entries(PROYECTO_LABELS).map(
-  ([value, label]) => ({ value, label })
-);
+export function etiquetaTipoProyecto(valor: string): string {
+  return PROYECTO_LABELS[valor] || "Proyecto / No definido";
+}
 
 /** Tipo del formulario → plan del catálogo (sin adivinar e-commerce). */
 export function planParaTipo(tipo: string, presupuesto?: string): Plan {
   if (tipo === "landing") return PLAN_POR_ID.landing;
   if (tipo === "ecommerce") return PLAN_POR_ID.ecommerce;
-  if (tipo === "saas" || tipo === "app" || tipo === "dashboard") {
+  if (
+    tipo === "saas" ||
+    tipo === "app" ||
+    tipo === "dashboard" ||
+    tipo === "sistema" ||
+    tipo === "automatizacion" ||
+    tipo === "alianza" ||
+    tipo === "mantenimiento"
+  ) {
     return PLAN_POR_ID.saas;
   }
-  if (tipo === "mantenimiento") return PLAN_POR_ID.saas;
 
-  // Tipo desconocido: se usa el presupuesto declarado. Nunca e-commerce por defecto.
+  // Tipo desconocido o "orientacion": se usa el presupuesto declarado. Nunca e-commerce por defecto.
   const rango = PRESUPUESTOS.find((p) => p.id === presupuesto);
   return PLAN_POR_ID[rango?.planSugerido || "landing"];
 }
@@ -367,18 +453,18 @@ export const CATALOGO = {
 } as const;
 
 /* ------------------------------------------------------------
- * Capacidades reales de Wilson (para Alma y textos públicos)
+ * Capacidades reales de Indexxel (para Alma y textos públicos)
  * ---------------------------------------------------------- */
 
 export const CAPACIDADES_PAGO = {
   resumen:
-    "Integro pasarelas de pago según el país, la cuenta del cliente y las necesidades del proyecto.",
+    "Integramos pasarelas de pago según el país, la cuenta del cliente y las necesidades del proyecto.",
   colombia: ["Wompi", "PSE", "Efecty", "Tarjetas débito/crédito vía Wompi"],
   internacionales: ["Stripe", "PayPal", "Mercado Pago"],
   proceso:
-    "Investigo la documentación del proveedor, valido con el cliente los requisitos y el país soportado, implemento en entorno de pruebas y acompaño la puesta en producción.",
+    "Investigamos la documentación del proveedor, validamos con el cliente los requisitos y el país soportado, implementamos en entorno de pruebas y acompañamos la puesta en producción.",
   limite:
-    "No prometas un proveedor específico hasta confirmar que la cuenta del cliente lo permite y que el país está soportado. La integración de pagos es una capacidad de Wilson, no una garantía de aprobación por parte del proveedor.",
+    "No prometemos un proveedor específico hasta confirmar que la cuenta del cliente lo permite y que el país está soportado. La integración de pagos es una capacidad de Indexxel, no una garantía de aprobación por parte del proveedor.",
 };
 
 export const CAPACIDADES_ADICIONALES = [

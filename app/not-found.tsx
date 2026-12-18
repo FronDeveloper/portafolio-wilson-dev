@@ -24,7 +24,7 @@ export default function NotFound() {
           </h1>
           <p className="text-tinta mb-8 leading-relaxed">
             Puede que el enlace esté incompleto. Vuelve al inicio, revisa los
-            casos de estudio o cuéntame tu proyecto y te respondo en menos de 24
+            casos de estudio o cuéntanos tu proyecto y te respondemos en menos de 24
             horas.
           </p>
 

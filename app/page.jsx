@@ -4,10 +4,12 @@ import Projects from "@/components/Projects";
 import HowIWork from "@/components/HowIWork";
 import Footer from "@/components/Footer";
 import Link from "next/link";
+import Image from "next/image";
 import SeccionPrecios from "@/components/SeccionPrecios";
 import Faq from "@/components/Faq";
 import Testimonios from "@/components/Testimonios";
 import { TESTIMONIOS } from "@/lib/testimonios";
+import { SERVICIOS } from "@/lib/servicios";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -20,45 +22,42 @@ export default function Home() {
       <Navbar />
       <Hero />
 
-      {/* ¿EN QUÉ PUEDO AYUDARTE? */}
-      <section className="px-8 md:px-20 py-16 max-w-5xl mx-auto">
-        <h2 className="text-3xl font-semibold mb-10 text-center">
-          ¿En qué puedo{" "}
-          <span className="texto-gradiente-clara">
-            ayudarte?
-          </span>
-        </h2>
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            {
-              icon: "🖥️",
-              title: "Sistemas a medida",
-              desc: "CRMs, dashboards, plataformas de gestión y facturación — software que resuelve el problema específico de tu negocio, no una plantilla genérica.",
-              color: "hover:border-acento/50 hover:shadow-acento/20",
-            },
-            {
-              icon: "🛒",
-              title: "E-commerce",
-              desc: "Tiendas online con pasarelas colombianas (Wompi, PSE, Efecty), carrito optimizado y panel de administración incluido.",
-              color: "hover:border-acento/50 hover:shadow-acento/20",
-            },
-            {
-              icon: "📱",
-              title: "Apps móviles",
-              desc: "Aplicaciones nativas para Android e iOS con Flutter — un solo desarrollo, dos plataformas, listas para publicar.",
-              color: "hover:border-acento/50 hover:shadow-acento/20",
-            },
-          ].map((x) => (
+      {/* SERVICIOS — ¿EN QUÉ PUEDEMOS AYUDARTE? */}
+      <section className="px-8 md:px-20 py-16 max-w-6xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-semibold mb-3">
+            ¿En qué{" "}
+            <span className="texto-gradiente-clara">podemos ayudarte?</span>
+          </h2>
+          <p className="text-tinta-suave max-w-2xl mx-auto">
+            Seis servicios con páginas propias: desarrollo web, tiendas online,
+            plataformas SaaS, software a medida, automatización e IA, y
+            aplicaciones móviles.
+          </p>
+        </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {SERVICIOS.map((s) => (
             <div
-              key={x.title}
-              className={`bg-superficie p-6 rounded-xl border border-borde transition-all duration-300 hover:shadow-lg ${x.color}`}
+              key={s.slug}
+              className="bg-superficie p-6 rounded-xl border border-borde transition-all duration-300 hover:border-acento/40 hover:shadow-lg"
             >
-              <p className="text-3xl mb-3">{x.icon}</p>
-              <h3 className="text-lg font-semibold mb-2 text-tinta">{x.title}</h3>
-              <p className="text-tinta-suave text-sm leading-relaxed">{x.desc}</p>
+              <p className="text-3xl mb-3" aria-hidden="true">{s.icono}</p>
+              <h3 className="text-lg font-semibold mb-2 text-tinta">{s.nombre}</h3>
+              <p className="text-tinta-suave text-sm leading-relaxed">{s.tagline}</p>
+              <Link
+                href={`/servicios/${s.slug}`}
+                className="inline-block mt-4 text-sm font-semibold text-acento hover:underline"
+              >
+                Ver servicio →
+              </Link>
             </div>
           ))}
         </div>
+        <p className="text-center mt-8">
+          <Link href="/servicios" className="text-acento hover:underline font-medium">
+            Ver todos los servicios →
+          </Link>
+        </p>
       </section>
 
       {/* PROYECTOS */}
@@ -67,30 +66,44 @@ export default function Home() {
       {/* CÓMO TRABAJO */}
       <HowIWork />
 
-      {/* ¿POR QUÉ TRABAJAR CON INDEXEL? */}
-      <section className="px-8 md:px-20 py-16 max-w-5xl mx-auto">
-        <h2 className="text-3xl font-semibold mb-10 text-center">
-          ¿Por qué trabajar{" "}
-          <span className="texto-gradiente-clara">
-            con Indexxel?
-          </span>
-        </h2>
+      {/* DIFERENCIALES — 5 */}
+      <section className="px-8 md:px-20 py-16 max-w-6xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-semibold mb-3">
+            ¿Por qué trabajar{" "}
+            <span className="texto-gradiente-clara">con Indexxel?</span>
+          </h2>
+          <p className="text-tinta-suave max-w-2xl mx-auto">
+            Cinco diferenciales que se demuestran en el proceso y en los
+            proyectos reales.
+          </p>
+        </div>
         <div className="grid md:grid-cols-3 gap-6">
           {[
             {
+              icon: "🤝",
+              title: "Trato directo con quien desarrolla",
+              desc: "El cliente conversa con la persona que analiza y construye la solución.",
+            },
+            {
               icon: "🎯",
-              title: "Enfoque en resultados",
-              desc: "Primero entendemos tu problema, luego proponemos la solución técnica. No al revés.",
+              title: "Soluciones según el negocio",
+              desc: "No se fuerza a todos los clientes a utilizar la misma plantilla o plataforma.",
             },
             {
-              icon: "💬",
-              title: "Comunicación directa",
-              desc: "Sin intermediarios. Hablas directamente con quienes construyen tu producto.",
+              icon: "📐",
+              title: "Alcance y presupuesto claros",
+              desc: "Antes de comenzar, el cliente sabe qué recibirá, cuánto costará y qué no está incluido.",
             },
             {
-              icon: "🔒",
-              title: "Compromiso real",
-              desc: "Respuesta en menos de 24h y 30 días de soporte incluidos después del lanzamiento.",
+              icon: "👀",
+              title: "Avances demostrables",
+              desc: "El cliente puede revisar versiones funcionales durante el desarrollo.",
+            },
+            {
+              icon: "🛠️",
+              title: "Acompañamiento después del lanzamiento",
+              desc: "Mantenimiento, correcciones y evolución de la solución.",
             },
           ].map((x) => (
             <div
@@ -105,71 +118,114 @@ export default function Home() {
         </div>
       </section>
 
-      {/* RESULTADOS REALES */}
-      <section className="px-8 md:px-20 py-16 max-w-5xl mx-auto">
-        <h2 className="text-3xl font-semibold mb-3 text-center">
-          Resultados{" "}
-          <span className="texto-gradiente-clara">
-            reales
-          </span>
-        </h2>
-        <p className="text-tinta-suave text-center text-sm mb-10">
-          Métricas y hechos verificables de los proyectos construidos.
-        </p>
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+      {/* BANDAS — No solo sitios web: sistemas completos */}
+      <section className="px-8 md:px-20 py-0 max-w-6xl mx-auto">
+        <div className="bg-gradient-to-r from-acento-suave via-superficie to-acento-suave border border-borde rounded-2xl px-8 py-12 text-center">
+          <p className="text-3xl mb-3" aria-hidden="true">🧩</p>
+          <h2 className="text-2xl md:text-3xl font-bold mb-3">
+            No solo sitios web:{" "}
+            <span className="texto-gradiente-clara">sistemas completos</span>
+          </h2>
+          <p className="text-tinta-suave max-w-2xl mx-auto">
+            También sistemas con roles, paneles administrativos, bases de datos,
+            pagos y automatizaciones: desde una página web hasta una plataforma
+            empresarial.
+          </p>
+        </div>
+      </section>
+
+      {/* FUNDADOR */}
+      <section className="px-8 md:px-20 py-20 max-w-6xl mx-auto">
+        <div className="bg-superficie border border-borde rounded-2xl p-10">
+          <h2 className="text-3xl font-semibold mb-6 text-center">
+            Tecnología construida con{" "}
+            <span className="texto-gradiente-clara">propósito</span>
+          </h2>
+          <div className="grid md:grid-cols-2 gap-10 items-center">
+            <div className="space-y-4 text-tinta-suave leading-relaxed">
+              <p>
+                Indexxel nace para transformar ideas y necesidades de negocio en
+                soluciones digitales funcionales.
+              </p>
+              <p>
+                Detrás de cada proyecto hay un proceso de análisis, diseño y
+                desarrollo enfocado en resolver problemas reales. Desde una
+                página web hasta una plataforma empresarial, cada solución se
+                construye considerando las necesidades y posibilidades de cada
+                negocio.
+              </p>
+              <p>
+                <strong className="text-tinta">Wilson Valencia</strong> — Fundador
+                y desarrollador de software.
+              </p>
+            </div>
+            <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden border border-acento/30 shadow-lg mx-auto">
+              <Image
+                src="/profile.jpg"
+                alt="Foto profesional de Wilson Valencia, fundador de Indexxel"
+                fill
+                sizes="(max-width: 768px) 256px, 320px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* LO QUE PUEDES COMPROBAR */}
+      <section className="px-8 md:px-20 py-16 max-w-6xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-semibold mb-3">
+            Lo que puedes{" "}
+            <span className="texto-gradiente-clara">comprobar</span>
+          </h2>
+          <p className="text-tinta-suave text-center text-sm mb-10">
+            Hechos verificables de los proyectos construidos: en producción,
+            demo funcional o publicada.
+          </p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
           {[
             {
-              metric: "50+",
-              label: "Pedidos procesados",
-              desc: "Pisarte lleva más de 50 pedidos reales sin un solo error de pago desde su lanzamiento.",
-              tag: "Ecommerce en producción",
               icon: "🛒",
-              color: "from-acento/10 to-acento/5 border-acento/20",
+              title: "Pisarte",
+              desc: "Tienda online de calzado en producción: catálogo, carrito y pasarela de pago.",
+              tag: "En producción",
             },
             {
-              metric: "7",
-              label: "Módulos en producción",
-              desc: "FlowBill tiene dashboard, clientes, proyectos, kanban, facturación, reportes y portal del cliente — todos funcionales.",
-              tag: "SaaS desplegado en Vercel",
-              icon: "🧾",
-              color: "from-acento/10 to-acento/5 border-acento/20",
+              icon: "🏫",
+              title: "Saberly",
+              desc: "Plataforma educativa multi-institución publicada: cada colegio tiene su propia URL, colores y logo.",
+              tag: "Publicada",
             },
             {
-              metric: "2",
-              label: "Sistemas de auth independientes",
-              desc: "FlowBill maneja autenticación simultánea para la agencia y para sus clientes en rutas completamente separadas.",
-              tag: "Arquitectura avanzada",
-              icon: "🔐",
-              color: "from-acento/10 to-acento/5 border-acento/20",
-            },
-            {
-              metric: "4",
-              label: "Pasarelas de pago integradas",
-              desc: "Mínimo Studio acepta Stripe, Wompi, PSE y Efecty — el stack de pagos más completo para e-commerce colombiano.",
-              tag: "Pagos colombianos",
-              icon: "💳",
-              color: "from-green-500/10 to-green-500/5 border-green-500/20",
-            },
-            {
-              metric: "Google Play",
-              label: "Publicada ✓",
-              desc: "ARISE Shadow System está disponible en Google Play. App RPG de fitness inspirada en Solo Leveling, construida con Flutter y Firebase.",
-              tag: "App móvil Flutter",
               icon: "📱",
-              color: "from-yellow-500/10 to-yellow-500/5 border-yellow-500/20",
+              title: "ARISE",
+              desc: "App móvil de entrenamiento gamificado disponible en Google Play, con niveles, XP y misiones diarias.",
+              tag: "Publicada en Google Play",
             },
             {
-              metric: "24h",
-              label: "Tiempo de respuesta",
-              desc: "Todos los proyectos y propuestas tienen respuesta garantizada en menos de 24 horas hábiles.",
-              tag: "Compromiso real",
-              icon: "⚡",
-              color: "from-orange-500/10 to-orange-500/5 border-orange-500/20",
+              icon: "🧾",
+              title: "FlowBill",
+              desc: "Sistema de gestión y facturación con Kanban, facturación con IVA 19% automático y portal del cliente. Demostración funcional.",
+              tag: "Demo funcional",
             },
-          ].map((r, i) => (
+            {
+              icon: "🤖",
+              title: "FuzyChat AI",
+              desc: "Asistente de WhatsApp conectado por la API oficial de Meta: conversaciones guardadas y derivación a humano. Demo en vivo.",
+              tag: "Producto propio · Demo en vivo",
+            },
+            {
+              icon: "🌐",
+              title: "6 servicios con página propia",
+              desc: "Desarrollo web, e-commerce, SaaS, software a medida, automatización e IA y aplicaciones móviles, cada una con su propia página.",
+              tag: "Sobre Indexxel",
+            },
+          ].map((r) => (
             <div
-              key={i}
-              className={`bg-gradient-to-br ${r.color} border rounded-xl p-6 hover:scale-[1.02] transition-all duration-300`}
+              key={r.title}
+              className="bg-gradient-to-br from-acento/10 to-acento/5 border border-acento/20 rounded-xl p-6"
             >
               <div className="flex items-start justify-between mb-3">
                 <span className="text-2xl">{r.icon}</span>
@@ -177,32 +233,11 @@ export default function Home() {
                   {r.tag}
                 </span>
               </div>
-              <div className="text-3xl font-black text-tinta mb-1">{r.metric}</div>
-              <div className="text-sm font-bold text-tinta mb-2">{r.label}</div>
-              <p className="text-tinta-suave text-xs leading-relaxed">{r.desc}</p>
+              <div className="text-lg font-bold text-tinta mb-1">{r.title}</div>
+              <p className="text-tinta-suave text-sm leading-relaxed">{r.desc}</p>
             </div>
           ))}
         </div>
-
-        {/* Nota honesta sobre testimonios — solo mientras no haya uno aprobado */}
-        {TESTIMONIOS.length === 0 && (
-          <div className="bg-superficie border border-borde rounded-xl p-5 flex gap-4 items-start">
-            <span className="text-xl flex-shrink-0">💬</span>
-            <div>
-              <p className="text-sm font-semibold text-tinta mb-1">
-                ¿Buscas referencias directas?
-              </p>
-              <p className="text-xs text-tinta-suave leading-relaxed">
-                Estamos construyendo nuestra base de clientes activamente. Si quieres hablar con alguien
-                que haya trabajado con nosotros o ver el código fuente de cualquier proyecto,{" "}
-                <a href="/cotizar" className="text-acento hover:underline font-medium">
-                  escríbenos directamente
-                </a>{" "}
-                y lo coordino sin problema.
-              </p>
-            </div>
-          </div>
-        )}
       </section>
 
       {/* TESTIMONIOS — solo aparece cuando hay uno aprobado en lib/testimonios.ts */}
@@ -226,14 +261,14 @@ export default function Home() {
             ¿Tienes un proyecto en mente?
           </h2>
           <p className="relative text-texto-claro-suave mb-8 max-w-md mx-auto text-sm">
-            Cuéntame tu idea y en menos de 24 horas te doy una propuesta inicial sin compromiso.
+            Cuéntanos tu idea y en menos de 24 horas te entregamos una propuesta inicial sin compromiso.
           </p>
           <div className="relative flex gap-4 justify-center flex-wrap">
             <Link
               href="/cotizar"
               className="boton-gradiente px-8 py-3 rounded-xl font-semibold transition shadow-lg shadow-[#6366f1]/25"
             >
-              Escribirme ahora →
+              Quiero desarrollar mi proyecto
             </Link>
             <a
               href="https://wa.me/573236723179?text=Hola%2C%20vi%20el%20portafolio%20de%20Indexxel%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
@@ -245,7 +280,7 @@ export default function Home() {
             </a>
           </div>
           <p className="relative text-texto-claro-suave text-xs mt-5">
-            O escríbeme a{" "}
+            O escríbenos a{" "}
             <a href="mailto:wilson.arroyo12@gmail.com" className="text-[#8ab4ff] hover:underline">
               wilson.arroyo12@gmail.com
             </a>

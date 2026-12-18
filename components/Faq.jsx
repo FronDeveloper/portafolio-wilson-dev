@@ -4,7 +4,6 @@
  * Los precios salen de lib/pricing.ts para no contradecir la
  * sección de precios, las propuestas ni a Alma.
  * Server component: cero JS, <details> nativo.
- * ============================================================
  */
 
 import { FaChevronDown, FaWhatsapp } from "react-icons/fa";
@@ -25,17 +24,29 @@ const SAAS = PLAN_POR_ID.saas;
 const FAQS = [
   {
     q: "¿Cuánto cuesta una página web en Colombia?",
-    a: `Depende del alcance: una landing page profesional parte desde ${formatearCOP(
+    a: `Depende el alcance: una landing page profesional parte desde ${formatearCOP(
       LANDING.desde.cop
     )} COP (entrega en ${LANDING.plazo}), una tienda online desde ${formatearCOP(
       ECOMMERCE.desde.cop
-    )} COP (${ECOMMERCE.plazo}) y un SaaS o aplicación a medida desde ${formatearCOP(
+    )} COP (${ECOMMERCE.plazo}) y un SaaS o sistema a medida desde ${formatearCOP(
       SAAS.desde.cop
     )} COP (${SAAS.plazo}). Cada proyecto se cotiza según tus necesidades y recibes la propuesta en menos de 24 horas, sin compromiso.`,
   },
   {
+    q: "¿Cuánto cuesta una tienda online en Colombia?",
+    a: `Una tienda online con catálogo, carrito y pasarela de pago parte desde ${formatearCOP(
+      ECOMMERCE.desde.cop
+    )} COP (entrega en ${ECOMMERCE.plazo}). Incluye 3 meses de soporte post-lanzamiento según el plan.`,
+  },
+  {
+    q: "¿Cuánto cuesta un SaaS o sistema a medida?",
+    a: `Un SaaS o sistema a medida parte desde ${formatearCOP(
+      SAAS.desde.cop
+    )} COP (entrega estimada en ${SAAS.plazo}) y incluye 6 meses de soporte post-lanzamiento según el plan.`,
+  },
+  {
     q: "¿Cuánto tarda el desarrollo de mi proyecto?",
-    a: `Una landing page está lista en ${LANDING.plazo}, un e-commerce en ${ECOMMERCE.plazo} y un SaaS o app a medida en ${SAAS.plazo}. El plazo exacto se confirma en tu propuesta escrita, y durante el desarrollo ves avances reales.`,
+    a: `Una landing page está lista en ${LANDING.plazo}, una tienda online en ${ECOMMERCE.plazo} y un SaaS o sistema a medida en ${SAAS.plazo}. El plazo exacto se confirma en tu propuesta escrita, y durante el desarrollo ves avances reales.`,
   },
   {
     q: "¿Qué incluye el soporte post-lanzamiento?",
@@ -51,6 +62,10 @@ const FAQS = [
     )} USD).`,
   },
   {
+    q: "¿Cómo se pagan los proyectos?",
+    a: "Los pagos se estructuran por hitos: un anticipo para iniciar el proyecto y el saldo contra la entrega y la aprobación. Las condiciones exactas (porcentajes, medios y fechas) las definen la propuesta. En Colombia se usan transferencia bancaria o link de pago Wompi (tarjeta/PSE); para clientes internacionales el medio se acuerda en la propuesta.",
+  },
+  {
     q: "¿Puedo recibir pagos con Wompi, PSE, Efecty o Stripe?",
     a: `${CAPACIDADES_PAGO.resumen} ${CAPACIDADES_PAGO.proceso} El proveedor final depende del país y de la cuenta que uses; por eso lo confirmamos antes de implementar. ${CAPACIDADES_PAGO.limite}`,
   },
@@ -61,8 +76,20 @@ const FAQS = [
     )} USD una landing), con el mismo estándar de calidad y entrega.`,
   },
   {
+    q: "¿Qué servicios ofrece Indexxel?",
+    a: "Seis servicios con páginas propias: diseño y desarrollo web, tiendas online, plataformas SaaS y sistemas a medida, software empresarial a medida, automatización e inteligencia artificial, y aplicaciones móviles. Explora todos en la sección de servicios.",
+  },
+  {
     q: "¿Qué necesito para empezar?",
     a: "Solo una conversación. Cuéntanos tu idea por WhatsApp o por el formulario de cotización, y en menos de 24 horas recibes una propuesta inicial con alcance, plazo e inversión claros. No necesitas tener nada técnico resuelto: de eso nos encargamos nosotros.",
+  },
+  {
+    q: "¿Nada se publica de mis proyectos sin aprobación?",
+    a: "Correcto: ningún caso de estudio, testimonio o dato de un cliente se publica sin su autorización explícita.",
+  },
+  {
+    q: "¿Dónde veo los proyectos en producción, demo funcional o publicada?",
+    a: "En la sección de proyectos: cada caso indica su estado (cliente real en producción, producto propio con demo en vivo o publicada, o demo funcional).",
   },
 ];
 
@@ -92,7 +119,7 @@ export default function Faq() {
           </span>
         </h2>
         <p className="text-tinta-suave text-sm">
-          Lo que todos preguntan antes de arrancar un proyecto. Si te queda
+          Lo que todas preguntan antes de arrancar un proyecto. Si te queda
           alguna duda, la resolvemos hoy mismo.
         </p>
       </div>
@@ -122,7 +149,7 @@ export default function Faq() {
           className="inline-flex items-center gap-2 text-sm text-tinta hover:text-acento transition-colors"
         >
           <FaWhatsapp className="text-[#25D366]" />
-          ¿Otra duda? Escríbenos por WhatsApp y la resolvemos hoy mismo
+          ¿Otra duda? Escríbanos por WhatsApp y la resolvemos hoy mismo
         </a>
       </div>
     </section>

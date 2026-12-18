@@ -16,7 +16,20 @@ import {
   getAttribution,
 } from "@/lib/analytics/meta-events";
 import AgendarLlamada from "@/components/AgendarLlamada";
-import { PRESUPUESTOS, TIPOS_PROYECTO } from "@/lib/pricing";
+
+// Claves legacy (dashboard, mantenimiento, otro) siguen válidas en la API
+// y en PROYECTO_LABELS, pero el formulario muestra los 8 tipos visibles.
+const ALIAS_TIPO = {
+  dashboard: "saas",
+  mantenimiento: "saas",
+  otro: "orientacion",
+};
+import {
+  PRESUPUESTOS,
+  TIPOS_PROYECTO,
+  TIPOS_PROYECTO_INFO,
+  PROYECTO_LABELS,
+} from "@/lib/pricing";
 
 export default function CotizarPage() {
   const router = useRouter();
@@ -24,7 +37,7 @@ export default function CotizarPage() {
     name: "",
     email: "",
     whatsapp: "",
-    projectType: "",
+    projectType: "orientacion",
     budget: "",
     description: "",
   });
@@ -38,8 +51,13 @@ export default function CotizarPage() {
     // Prellena el tipo de proyecto desde las tarjetas de precios.
     try {
       const tipo = new URLSearchParams(window.location.search).get("tipo");
-      if (tipo && TIPOS_PROYECTO.some((t) => t.value === tipo)) {
-        setFormData((prev) => ({ ...prev, projectType: tipo }));
+      if (tipo) {
+        const visible = TIPOS_PROYECTO.includes(tipo)
+          ? tipo
+          : ALIAS_TIPO[tipo] || tipo;
+        if (PROYECTO_LABELS[visible]) {
+          setFormData((prev) => ({ ...prev, projectType: visible }));
+        }
       }
     } catch {
       /* sin query string */
@@ -243,21 +261,43 @@ export default function CotizarPage() {
               >
                 Tipo de proyecto *
               </label>
-              <select
+              <div
                 id="cot-tipo"
-                name="projectType"
-                value={formData.projectType}
-                onChange={handleChange}
-                required
-                className="w-full bg-fondo border border-borde rounded-xl px-4 py-3 text-tinta text-sm outline-none focus:border-acento transition"
+                role="radiogroup"
+                aria-label="Tipo de proyecto"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
-                <option value="">Selecciona una opción</option>
-                {TIPOS_PROYECTO.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
+                {TIPOS_PROYECTO.map((tipo) => {
+                  const info = TIPOS_PROYECTO_INFO[tipo];
+                  const activo = formData.projectType === tipo;
+                  return (
+                    <button
+                      key={tipo}
+                      type="button"
+                      role="radio"
+                      aria-checked={activo}
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, projectType: tipo }))
+                      }
+                      className={`text-left rounded-xl border p-4 transition ${
+                        activo
+                          ? "border-acento bg-acento/5"
+                          : "border-borde bg-superficie hover:border-acento/50"
+                      }`}
+                    >
+                      <span className="text-lg" aria-hidden="true">
+                        {info.icon}
+                      </span>
+                      <p className="text-sm font-semibold text-tinta mt-1">
+                        {info.short}
+                      </p>
+                      <p className="text-xs text-tinta-suave mt-0.5">
+                        {info.desc}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>

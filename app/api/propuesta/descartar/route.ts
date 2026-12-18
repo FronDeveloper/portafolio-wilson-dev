@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   console.log(
-    `[Alma] Propuesta DESCARTADA por Wilson → cliente: ${resultado.payload.n} · ${fechaBogota()}`
+    `[Alma] Propuesta DESCARTADA por Indexxel → cliente: ${resultado.payload.n} · ${fechaBogota()}`
   );
 
   return NextResponse.json({ ok: true });

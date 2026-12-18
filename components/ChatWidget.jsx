@@ -177,7 +177,7 @@ export default function ChatWidget() {
 
       const respuesta =
         data?.reply ||
-        "Uy, tuvimos un problemita técnico. ¿Me lo repites? O escríbenos directo por WhatsApp 👇";
+        "Tenemos un problema técnico momentáneo. ¿Repites tu pregunta? O escribe por WhatsApp 👇";
       setMensajes([...nuevos, { role: "assistant", content: respuesta }]);
 
       if (data?.leadCaptured) {
@@ -338,7 +338,7 @@ export default function ChatWidget() {
                     ¡Hola! Soy Alma 🕊
                   </p>
                   <p className="text-tinta-suave text-xs leading-relaxed">
-                    Cuéntame qué necesitas para tu proyecto y te orientaré con
+                    Cuéntanos qué necesitas para tu proyecto y te orientamos con
                     los precios y servicios de Indexxel.
                   </p>
                 </div>

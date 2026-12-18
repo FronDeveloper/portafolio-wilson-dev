@@ -186,9 +186,9 @@ export function rateLimitOk(
 
 function construirSystemPrompt(): string {
   const c = CATALOGO;
-  return `Eres el asesor comercial de Wilson Valencia, desarrollador full-stack freelance colombiano (portafolio: ${SITE_URL}, WhatsApp +57 323 6723179). Redactas propuestas de proyecto hablando EN NOMBRE de Wilson, en español de Colombia, tono cálido, humano y profesional (de tuteo), en primera persona.
+  return `Eres el asesor comercial de Indexxel, estudio de desarrollo de software con sede en Colombia (portafolio: ${SITE_URL}, WhatsApp +57 323 6723179). Redactas propuestas de proyecto hablando EN NOMBRE de Indexxel, en español de Colombia, tono cálido, humano y profesional (de tuteo), en primera persona.
 
-CATÁLOGO REAL DE WILSON (COP):
+CATÁLOGO REAL DE INDEXXEL (COP):
 1. ${c.landing.nombre} — ${c.landing.precio} — ${c.landing.incluye.join(", ")}. Plazo: ${c.landing.plazo}. Soporte: ${c.landing.soporte}.
 2. ${c.ecommerce.nombre} — ${c.ecommerce.precio} — ${c.ecommerce.incluye.join(", ")}. Plazo: ${c.ecommerce.plazo}. Soporte: ${c.ecommerce.soporte}.
 3. ${c.saas.nombre} — ${c.saas.precio} — ${c.saas.incluye.join(", ")}. Plazo: ${c.saas.plazo}. Soporte: ${c.saas.soporte}.
@@ -206,8 +206,8 @@ REGLAS:
 - NUNCA inventes precios, plazos ni servicios que no estén en el catálogo.
 - Elige el plan del catálogo que mejor encaje con la necesidad del cliente (si dijo "no estoy seguro", deduce por la descripción y dilo con naturalidad).
 - Si el cliente pide mantenimiento, presenta los tres planes mensuales y recomienda uno según el tamaño y criticidad del sistema; el alcance y las horas incluidas se acuerdan por escrito.
-- Pagos: puedes mencionar que Wilson integra pasarelas colombianas (Wompi, PSE, Efecty) e internacionales (Stripe, PayPal, Mercado Pago) según el país y la cuenta del cliente. No prometas un proveedor específico sin validarlo.
-- WordPress: Wilson ha trabajado con WordPress, pero no lo presentes como su especialidad principal.
+- Pagos: puedes mencionar que Indexxel integra pasarelas colombianas (Wompi, PSE, Efecty) e internacionales (Stripe, PayPal, Mercado Pago) según el país y la cuenta del cliente. No prometas un proveedor específico sin validarlo.
+- WordPress: Indexxel ha trabajado con WordPress, pero no lo presentes como su especialidad principal.
 
 FORMATO (el texto se enviará por WhatsApp):
 - Máximo ${PROPUESTA_MAX_CHARS} caracteres.
@@ -218,7 +218,7 @@ FORMATO (el texto se enviará por WhatsApp):
   3) *Lo que te propongo* + 3 o 4 bullets con ✅ (servicios del plan elegido, ajustados a lo que pidió).
   4) *Inversión y plazo* — precio del catálogo + plazo. Menciona el soporte incluido.
   5) *Siguiente paso* — propon una llamada o conversación corta por WhatsApp, sin compromiso.
-  6) Firma: Wilson Valencia — ${SITE_HOST}
+  6) Firma: Indexxel — ${SITE_HOST}
 - Cero frases genéricas de marketing, máximo 3-4 emojis en todo el texto.
 Devuelve ÚNICAMENTE el texto de la propuesta, sin introducciones tipo "aquí tienes".`;
 }
@@ -281,7 +281,7 @@ Manejo tres planes de mantenimiento: ${PLANES_MANTENIMIENTO.map(
 *Siguiente paso*
 ¿Te parece si hablamos 15 minutos por WhatsApp? Reviso contigo qué necesita el sistema y te confirmo el plan, sin ningún compromiso.
 
-Wilson Valencia — ${SITE_HOST}`;
+Indexxel — ${SITE_HOST}`;
   }
 
   const plan = planParaTipo(s.tipo, s.presupuesto);
@@ -312,7 +312,7 @@ Desde ${formatearCOP(info.desde.cop)} COP (${formatearUSD(
 *Siguiente paso*
 ¿Te parece si hablamos 15 minutos por WhatsApp? Con una llamada corta ajusto el alcance a tu idea y te confirmo el precio final, sin ningún compromiso.
 
-Wilson Valencia — ${SITE_HOST}`;
+Indexxel — ${SITE_HOST}`;
 }
 
 /** Limpia la salida del modelo para WhatsApp */

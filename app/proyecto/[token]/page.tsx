@@ -114,7 +114,7 @@ export default async function ProyectoPage({
     config.banco || config.numeroCuenta || config.titular
   );
   const whatsapp = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-    `Hola, te escribo por el proyecto "${proyecto.nombre}" 👋`
+    `Hola, tienes una actualización para el proyecto "${proyecto.nombre}" 👋`
   )}`;
 
   return (

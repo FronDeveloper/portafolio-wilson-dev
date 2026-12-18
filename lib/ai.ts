@@ -87,7 +87,7 @@ function construirProveedores(): Proveedor[] {
       model: process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
       headers: {
         "HTTP-Referer": SITE_URL,
-        "X-Title": "Alma - Wilson Valencia Dev",
+        "X-Title": "Alma - Asistente de Indexxel",
       },
     });
   }

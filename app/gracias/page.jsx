@@ -26,7 +26,7 @@ export default function GraciasPage() {
         </h1>
 
         <p className="text-tinta text-lg mb-8 max-w-md mx-auto">
-          Recibí tu mensaje y te voy a responder en menos de{" "}
+          Te respondemos en menos de{" "}
           <span className="text-tinta font-semibold">24 horas hábiles</span> con
           una propuesta inicial.
         </p>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { SITE_HOST, SITE_URL } from "@/lib/pricing";
+import { SITE_HOST, SITE_URL, PROYECTO_LABELS, TIPOS_PROYECTO } from "@/lib/pricing";
 import Wordmark from "@/components/Wordmark";
 
 /**
@@ -20,14 +20,13 @@ import Wordmark from "@/components/Wordmark";
 const HISTORY_KEY = "alma_propuestas_v1";
 const WHATSAPP = "573236723179";
 
+// Tipos visibles (8) + claves legacy (dashboard, mantenimiento, otro).
 const TIPOS = [
-  { id: "landing", label: "Landing / Sitio institucional" },
-  { id: "ecommerce", label: "E-commerce / Tienda online" },
-  { id: "saas", label: "SaaS / Sistema a medida" },
-  { id: "app", label: "App móvil" },
-  { id: "dashboard", label: "Dashboard / Panel admin" },
-  { id: "otro", label: "Otro / Por definir" },
-];
+  ...TIPOS_PROYECTO,
+  "dashboard",
+  "mantenimiento",
+  "otro",
+].map((id) => ({ id, label: PROYECTO_LABELS[id] }));
 
 type HistoryItem = {
   id: number;
@@ -138,7 +137,7 @@ ${mdToHtmlBody(md)}
     </table>
     <p style="margin:14px 0 0; font-size:12px; color:#52657E;">
       <strong style="color:#0F294E;">Indexxel</strong> — Desarrollo de software a medida<br>
-      Wilson Valencia · WhatsApp +57 323 6723179 · wilson.arroyo12@gmail.com
+      Indexxel · WhatsApp +57 323 6723179 · wilson.arroyo12@gmail.com
     </p>
   </div>
   <div style="margin-top:28px; border-top:1px solid #D8E1EC; padding-top:18px;">

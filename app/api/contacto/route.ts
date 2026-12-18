@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     if (!rateLimitOk(ip, 5, 60 * 60 * 1000)) {
       return NextResponse.json(
-        { error: "Demasiadas solicitudes. Intenta de nuevo en un rato o escríbeme por WhatsApp." },
+        { error: "Demasiadas solicitudes. Intenta de nuevo en un rato o escríbanos por WhatsApp." },
         { status: 429 }
       );
     }
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
 
     if (mensaje.length < 10) {
       return NextResponse.json(
-        { error: "Cuéntame un poco más sobre tu proyecto (mínimo 10 caracteres)." },
+        { error: "Cuéntanos un poco más sobre tu proyecto (mínimo 10 caracteres)." },
         { status: 400 }
       );
     }

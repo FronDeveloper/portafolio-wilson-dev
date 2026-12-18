@@ -21,7 +21,7 @@ import {
 import { BRAND } from "@/lib/brand";
 import { SITE_HOST, SITE_URL } from "@/lib/pricing";
 
-const WILSON_WA = "573236723179";
+const INDEXXEL_WA = "573236723179";
 
 export default function PropuestaReview({ payload, token }) {
   const [texto, setTexto] = useState(payload.p);
@@ -49,8 +49,8 @@ export default function PropuestaReview({ payload, token }) {
     const mensajeFinal = texto.trim();
     const url = tieneWa
       ? `https://wa.me/${clienteWa}?text=${encodeURIComponent(mensajeFinal)}`
-      : `https://wa.me/${WILSON_WA}?text=${encodeURIComponent(
-          "Wilson, necesito enviar una propuesta pero al cliente le falta el número de WhatsApp:\n\n" + mensajeFinal
+      : `https://wa.me/${INDEXXEL_WA}?text=${encodeURIComponent(
+          "Necesito enviar una propuesta pero al cliente le falta el número de WhatsApp:\n\n" + mensajeFinal
         )}`;
     notificarAprobada();
     setAprobada(true);

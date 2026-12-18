@@ -206,7 +206,7 @@ export async function POST(request: Request) {
           <p style="color: #555; font-size: 11px; line-height: 1.7;">
             🔐 Este enlace es personal: quien lo abra puede aprobar la propuesta. No lo reenvíes.<br>
             ⏳ Expira el ${fechaBogota(payload.exp)}.<br>
-            Wilson Valencia — ${SITE_HOST}
+            Indexxel — ${SITE_HOST}
           </p>
         </div>
       </div>
@@ -222,7 +222,7 @@ export async function POST(request: Request) {
     if (error) {
       console.error("[Alma] Propuesta: error enviando borrador:", error);
       return NextResponse.json(
-        { error: "La propuesta se generó pero no pude notificar a Wilson. Intenta de nuevo o escríbele por WhatsApp." },
+        { error: "La propuesta se generó pero no pude enviar la notificación. Intenta de nuevo o escribe por WhatsApp." },
         { status: 500 }
       );
     }
@@ -233,7 +233,7 @@ export async function POST(request: Request) {
       ok: true,
       modelo,
       mensaje:
-        "¡Listo! Wilson ya recibió tu solicitud y está preparando tu propuesta. Te escribirá por WhatsApp muy pronto.",
+        "¡Listo! Estamos preparando tu propuesta. Te escribiremos por WhatsApp muy pronto.",
     });
   } catch (err) {
     console.error("[Alma] Propuesta: error interno:", err);

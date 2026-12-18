@@ -197,7 +197,7 @@ async function notifyLeadByEmail(
     const contactIsPhone = (lead.contact.replace(/\D/g, "") || "").length >= 7 && !lead.contact.includes("@");
     const contactLink = contactIsPhone
       ? `<a href="https://wa.me/${lead.contact.replace(/\D/g, "")}?text=${encodeURIComponent(
-          `Hola ${lead.name}, vi tu mensaje en mi portafolio 👋`
+          `Hola ${lead.name}, vi tu mensaje en el portafolio de Indexxel 👋`
         )}" style="color: #25D366;">${escapeHtml(lead.contact)}</a>`
       : `<a href="mailto:${escapeHtml(lead.contact)}" style="color: #C2B280;">${escapeHtml(lead.contact)}</a>`;
 
@@ -238,7 +238,7 @@ async function notifyLeadByEmail(
           <div style="text-align: center; margin-top: 25px;">
             ${contactIsPhone
               ? `<a href="https://wa.me/${lead.contact.replace(/\D/g, "")}?text=${encodeURIComponent(
-                  `Hola ${lead.name}, vi tu mensaje en mi portafolio 👋`
+                  `Hola ${lead.name}, vi tu mensaje en el portafolio de Indexxel 👋`
                 )}" style="display: inline-block; background: #25D366; color: #000; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 14px;">
                   💬 Responder por WhatsApp
                 </a>`
@@ -351,7 +351,7 @@ async function notifyByCallMeBot(lead: LeadData, origen: Origen): Promise<boolea
 }
 
 // ── POST /api/chat ───────────────────────────────────────────────────────────
-const FALLBACK_REPLY = `Ups, tuve un problema técnico momentáneo 😅. Puedes escribirle a Wilson directo por WhatsApp: https://wa.me/${WHATSAPP_PHONE} — o intenta de nuevo en unos segundos.`;
+const FALLBACK_REPLY = `Tenemos un problema técnico momentáneo 😅. Puedes escribir por WhatsApp: https://wa.me/${WHATSAPP_PHONE} — o intenta de nuevo en unos segundos.`;
 
 export async function POST(request: Request) {
   // Rate limit
@@ -360,7 +360,7 @@ export async function POST(request: Request) {
   if (isRateLimited(ip)) {
     return NextResponse.json(
       {
-        reply: `Estoy recibiendo muchos mensajes ahora mismo 😅. Escríbele directo a Wilson por WhatsApp: https://wa.me/${WHATSAPP_PHONE}`,
+        reply: `Estamos recibiendo muchos mensajes ahora mismo 😅. Escribe por WhatsApp: https://wa.me/${WHATSAPP_PHONE}`,
         leadSaved: false,
       },
       { status: 429 }

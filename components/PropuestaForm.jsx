@@ -23,9 +23,9 @@ import {
   trackMetaCustomEvent,
   getAttribution,
 } from "@/lib/analytics/meta-events";
-import { PRESUPUESTOS, TIPOS_PROYECTO } from "@/lib/pricing";
+import { PRESUPUESTOS, TIPOS_PROYECTO, PROYECTO_LABELS } from "@/lib/pricing";
 
-const WILSON_WA = "573236723179";
+const INDEXXEL_WA = "573236723179";
 
 function contactoInicial(contacto = "") {
   if (contacto.includes("@")) {
@@ -48,7 +48,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
   const [nombre, setNombre] = useState(lead?.nombre || "");
   const [whatsapp, setWhatsapp] = useState(inicio.whatsapp);
   const [email, setEmail] = useState(inicio.email);
-  const [tipo, setTipo] = useState("otro");
+  const [tipo, setTipo] = useState("orientacion");
   const [presupuesto, setPresupuesto] = useState(
     presupuestoInicial(lead?.presupuesto)
   );
@@ -103,12 +103,12 @@ export default function PropuestaForm({ lead, historial, onClose }) {
       } else {
         setErrorMsg(
           data?.error ||
-            "Algo salió mal. Escríbele a Wilson por WhatsApp y te responde rápido."
+            "Algo salió mal. Escríbenos por WhatsApp y te respondemos rápido."
         );
         setEstado("error");
       }
     } catch {
-      setErrorMsg("No pude conectar con el servidor. Verifica tu internet e intenta de nuevo.");
+      setErrorMsg("No se pudo conectar con el servidor. Verifica tu internet e intenta de nuevo.");
       setEstado("error");
     }
   };
@@ -136,7 +136,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
                 Solicita tu propuesta
               </h3>
               <p className="text-tinta-suave text-xs">
-                Wilson la prepara y te la envía por WhatsApp
+                Preparamos tu propuesta y la enviamos por WhatsApp
               </p>
             </div>
           </div>
@@ -228,9 +228,9 @@ export default function PropuestaForm({ lead, historial, onClose }) {
                     onChange={(e) => setTipo(e.target.value)}
                     className="w-full bg-superficie border border-borde focus:border-acento rounded-lg px-3 py-3 text-sm text-tinta outline-none transition-colors"
                   >
-                    {TIPOS_PROYECTO.map((t) => (
-                      <option key={t.value} value={t.value}>
-                        {t.label}
+                    {TIPOS_PROYECTO.concat(["dashboard", "mantenimiento", "otro"]).map((t) => (
+                      <option key={t} value={t}>
+                        {PROYECTO_LABELS[t]}
                       </option>
                     ))}
                   </select>
@@ -278,7 +278,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
                   className="mt-0.5 h-4 w-4 accent-acento shrink-0"
                 />
                 <span>
-                  Autorizo a Wilson Valencia a tratar mis datos para responder
+                  Autorizo a Indexxel a tratar mis datos para responder
                   esta solicitud, conforme a la{" "}
                   <Link href="/privacidad" className="text-acento underline">
                     política de privacidad
@@ -302,7 +302,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
               </button>
 
               <p className="text-tinta-suave text-[11px] text-center leading-relaxed">
-                Wilson revisa tu solicitud personalmente y te envía la propuesta
+                Revisamos tu solicitud personalmente y te enviamos la propuesta
                 por WhatsApp. Tus datos no se comparten con terceros para
                 publicidad.
               </p>
@@ -314,7 +314,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
               <div className="w-14 h-14 mx-auto mb-6 rounded-full border-2 border-borde border-t-acento animate-spin" />
               <p className="text-tinta font-semibold mb-2">Preparando tu solicitud…</p>
               <p className="text-tinta-suave text-xs">
-                Estoy revisando tu proyecto y los servicios de Wilson.
+                Estamos revisando tu proyecto y los servicios de Indexxel.
                 <br />
                 Toma entre 10 y 20 segundos 🕊
               </p>
@@ -326,7 +326,7 @@ export default function PropuestaForm({ lead, historial, onClose }) {
               <FaCheckCircle className="text-green-700 text-5xl mx-auto mb-5" aria-hidden="true" />
               <h4 className="text-tinta font-bold text-lg mb-2">¡Solicitud recibida!</h4>
               <p className="text-tinta text-sm leading-relaxed mb-6">
-                Wilson recibió tu solicitud y está preparando tu propuesta
+                Recibimos tu solicitud y estamos preparando tu propuesta
                 personalizada.
                 <br />
                 <span className="text-acento">Te escribirá muy pronto 🚀</span>
@@ -353,8 +353,8 @@ export default function PropuestaForm({ lead, historial, onClose }) {
                   Intentar de nuevo
                 </button>
                 <a
-                  href={`https://wa.me/${WILSON_WA}?text=${encodeURIComponent(
-                    "Hola Wilson! Quiero una propuesta para mi proyecto 😊"
+                  href={`https://wa.me/${INDEXXEL_WA}?text=${encodeURIComponent(
+                    "Hola, quiero una propuesta para mi proyecto 😊"
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

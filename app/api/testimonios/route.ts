@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Debes dar tu permiso para que Wilson pueda publicar tu testimonio (con tu nombre) o no lo revisará.",
+            "Debes dar tu permiso para que Indexxel pueda publicar tu testimonio (con tu nombre) o no lo revisará.",
         },
         { status: 400 }
       );

@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     const { n, e, w, t: tipo, b, p } = resultado.payload;
-    console.log(`[Alma] Propuesta APROBADA por Wilson → cliente: ${n}`);
+    console.log(`[Alma] Propuesta APROBADA por Indexxel → cliente: ${n}`);
 
     // Email de archivo (best-effort: si falla, no rompe nada)
     try {
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; background: #0B0B0B; padding: 36px; border-radius: 12px;">
             <div style="text-align: center; margin-bottom: 24px;">
               <h1 style="color: #C2B280; font-size: 24px; margin-bottom: 6px;">✅ Propuesta aprobada</h1>
-              <p style="color: #888; font-size: 13px;">Aprobada por Wilson · ${fechaBogota()}</p>
+              <p style="color: #888; font-size: 13px;">Aprobada por Indexxel · ${fechaBogota()}</p>
             </div>
 
             <div style="background: #111; border: 1px solid #333; border-radius: 8px; padding: 22px; margin-bottom: 18px;">

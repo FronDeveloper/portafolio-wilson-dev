@@ -51,7 +51,7 @@ const FAQS = [
   },
   {
     q: "¿Qué pasa después del lanzamiento?",
-    a: "Los planes incluyen soporte gratuito post-lanzamiento (1 a 3 meses según el proyecto). Después puedes contratar mantenimiento mensual desde " +
+    a: "Los planes incluyen soporte gratuito post-lanzamiento (1 mes para una landing, 3 meses para una tienda online y 6 meses para SaaS y sistemas a medida). Después puedes contratar mantenimiento mensual desde " +
       formatearCOP(PLANES_MANTENIMIENTO[0].desde.cop) +
       " COP/mes para actualizaciones, copias de seguridad y cambios de contenido.",
   },

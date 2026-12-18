@@ -51,7 +51,7 @@ export default function AboutPage() {
               <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden border border-acento/30 shadow-lg mx-auto md:mx-0">
                 <Image
                   src="/profile.jpg"
-                  alt="Fundador de Indexxel"
+                  alt="Wilson Valencia — Fundador y desarrollador de software"
                   fill
                   sizes="(max-width: 768px) 256px, 320px"
                   className="object-cover"
@@ -60,6 +60,12 @@ export default function AboutPage() {
               </div>
 
               <div className="bg-superficie p-6 rounded-xl border border-borde">
+                <h3 className="text-lg font-semibold mb-1 text-acento">
+                  Wilson Valencia
+                </h3>
+                <p className="text-tinta-suave text-sm mb-4">
+                  Fundador y desarrollador de software
+                </p>
                 <h3 className="text-lg font-semibold mb-4 text-acento">Contacto directo</h3>
                 <div className="space-y-2 text-tinta-suave">
                   <p>📍 Medellín, Colombia</p>
@@ -92,9 +98,9 @@ export default function AboutPage() {
                 <p>
                   Indexxel es un estudio de desarrollo de software con base en
                   Medellín, Colombia. Construimos aplicaciones web que resuelven
-                  problemas reales de negocio — desde sistemas de gestión
-                  empresarial hasta e-commerce y dashboards con inteligencia
-                  artificial.
+                  problemas reales de negocio — desde páginas web y tiendas
+                  online hasta plataformas SaaS, sistemas a medida y
+                  automatización e inteligencia artificial.
                 </p>
 
                 <p>
@@ -114,20 +120,20 @@ export default function AboutPage() {
 
               <div className="grid grid-cols-2 gap-4 mt-6">
                 <div className="bg-superficie p-3 rounded-lg border border-borde">
-                  <p className="text-acento text-xl font-bold">7+</p>
-                  <p className="text-tinta-suave text-sm">Proyectos</p>
+                  <p className="text-acento text-xl font-bold">9</p>
+                  <p className="text-tinta-suave text-sm">Casos de estudio</p>
                 </div>
                 <div className="bg-superficie p-3 rounded-lg border border-borde">
                   <p className="text-acento text-xl font-bold">24h</p>
                   <p className="text-tinta-suave text-sm">Respuesta garantizada</p>
                 </div>
                 <div className="bg-superficie p-3 rounded-lg border border-borde">
-                  <p className="text-acento text-xl font-bold">30d</p>
-                  <p className="text-tinta-suave text-sm">Soporte post-lanzamiento</p>
+                  <p className="text-acento text-xl font-bold">6</p>
+                  <p className="text-tinta-suave text-sm">Servicios con página propia</p>
                 </div>
                 <div className="bg-superficie p-3 rounded-lg border border-borde">
-                  <p className="text-acento text-xl font-bold">Remote</p>
-                  <p className="text-tinta-suave text-sm">Trabajo global</p>
+                  <p className="text-acento text-xl font-bold">Global</p>
+                  <p className="text-tinta-suave text-sm">Trabajo remoto</p>
                 </div>
               </div>
             </motion.div>

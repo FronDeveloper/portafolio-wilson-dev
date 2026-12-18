@@ -169,7 +169,7 @@ export default function PanelLeadsPage() {
               📊
             </div>
             <h1 className="text-tinta text-xl font-semibold">Panel de leads</h1>
-            <p className="text-tinta-suave text-sm mt-1">Acceso privado de Wilson</p>
+            <p className="text-tinta-suave text-sm mt-1">Acceso privado</p>
           </div>
           {session === "checking" ? (
             <p className="text-center text-tinta-suave text-sm">Verificando sesión…</p>
@@ -398,7 +398,7 @@ function LeadCard({
           {lead.whatsapp || (!esEmail && telDigits.length >= 7) ? (
             <a
               href={`https://wa.me/${telDigits}?text=${encodeURIComponent(
-                `Hola ${lead.nombre}, vi tu mensaje en mi portafolio 👋`
+                `Hola ${lead.nombre}, vi tu mensaje en el portafolio de Indexxel 👋`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

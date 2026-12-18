@@ -5,11 +5,12 @@ import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { SERVICIOS } from "@/lib/servicios";
 
 /**
- * Hero sobre ancla navy: replica el lenguaje de las portadas de redes
- * (fondo marino con rejilla y halos, titular con gradiente azul → violeta).
- * El resto del sitio sigue en claro; este tramo oscuro es la primera ancla.
+ * Hero sobre ancla navy: nueva dirección de posicionamiento. El titular
+ * refleja la propuesta: el negocio tiene objetivos y nosotros desarrollamos
+ * la tecnología para alcanzarlos.
  */
 export default function Hero() {
   return (
@@ -45,16 +46,8 @@ export default function Hero() {
           transition={{ duration: 0.6 }}
           className="text-4xl md:text-6xl font-bold leading-tight tracking-tight text-center md:text-left"
         >
-          Convertimos ideas en{" "}
-          <span className="relative inline-block">
-            <span className="texto-gradiente">sistemas que venden</span>
-            <motion.span
-              className="linea-gradiente absolute bottom-0 left-0 hidden h-0.5 w-full origin-left md:block"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ delay: 0.8, duration: 0.6 }}
-            />
-          </span>
+          Tu negocio tiene objetivos. Nosotros desarrollamos la tecnología para
+          alcanzarlos.
         </motion.h1>
 
         <motion.p
@@ -63,22 +56,39 @@ export default function Hero() {
           transition={{ delay: 0.2, duration: 0.6 }}
           className="mt-6 text-texto-claro-suave text-lg text-center md:text-left"
         >
-          No solo programamos — construimos plataformas que{" "}
-          <span className="text-texto-claro font-medium">automatizan tu operación, generan ventas y eliminan el trabajo manual.</span>{" "}
-          E-commerce, SaaS y dashboards a medida con Next.js y Supabase.
+          Creamos páginas web, tiendas online, plataformas SaaS y software a
+          medida para emprendedores y empresas que quieren iniciar, digitalizar
+          y hacer crecer sus negocios.
         </motion.p>
+
+        {/* Chips de servicios */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+          className="mt-8 flex flex-wrap gap-2 justify-center md:justify-start"
+        >
+          {SERVICIOS.map((s) => (
+            <Link
+              key={s.slug}
+              href={`/servicios/${s.slug}`}
+              className="text-xs px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-texto-claro hover:border-white/40 transition"
+            >
+              {s.icono} {s.nombre}
+            </Link>
+          ))}
+        </motion.div>
 
         {/* KPIs */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
+          transition={{ delay: 0.35, duration: 0.6 }}
           className="mt-8 flex gap-8 text-sm justify-center md:justify-start"
         >
           {[
             { value: "9", label: "Casos de estudio" },
-            { value: "<24h", label: "Tiempo de respuesta" },
-            { value: "100%", label: "Trabajo remoto" },
+            { value: "6", label: "Servicios con página propia" },
           ].map((k) => (
             <div key={k.label}>
               <p className="texto-gradiente text-2xl font-bold">{k.value}</p>
@@ -87,7 +97,7 @@ export default function Hero() {
           ))}
         </motion.div>
 
-        {/* Botones — el primario replica el de la portada: gradiente con texto oscuro */}
+        {/* Botones */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -98,13 +108,13 @@ export default function Hero() {
             href="/cotizar"
             className="boton-gradiente px-6 py-3 font-semibold rounded-xl transition hover:scale-105 transform shadow-lg shadow-[#6366f1]/25"
           >
-            Hablemos de tu proyecto →
+            Quiero desarrollar mi proyecto
           </Link>
           <Link
             href="/projects"
             className="px-6 py-3 border border-white/20 rounded-xl hover:border-white/50 hover:bg-white/5 transition hover:scale-105 transform"
           >
-            Ver casos de estudio
+            Ver proyectos
           </Link>
         </motion.div>
 

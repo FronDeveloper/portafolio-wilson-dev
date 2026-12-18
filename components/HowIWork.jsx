@@ -1,19 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { SOPORTE_NOTA } from "@/lib/pricing";
 
 const STEPS = [
   {
     number: "01",
     icon: "🎯",
-    title: "Entiendo tu problema",
-    desc: "Antes de escribir una línea de código necesito entender tu negocio. Una llamada o conversación por WhatsApp es suficiente para mapear qué necesitas y qué resultado esperas.",
+    title: "Analizamos tu negocio",
+    desc: "Antes de escribir una línea de código necesitamos entender tu negocio. Una llamada o conversación por WhatsApp es suficiente para mapear qué necesitas y qué resultado esperas.",
     detail: "Sin formularios largos ni reuniones interminables.",
   },
   {
     number: "02",
     icon: "💡",
-    title: "Propongo la solución",
+    title: "Proponemos la solución",
     desc: "Te presentamos una propuesta clara con alcance, tecnología, tiempo estimado y precio. Sin letra pequeña. Si algo no cuadra lo ajustamos antes de empezar.",
     detail: "Cotización sin compromiso en menos de 24h.",
   },
@@ -28,8 +29,8 @@ const STEPS = [
     number: "04",
     icon: "🚀",
     title: "Entrego y acompaño",
-    desc: "El lanzamiento no es el final. Incluimos 30 días de soporte para corregir detalles, capacitarte y asegurar que todo funcione como esperabas.",
-    detail: "30 días de soporte incluidos siempre.",
+    desc: "El lanzamiento no es el final. Incluye el soporte post-lanzamiento del plan: 1 mes para landings, 3 meses para e-commerce y 6 meses para SaaS y sistemas a medida.",
+    detail: SOPORTE_NOTA,
   },
 ];
 

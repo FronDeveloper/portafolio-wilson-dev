@@ -44,7 +44,7 @@ const FAQS = [
 export const metadata = {
   title: "FuzyChat — Asistente de WhatsApp con IA para tu negocio",
   description:
-    "Tu WhatsApp responde en ~2 segundos, 24/7, con la información de tu negocio: precios, horarios y pedidos. Conexión por la API oficial de Meta, piloto gratis de 4 semanas y demo en vivo.",
+    "Tu WhatsApp responde 24/7, con la información de tu negocio: precios, horarios y pedidos. Conexión por la API oficial de Meta y demo en vivo.",
   keywords: [
     "chatbot whatsapp para negocios",
     "bot de whatsapp con ia",
@@ -57,7 +57,7 @@ export const metadata = {
   openGraph: {
     title: "FuzyChat — Tu vendedor 24/7 en WhatsApp",
     description:
-      "La IA responde a tus clientes en ~2 segundos con la información de tu negocio. Conexión por la API oficial de Meta y piloto gratis de 4 semanas.",
+      "La IA responde a tus clientes con la información de tu negocio. Conexión por la API oficial de Meta.",
     url: "/fuzychat",
     images: ["/opengraph-image"],
   },
@@ -95,7 +95,7 @@ export default function FuzyChatLanding() {
           <h1 className="text-4xl md:text-5xl font-bold leading-tight">
             Tu WhatsApp se convierte en un vendedor que{" "}
             <span className="bg-gradient-to-r from-[#1D4ED8] to-[#60A5FA] bg-clip-text text-transparent">
-              responde en ~2 segundos
+              responde en tiempo real
             </span>
           </h1>
           <p className="mt-6 text-[#52657E] text-lg max-w-2xl mx-auto">
@@ -124,9 +124,8 @@ export default function FuzyChatLanding() {
 
           <div className="mt-10 flex gap-8 justify-center text-sm">
             {[
-              { v: "~2 s", l: "Tiempo de respuesta" },
               { v: "24/7", l: "Siempre activo" },
-              { v: "≈ $0", l: "Costo de la IA" },
+              { v: "API oficial", l: "Meta Cloud API" },
             ].map((k) => (
               <div key={k.l}>
                 <p className="text-2xl font-bold text-[#1D4ED8]">{k.v}</p>
