@@ -27,15 +27,15 @@ export default function ProjectCard({
       }}
       whileHover={{ scale: 1.03, y: -5 }}
       transition={{ type: "spring", stiffness: 200, damping: 15 }}
-      className="bg-superficie border border-borde rounded-2xl overflow-hidden hover:border-acento transition flex flex-col"
+      className="h-full bg-superficie border border-borde rounded-2xl overflow-hidden hover:border-acento transition flex flex-col"
     >
-      <Link href={link}>
-        <div className="relative w-full h-48 overflow-hidden cursor-pointer">
+      <Link href={link} className="block shrink-0">
+        <div className="relative w-full aspect-video overflow-hidden cursor-pointer">
           <Image
             src={image}
             alt={title}
             fill
-            sizes="(max-width: 768px) 100vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-500 hover:scale-110"
           />
           {status && (
@@ -51,13 +51,13 @@ export default function ProjectCard({
         </div>
       </Link>
 
-      <div className="p-6 flex flex-col justify-between flex-1">
+      <div className="p-6 2xl:p-7 flex flex-col justify-between flex-1">
         <div>
-          <CardTitle className="text-xl font-semibold text-acento">
+          <CardTitle className="text-xl xl:text-2xl font-semibold text-acento leading-snug">
             {title}
           </CardTitle>
 
-          <p className="text-tinta-suave mt-3 text-sm">
+          <p className="text-tinta-suave mt-3 text-sm md:text-[15px] leading-relaxed">
             {description}
           </p>
 
@@ -67,9 +67,9 @@ export default function ProjectCard({
               <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave mb-2">
                 Funcionalidades verificadas
               </p>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {facts.map((f, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-tinta">
+                  <li key={idx} className="flex items-start gap-2 text-sm md:text-[15px] leading-snug text-tinta">
                     <FaCheckCircle className="text-acento flex-shrink-0 mt-0.5" />
                     <span>{f}</span>
                   </li>
@@ -78,7 +78,7 @@ export default function ProjectCard({
             </div>
           )}
 
-          <div className="mt-4 text-sm text-tinta-suave">
+          <div className="mt-5 text-sm md:text-[15px] leading-relaxed text-tinta-suave">
             <p>
               <span className="text-tinta font-medium">Problema:</span> {problem}
             </p>
@@ -96,7 +96,7 @@ export default function ProjectCard({
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-5 pt-4 border-t border-borde/70 flex flex-wrap items-center gap-x-5 gap-y-2">
           {liveUrl && (
             <a
               href={liveUrl}

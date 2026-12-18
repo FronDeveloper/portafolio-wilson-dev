@@ -9,7 +9,7 @@ export default function Projects({ headingLevel = "h2" }) {
   const cardHeading = headingLevel === "h1" ? "h2" : "h3";
 
   return (
-    <section className="px-8 md:px-20 py-20 max-w-6xl mx-auto">
+    <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-20 max-w-[1480px] mx-auto">
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -32,7 +32,7 @@ export default function Projects({ headingLevel = "h2" }) {
         whileInView="visible"
         viewport={{ once: true }}
         transition={{ staggerChildren: 0.2 }}
-        className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"
+        className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch"
       >
         <ProjectCard
           headingLevel={cardHeading}
