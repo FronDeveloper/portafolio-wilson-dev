@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "Desarrollo de software a la medida en Colombia: páginas web, tiendas online, SaaS, sistemas a medida, automatización e inteligencia artificial y aplicaciones móviles, con Next.js, TypeScript y Supabase. Cotización en menos de 24h.",
+    "Desarrollo de software a la medida en Colombia: páginas web, tiendas online, SaaS, sistemas a medida, automatización e inteligencia artificial y aplicaciones móviles, con Next.js, TypeScript y Supabase. Primera orientación en menos de 24 horas hábiles.",
   keywords: [
     "estudio de desarrollo de software colombia",
     "programador next.js colombia",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
         url: "/og-indexxel.png",
         width: 1200,
         height: 630,
-        alt: `${BRAND.name} — Convertimos ideas en sistemas que venden`,
+        alt: `${BRAND.name} — Convertimos tus ideas y necesidades en soluciones digitales`,
       },
     ],
   },

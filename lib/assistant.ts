@@ -57,7 +57,7 @@ Indexxel es un estudio de desarrollo de software que construye soluciones digita
 ${CAPACIDADES}
 
 El enfoque: comprender primero el problema, proponer una solución apropiada y desarrollar con entregas parciales, comunicación directa y pruebas.
-Promesa publicada: cotización sin compromiso en menos de 24 horas. ${SOPORTE_NOTA}
+Promesa publicada: primera orientación sin compromiso en menos de 24 horas hábiles; la cotización definitiva se prepara después de conocer tus necesidades. ${SOPORTE_NOTA}
 
 # PRECIOS VIGENTES
 Precios base publicados (referencias orientativas; la cotización final la hace Indexxel según alcance):

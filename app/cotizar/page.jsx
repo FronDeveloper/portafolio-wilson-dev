@@ -147,7 +147,7 @@ export default function CotizarPage() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-acento/10 border border-acento/30 px-3 py-1 rounded-full mb-4">
             <span className="text-acento text-xs font-semibold">
-              ⚡ RESPUESTA EN 24 HORAS
+              ⚡ PRIMERA ORIENTACIÓN EN 24 H HÁBILES
             </span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
@@ -157,8 +157,10 @@ export default function CotizarPage() {
             </span>
           </h1>
           <p className="text-tinta max-w-xl mx-auto">
-            Cuéntanos qué necesitas. En menos de 24 horas te enviamos una propuesta
-            inicial con alcance, precio y tiempo de entrega.
+            Cuéntanos qué necesitas. Recibe una primera orientación sobre el
+            alcance, el tiempo y la inversión de tu proyecto en menos de 24 horas
+            hábiles. La cotización definitiva se prepara después de conocer tus
+            necesidades.
           </p>
         </div>
 
@@ -388,7 +390,7 @@ export default function CotizarPage() {
                 <FaCheckCircle className="text-green-500" aria-hidden="true" /> Sin compromiso
               </span>
               <span className="flex items-center gap-1">
-                <FaCheckCircle className="text-green-500" aria-hidden="true" /> Respuesta en 24h
+                <FaCheckCircle className="text-green-500" aria-hidden="true" /> Respuesta en 24 h hábiles
               </span>
               <span className="flex items-center gap-1">
                 <FaCheckCircle className="text-green-500" aria-hidden="true" /> Datos protegidos

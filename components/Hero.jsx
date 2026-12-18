@@ -56,9 +56,7 @@ export default function Hero() {
           transition={{ delay: 0.2, duration: 0.6 }}
           className="mt-6 text-texto-claro-suave text-lg text-center md:text-left"
         >
-          Creamos páginas web, tiendas online, plataformas SaaS y software a
-          medida para emprendedores y empresas que quieren iniciar, digitalizar
-          y hacer crecer sus negocios.
+          Desarrollamos soluciones adaptadas a tus necesidades, desde una página web hasta sistemas completos para gestionar y optimizar tu operación.
         </motion.p>
 
         {/* Chips de servicios */}

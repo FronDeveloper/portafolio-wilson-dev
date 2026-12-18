@@ -60,7 +60,7 @@ const FAQS = [
 export const metadata = {
   title: "¿Cuánto cuesta una tienda online en Colombia? Precios reales",
   description:
-    "Guía de precios para crear una tienda online en Colombia: qué incluye cada nivel, pasarelas Wompi/PSE/Efecty, plazos reales y cómo cotizar en menos de 24 horas.",
+    "Guía de precios para crear una tienda online en Colombia: qué incluye cada nivel, pasarelas Wompi/PSE/Efecty, plazos reales y cómo recibir una primera orientación en menos de 24 horas hábiles.",
   keywords: [
     "cuanto cuesta una tienda online en colombia",
     "precio tienda online colombia",
@@ -73,7 +73,7 @@ export const metadata = {
   openGraph: {
     title: "¿Cuánto cuesta una tienda online en Colombia?",
     description:
-      "Precios reales, qué incluye cada nivel y qué hace variar el costo. Cotización en menos de 24 horas.",
+      "Precios reales, qué incluye cada nivel y qué hace variar el costo. Primera orientación en menos de 24 horas hábiles; la cotización definitiva se prepara después de conocer tus necesidades.",
     url: "/costo-tienda-online-colombia",
     images: ["/opengraph-image"],
   },

@@ -26,9 +26,9 @@ export default function GraciasPage() {
         </h1>
 
         <p className="text-tinta text-lg mb-8 max-w-md mx-auto">
-          Te respondemos en menos de{" "}
-          <span className="text-tinta font-semibold">24 horas hábiles</span> con
-          una propuesta inicial.
+          Te enviamos una primera orientación en menos de{" "}
+          <span className="text-tinta font-semibold">24 horas hábiles</span>. La
+          cotización definitiva se prepara después de conocer tus necesidades.
         </p>
 
         <div className="bg-gradient-to-br from-acento-suave via-superficie to-acento-suave border border-borde rounded-2xl p-8 mb-8 text-left">

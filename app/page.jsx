@@ -138,25 +138,28 @@ export default function Home() {
       <section className="px-8 md:px-20 py-20 max-w-6xl mx-auto">
         <div className="bg-superficie border border-borde rounded-2xl p-10">
           <h2 className="text-3xl font-semibold mb-6 text-center">
-            Tecnología construida con{" "}
-            <span className="texto-gradiente-clara">propósito</span>
+            Tecnología construida para{" "}
+            <span className="texto-gradiente-clara">
+              resolver necesidades reales
+            </span>
           </h2>
           <div className="grid md:grid-cols-2 gap-10 items-center">
             <div className="space-y-4 text-tinta-suave leading-relaxed">
               <p>
-                Indexxel nace para transformar ideas y necesidades de negocio en
-                soluciones digitales funcionales.
+                La tecnología debe ayudar a los negocios a avanzar, no solo a
+                verse mejor. Por eso cada proyecto comienza entendiendo qué
+                necesitas, qué te frena hoy y qué quieres lograr.
               </p>
               <p>
-                Detrás de cada proyecto hay un proceso de análisis, diseño y
-                desarrollo enfocado en resolver problemas reales. Desde una
-                página web hasta una plataforma empresarial, cada solución se
-                construye considerando las necesidades y posibilidades de cada
-                negocio.
+                A partir de ahí diseñamos y desarrollamos una solución clara,
+                funcional y sostenible: desde una página web hasta una
+                plataforma empresarial con roles, pagos y automatizaciones. El
+                objetivo no es usar la última herramienta, sino resolver el
+                problema correcto.
               </p>
               <p>
-                <strong className="text-tinta">Wilson Valencia</strong> — Fundador
-                y desarrollador de software.
+                <strong className="text-tinta">Wilson Valencia</strong> —
+                Fundador y desarrollador de software en Indexxel.
               </p>
             </div>
             <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden border border-acento/30 shadow-lg mx-auto">
@@ -261,7 +264,9 @@ export default function Home() {
             ¿Tienes un proyecto en mente?
           </h2>
           <p className="relative text-texto-claro-suave mb-8 max-w-md mx-auto text-sm">
-            Cuéntanos tu idea y en menos de 24 horas te entregamos una propuesta inicial sin compromiso.
+            Cuéntanos tu idea y recibe una primera orientación en menos de 24 horas
+            hábiles, sin compromiso. La cotización definitiva la preparamos después
+            de conocer tus necesidades.
           </p>
           <div className="relative flex gap-4 justify-center flex-wrap">
             <Link

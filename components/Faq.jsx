@@ -12,7 +12,6 @@ import {
   HORA_EXTRA,
   PLANES_MANTENIMIENTO,
   PLAN_POR_ID,
-  SOPORTE_NOTA,
   formatearCOP,
   formatearUSD,
 } from "@/lib/pricing";
@@ -30,19 +29,19 @@ const FAQS = [
       ECOMMERCE.desde.cop
     )} COP (${ECOMMERCE.plazo}) y un SaaS o sistema a medida desde ${formatearCOP(
       SAAS.desde.cop
-    )} COP (${SAAS.plazo}). Cada proyecto se cotiza según tus necesidades y recibes la propuesta en menos de 24 horas, sin compromiso.`,
+    )} COP (${SAAS.plazo}). Cada proyecto se cotiza según tus necesidades: en menos de 24 horas hábiles recibes una primera orientación sobre alcance, tiempo e inversión, sin compromiso. La cotización definitiva se prepara después de conocer tus necesidades.`,
   },
   {
     q: "¿Cuánto cuesta una tienda online en Colombia?",
     a: `Una tienda online con catálogo, carrito y pasarela de pago parte desde ${formatearCOP(
       ECOMMERCE.desde.cop
-    )} COP (entrega en ${ECOMMERCE.plazo}). Incluye 3 meses de soporte post-lanzamiento según el plan.`,
+    )} COP (entrega en ${ECOMMERCE.plazo}). Incluye ${ECOMMERCE.soporteMeses} meses de soporte post-lanzamiento según el plan.`,
   },
   {
     q: "¿Cuánto cuesta un SaaS o sistema a medida?",
     a: `Un SaaS o sistema a medida parte desde ${formatearCOP(
       SAAS.desde.cop
-    )} COP (entrega estimada en ${SAAS.plazo}) y incluye 6 meses de soporte post-lanzamiento según el plan.`,
+    )} COP (entrega estimada en ${SAAS.plazo}) e incluye ${SAAS.soporteMeses} meses de soporte post-lanzamiento según el plan.`,
   },
   {
     q: "¿Cuánto tarda el desarrollo de mi proyecto?",
@@ -50,16 +49,19 @@ const FAQS = [
   },
   {
     q: "¿Qué incluye el soporte post-lanzamiento?",
-    a: `${SOPORTE_NOTA} Después puedes contratar uno de los tres planes de mantenimiento: ${PLANES_MANTENIMIENTO.map(
+    a: `El soporte post-lanzamiento incluido depende del tipo de proyecto: ${LANDING.soporteMeses} mes para landing pages, ${ECOMMERCE.soporteMeses} meses para e-commerce y ${SAAS.soporteMeses} meses para SaaS y sistemas a medida. Después de ese periodo puedes contratar uno de nuestros tres planes de mantenimiento mensual: ${PLANES_MANTENIMIENTO.map(
       (m) =>
-        `${m.nombre} (${formatearCOP(m.desde.cop)} COP/${formatearUSD(
+        `${m.nombre.replace(
+          "Mantenimiento ",
+          ""
+        )} (${formatearCOP(m.desde.cop)} COP / ${formatearUSD(
           m.desde.usd
         )} USD al mes, con ${m.horas} hora${m.horas === 1 ? "" : "s"} incluidas)`
     ).join(
       ", "
-    )}. Hora adicional fuera de plan: ${formatearCOP(HORA_EXTRA.cop)} COP (${formatearUSD(
-      HORA_EXTRA.usd
-    )} USD).`,
+    )}. Cada plan incluye horas de soporte y mantenimiento según sus condiciones. La hora adicional fuera de plan cuesta ${formatearCOP(
+      HORA_EXTRA.cop
+    )} COP / ${formatearUSD(HORA_EXTRA.usd)} USD.`,
   },
   {
     q: "¿Cómo se pagan los proyectos?",
@@ -81,7 +83,7 @@ const FAQS = [
   },
   {
     q: "¿Qué necesito para empezar?",
-    a: "Solo una conversación. Cuéntanos tu idea por WhatsApp o por el formulario de cotización, y en menos de 24 horas recibes una propuesta inicial con alcance, plazo e inversión claros. No necesitas tener nada técnico resuelto: de eso nos encargamos nosotros.",
+    a: "Solo una conversación. Cuéntanos tu idea por WhatsApp o por el formulario de cotización, y en menos de 24 horas hábiles recibes una primera orientación con alcance, plazo e inversión estimados. La cotización definitiva se prepara después de conocer tus necesidades. No necesitas tener nada técnico resuelto: de eso nos encargamos nosotros.",
   },
   {
     q: "¿Nada se publica de mis proyectos sin aprobación?",

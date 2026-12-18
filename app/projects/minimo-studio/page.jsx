@@ -201,7 +201,7 @@ export default function MinimoStudioProject() {
           ¿Quieres un sistema así para tu empresa?
         </h2>
         <p className="text-gray-400 max-w-xl mx-auto mb-7">
-          Cuéntanos tu proceso y recibe cotización en menos de 24 horas, sin compromiso.
+          Cuéntanos tu proceso y recibe una primera orientación en menos de 24 horas hábiles, sin compromiso.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <a

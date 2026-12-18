@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { SOPORTE_NOTA } from "@/lib/pricing";
 
 const STEPS = [
   {
@@ -16,7 +15,7 @@ const STEPS = [
     icon: "💡",
     title: "Proponemos la solución",
     desc: "Te presentamos una propuesta clara con alcance, tecnología, tiempo estimado y precio. Sin letra pequeña. Si algo no cuadra lo ajustamos antes de empezar.",
-    detail: "Cotización sin compromiso en menos de 24h.",
+    detail: "Primera orientación sin compromiso en menos de 24 h hábiles.",
   },
   {
     number: "03",
@@ -28,9 +27,9 @@ const STEPS = [
   {
     number: "04",
     icon: "🚀",
-    title: "Entrego y acompaño",
-    desc: "El lanzamiento no es el final. Incluye el soporte post-lanzamiento del plan: 1 mes para landings, 3 meses para e-commerce y 6 meses para SaaS y sistemas a medida.",
-    detail: SOPORTE_NOTA,
+    title: "Entregamos y acompañamos",
+    desc: "Publicamos tu proyecto y te acompañamos durante el periodo de soporte incluido en tu plan: 1 mes para landings, 3 meses para e-commerce y 6 meses para SaaS y sistemas a medida. Después, puedes contratar mantenimiento mensual para seguir mejorando tu solución.",
+    detail: "Soporte de 1 a 6 meses + mantenimiento opcional.",
   },
 ];
 

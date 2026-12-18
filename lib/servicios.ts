@@ -147,7 +147,7 @@ export const SERVICIOS: Servicio[] = [
     slug: "software-a-medida",
     nombre: "Software empresarial a medida",
     icono: "⚙️",
-    tagline: "CRM, gestión de inventarios, facturación, reservas y digitalización de procesos.",
+    tagline: "Desarrollamos sistemas para organizar y administrar las operaciones de tu negocio: gestión de clientes, inventarios, facturación, reservas y procesos internos.",
     descripcion:
       "Sistemas internos y de gestión (CRM, facturación, reservas, inventario) construidos a medida para el proceso de tu negocio.",
     problema:

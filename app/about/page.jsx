@@ -125,7 +125,7 @@ export default function AboutPage() {
                 </div>
                 <div className="bg-superficie p-3 rounded-lg border border-borde">
                   <p className="text-acento text-xl font-bold">24h</p>
-                  <p className="text-tinta-suave text-sm">Respuesta garantizada</p>
+                  <p className="text-tinta-suave text-sm">Primera orientación en 24 h hábiles</p>
                 </div>
                 <div className="bg-superficie p-3 rounded-lg border border-borde">
                   <p className="text-acento text-xl font-bold">6</p>

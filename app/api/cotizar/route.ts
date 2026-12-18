@@ -157,7 +157,7 @@ export async function POST(request: Request) {
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #0B0B0B; padding: 40px; border-radius: 12px;">
           <div style="text-align: center; margin-bottom: 30px;">
             <h1 style="color: #C2B280; font-size: 24px; margin-bottom: 5px;">¡Nueva solicitud de cotización!</h1>
-            <p style="color: #888; font-size: 13px;">Responde en menos de 24h</p>
+            <p style="color: #888; font-size: 13px;">Responde en menos de 24 h hábiles</p>
           </div>
 
           <div style="background: #111; border: 1px solid #333; border-radius: 8px; padding: 25px; margin-bottom: 20px;">

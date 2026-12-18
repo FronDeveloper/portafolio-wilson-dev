@@ -83,7 +83,7 @@ export default function JsonLd() {
         name: BRAND.name,
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/opengraph-image`,
-        description: `${BRAND.name}: páginas web, tiendas online, SaaS, sistemas a medida, automatización e IA y aplicaciones móviles. Cotización en menos de 24 horas.`,
+        description: `${BRAND.name}: páginas web, tiendas online, SaaS, sistemas a medida, automatización e IA y aplicaciones móviles. Primera orientación en menos de 24 horas hábiles; la cotización definitiva se prepara después de conocer tus necesidades.`,
         email: CONTACT_EMAIL,
         telephone: TELEFONO,
         priceRange: `${formatearCOP(PLANES[0].desde.cop)} - ${formatearCOP(

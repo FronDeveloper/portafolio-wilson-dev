@@ -343,7 +343,7 @@ export const TIPOS_PROYECTO_INFO: Record<TipoProyectoVisible, { label: string; s
   sistema: {
     label: "Sistema a medida",
     short: "Sistema",
-    desc: "CRM, gestión de inventarios, facturación, reservas y digitalización de procesos.",
+    desc: "Desarrollamos sistemas para organizar y administrar las operaciones de tu negocio: gestión de clientes, inventarios, facturación, reservas y procesos internos.",
     icon: "⚙️",
   },
   automatizacion: {

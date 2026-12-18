@@ -100,7 +100,7 @@ export default function Contact() {
 
         <div className="bg-superficie p-4 rounded-lg mb-8 border border-borde">
           <p className="text-tinta">
-            📩 <strong>Respuesta garantizada en menos de 24 horas</strong>
+            📩 <strong>Respuesta en menos de 24 horas hábiles</strong>
           </p>
           <p className="text-tinta-suave text-sm mt-1">
             Cuéntanos sobre tu proyecto y te daremos una cotización inicial sin compromiso.
@@ -225,7 +225,7 @@ export default function Contact() {
         {success && (
           <div className="bg-green-50 border border-green-500 p-4 rounded-lg mt-6">
             <p className="text-green-700">
-              ✅ ¡Mensaje enviado correctamente! Te responderemos en menos de 24 horas.
+              ✅ ¡Mensaje enviado correctamente! Te responderemos en menos de 24 horas hábiles.
             </p>
           </div>
         )}
