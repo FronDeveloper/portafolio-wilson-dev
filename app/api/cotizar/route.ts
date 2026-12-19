@@ -9,6 +9,7 @@ import {
 } from "@/lib/pricing";
 import { rateLimitOk } from "@/lib/propuestas";
 import { guardarLead } from "@/lib/leads-db";
+import { crearLeadCRM } from "@/lib/crm-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -229,6 +230,25 @@ export async function POST(request: Request) {
       presupuesto: etiquetaPresupuesto(budget),
       necesidad: description || PROYECTO_LABELS[projectType],
       utm,
+    }).catch(() => {});
+
+    // Copia al CRM comercial (tablas crm_*). Sin DATABASE_URL no hace nada.
+    await crearLeadCRM({
+      origen: "cotizar",
+      nombre: name,
+      email,
+      whatsapp: telDigits,
+      servicio: PROYECTO_LABELS[projectType],
+      presupuesto: etiquetaPresupuesto(budget),
+      problema: description,
+      descripcion: description,
+      canal: utm.utm_source || "Web directa",
+      campania: utm.utm_campaign,
+      utm,
+      landing: utm.page || "/cotizar",
+      paginaEntrada: utm.referrer,
+      consentimiento: true,
+      consentimientoFinalidad: "Atención de la solicitud y contacto comercial sobre el proyecto",
     }).catch(() => {});
 
     if (error) {

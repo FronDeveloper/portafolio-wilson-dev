@@ -336,6 +336,12 @@ export default function PanelProyectosPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
+              href="/panel/crm"
+              className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
+            >
+              🧭 CRM
+            </Link>
+            <Link
               href="/panel"
               className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
             >

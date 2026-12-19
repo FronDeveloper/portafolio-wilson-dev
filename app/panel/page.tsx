@@ -386,6 +386,12 @@ export default function PanelPage() {
           </div>
           <div className="flex items-center gap-2">
             <Link
+              href="/panel/crm"
+              className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
+            >
+              🧭 CRM
+            </Link>
+            <Link
               href="/panel/leads"
               className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
             >

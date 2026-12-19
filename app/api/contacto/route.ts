@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { enviarEmail } from "@/lib/email";
 import { rateLimitOk } from "@/lib/propuestas";
 import { guardarLead } from "@/lib/leads-db";
+import { crearLeadCRM } from "@/lib/crm-db";
 import { SITE_HOST } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -194,6 +195,25 @@ export async function POST(request: Request) {
       presupuesto: "No indicó",
       necesidad: mensaje,
       utm,
+    }).catch(() => {});
+
+    // Copia al CRM comercial (tablas crm_*). Sin DATABASE_URL no hace nada.
+    await crearLeadCRM({
+      origen: "contacto",
+      nombre,
+      email,
+      sitioWeb,
+      descripcion: mensaje,
+      problema: mensaje,
+      canal: utm.utm_source || "Web directa",
+      campania: utm.utm_campaign,
+      utm,
+      landing: utm.page || "/contact",
+      paginaEntrada: utm.referrer,
+      consentimiento: consent,
+      consentimientoFinalidad: consent
+        ? "Responder el mensaje y contacto comercial relacionado"
+        : "",
     }).catch(() => {});
 
     if (error) {

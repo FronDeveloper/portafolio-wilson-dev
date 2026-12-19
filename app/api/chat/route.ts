@@ -3,6 +3,7 @@ import { enviarEmail } from "@/lib/email";
 import { ASSISTANT_NAME, DEFAULT_NOTIFY_EMAIL, SYSTEM_PROMPT, WHATSAPP_PHONE } from "@/lib/assistant";
 import { completarChat, hayProveedorIA } from "@/lib/ai";
 import { guardarLead } from "@/lib/leads-db";
+import { crearLeadCRM } from "@/lib/crm-db";
 import { etiquetaPresupuesto, SITE_HOST } from "@/lib/pricing";
 
 // Igual que las demás rutas del portafolio: nunca evaluar en build
@@ -441,7 +442,7 @@ export async function POST(request: Request) {
       console.log("[Alma] Lead detectado:", JSON.stringify(lead));
 
       // Email (canal principal) + avisos push opcionales + BD del panel, en paralelo
-      const [emailRes, tgRes, cbRes, dbRes] = await Promise.allSettled([
+      const [emailRes, tgRes, cbRes, dbRes, crmRes] = await Promise.allSettled([
         notifyLeadByEmail(lead, fullHistory, origen),
         notifyByTelegram(lead, origen),
         notifyByCallMeBot(lead, origen),
@@ -454,6 +455,22 @@ export async function POST(request: Request) {
           presupuesto: etiquetaPresupuesto(lead.budget),
           necesidad: lead.need,
           utm: origen,
+        }),
+        crearLeadCRM({
+          origen: "chat",
+          nombre: lead.name,
+          email: lead.contact.includes("@") ? lead.contact : "",
+          whatsapp: !lead.contact.includes("@") ? lead.contact.replace(/\D/g, "") : "",
+          presupuesto: etiquetaPresupuesto(lead.budget),
+          problema: lead.need,
+          descripcion: lead.need,
+          canal: origen?.utm_source || "Web directa",
+          campania: origen?.utm_campaign || "",
+          utm: origen,
+          landing: origen?.page || "",
+          paginaEntrada: origen?.referrer || "",
+          consentimiento: true,
+          consentimientoFinalidad: "Atención de la consulta por chat y contacto comercial",
         }),
       ]);
 
