@@ -292,3 +292,50 @@ select:focus {
     transition: none;
   }
 }
+
+/* Destello tenue sobre superficies navy (CTA/footer) y sobre la banda clara. */
+.glow-surface {
+  position: relative;
+  isolation: isolate;
+}
+.glow-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: radial-gradient(
+    520px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(99, 132, 241, 0.24),
+    rgba(76, 159, 255, 0.08) 42%,
+    transparent 70%
+  );
+}
+.glow-surface--clara::before {
+  background: radial-gradient(
+    520px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(29, 78, 216, 0.16),
+    rgba(99, 102, 241, 0.06) 42%,
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glow-surface[data-spot="on"]::before {
+    opacity: 1;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .glow-surface::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-surface::before {
+    display: none;
+  }
+}

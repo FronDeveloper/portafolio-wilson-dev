@@ -12,6 +12,7 @@ import { TESTIMONIOS } from "@/lib/testimonios";
 import { SERVICIOS } from "@/lib/servicios";
 import SpotlightCard from "@/components/SpotlightCard";
 import Magnetic from "@/components/MagneticButton";
+import GlowSurface from "@/components/GlowSurface";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -124,7 +125,10 @@ export default function Home() {
 
       {/* BANDAS — No solo sitios web: sistemas completos */}
       <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-0 max-w-[1480px] mx-auto">
-        <div className="bg-gradient-to-r from-acento-suave via-superficie to-acento-suave border border-borde rounded-2xl px-8 py-12 md:px-12 md:py-14 text-center">
+        <GlowSurface
+          tone="clara"
+          className="bg-gradient-to-r from-acento-suave via-superficie to-acento-suave border border-borde rounded-2xl px-8 py-12 md:px-12 md:py-14 text-center overflow-hidden"
+        >
           <p className="text-3xl mb-3" aria-hidden="true">🧩</p>
           <h2 className="text-2xl md:text-3xl font-bold mb-3">
             No solo sitios web:{" "}
@@ -135,7 +139,7 @@ export default function Home() {
             pagos y automatizaciones: desde una página web hasta una plataforma
             empresarial.
           </p>
-        </div>
+        </GlowSurface>
       </section>
 
       {/* FUNDADOR */}
@@ -260,7 +264,10 @@ export default function Home() {
 
       {/* CTA FINAL — tarjeta navy que conecta con el hero y el footer */}
       <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
-        <div className="superficie-navy relative border border-white/10 rounded-2xl p-8 md:p-12 text-center overflow-hidden text-texto-claro">
+        <GlowSurface
+          tone="navy"
+          className="superficie-navy relative border border-white/10 rounded-2xl p-8 md:p-12 text-center overflow-hidden text-texto-claro"
+        >
           {/* Rejilla tenue + glow decorativo */}
           <div className="rejilla-navy pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="linea-gradiente absolute top-0 left-1/2 -translate-x-1/2 w-64" aria-hidden="true" />
@@ -298,7 +305,7 @@ export default function Home() {
               wilson.arroyo12@gmail.com
             </a>
           </p>
-        </div>
+        </GlowSurface>
       </section>
 
       <Footer />

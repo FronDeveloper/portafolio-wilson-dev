@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 
 const STEPS = [
@@ -34,6 +35,8 @@ const STEPS = [
 ];
 
 export default function HowIWork() {
+  const [active, setActive] = useState(null);
+
   return (
     <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-20 max-w-[1480px] mx-auto">
       <motion.div
@@ -55,8 +58,21 @@ export default function HowIWork() {
       </motion.div>
 
       <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8 lg:gap-10 relative">
-        {/* Línea conectora desktop */}
-        <div className="hidden xl:block absolute top-10 left-[12%] right-[12%] h-px bg-gradient-to-r from-acento/20 via-acento/30 to-acento/20" />
+        {/* Línea conectora desktop: se llena hasta el paso activo */}
+        <div
+          className="hidden xl:block pointer-events-none absolute top-10 left-[12%] right-[12%] h-px bg-gradient-to-r from-acento/20 via-acento/30 to-acento/20"
+          aria-hidden="true"
+        >
+          <div
+            className="h-px bg-acento transition-[width] duration-500 ease-out motion-reduce:transition-none"
+            style={{
+              width:
+                active === null
+                  ? "0%"
+                  : `${((active + 0.5) / STEPS.length) * 100}%`,
+            }}
+          />
+        </div>
 
         {STEPS.map((step, i) => (
           <motion.div
@@ -65,17 +81,37 @@ export default function HowIWork() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.15, duration: 0.5 }}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setActive(i);
+            }}
+            onPointerLeave={() => setActive(null)}
             className="h-full flex flex-col items-center text-center group"
           >
             {/* Círculo */}
-            <div className="w-20 h-20 rounded-full bg-fondo border-2 border-borde group-hover:border-acento transition-all duration-300 flex flex-col items-center justify-center mb-5 z-10 relative group-hover:shadow-[0_0_20px_rgba(139,92,246,0.3)]">
-              <span className="text-2xl">{step.icon}</span>
+            <div
+              className={`w-20 h-20 rounded-full border-2 flex flex-col items-center justify-center mb-5 z-10 relative transition-all duration-300 motion-reduce:transition-none ${
+                active === i
+                  ? "bg-acento/10 border-acento shadow-[0_0_26px_rgba(29,78,216,0.28)] scale-105"
+                  : "bg-fondo border-borde"
+              }`}
+            >
+              <span
+                className={`text-2xl transition-transform duration-300 motion-reduce:transition-none ${
+                  active === i ? "scale-110" : ""
+                }`}
+              >
+                {step.icon}
+              </span>
               <span className="text-[9px] font-bold text-acento tracking-widest mt-0.5">
                 {step.number}
               </span>
             </div>
 
-            <h3 className="font-bold text-tinta mb-2 text-base leading-tight">
+            <h3
+              className={`font-bold mb-2 text-base leading-tight transition-colors duration-300 ${
+                active === i ? "text-acento" : "text-tinta"
+              }`}
+            >
               {step.title}
             </h3>
             <p className="text-tinta-suave text-sm leading-relaxed mb-4">

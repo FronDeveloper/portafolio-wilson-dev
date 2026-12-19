@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Wordmark from "./Wordmark";
+import GlowSurface from "./GlowSurface";
 import { BRAND } from "@/lib/brand";
 
 /**
@@ -10,7 +11,7 @@ export default function Footer() {
   return (
     <footer className="superficie-navy mt-20 text-texto-claro">
       <div className="linea-gradiente" aria-hidden="true" />
-      <div className="px-6 md:px-10 lg:px-16 xl:px-20 py-10">
+      <GlowSurface tone="navy" className="px-6 md:px-10 lg:px-16 xl:px-20 py-10 overflow-hidden">
         <div className="max-w-[1480px] mx-auto flex flex-col gap-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex flex-col items-center md:items-start gap-1">
@@ -99,7 +100,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
-      </div>
+      </GlowSurface>
     </footer>
   );
 }
