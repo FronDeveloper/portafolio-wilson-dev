@@ -36,10 +36,19 @@ export const PROYECTOS_CON_TESTIMONIOS: Record<
 };
 
 /**
- * Testimonios ya aprobados. Vacío hasta que Wilson publique el primero.
+ * Testimonios ya aprobados.
  * Al agregar uno, verificar: permiso explícito del cliente + texto revisado.
+ * Primera entrada publicada: Cenaida Moreno (Fundación FAEBO), 2026-12-18.
  */
-export const TESTIMONIOS: Testimonio[] = [];
+export const TESTIMONIOS: Testimonio[] = [
+  {
+    nombre: "Cenaida Moreno",
+    cargo: "Representante legal de Fundación FAEBO",
+    texto: "Quiero dar gracias a Dios y a Wilson por el privilegio de contar con su apoyo, por su gran profesionalismo y responsabilidad, por sus aportes e ideas creativas para visibilizar y dar respuesta a una necesidad de FAEBO.\n\nQuedé feliz, y muy satisfecha por el trabajo realizado.\n\nDios te bendiga y prospere todos tus proyectos en gran manera.",
+    proyecto: "faebo",
+    fecha: "2026-12-18",
+  },
+];
 
 /** Testimonios de un proyecto concreto (o todos si no se indica). */
 export function testimoniosDe(proyecto?: string | null): Testimonio[] {
