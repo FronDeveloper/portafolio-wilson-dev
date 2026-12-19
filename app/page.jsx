@@ -23,7 +23,7 @@ export default function Home() {
       <Hero />
 
       {/* SERVICIOS — ¿EN QUÉ PUEDEMOS AYUDARTE? */}
-      <section className="px-8 md:px-20 py-16 max-w-6xl mx-auto">
+      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-semibold mb-3">
             ¿En qué{" "}
@@ -35,18 +35,18 @@ export default function Home() {
             aplicaciones móviles.
           </p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {SERVICIOS.map((s) => (
             <div
               key={s.slug}
-              className="bg-superficie p-6 rounded-xl border border-borde transition-all duration-300 hover:border-acento/40 hover:shadow-lg"
+              className="bg-superficie p-6 lg:p-7 rounded-xl border border-borde transition-all duration-300 hover:border-acento/40 hover:shadow-lg flex flex-col"
             >
               <p className="text-3xl mb-3" aria-hidden="true">{s.icono}</p>
-              <h3 className="text-lg font-semibold mb-2 text-tinta">{s.nombre}</h3>
-              <p className="text-tinta-suave text-sm leading-relaxed">{s.tagline}</p>
+              <h3 className="text-xl font-semibold mb-2 text-tinta leading-snug">{s.nombre}</h3>
+              <p className="text-tinta-suave text-sm md:text-[15px] leading-relaxed">{s.tagline}</p>
               <Link
                 href={`/servicios/${s.slug}`}
-                className="inline-block mt-4 text-sm font-semibold text-acento hover:underline"
+                className="inline-block mt-auto pt-4 text-sm font-semibold text-acento hover:underline"
               >
                 Ver servicio →
               </Link>
@@ -67,7 +67,7 @@ export default function Home() {
       <HowIWork />
 
       {/* DIFERENCIALES — 5 */}
-      <section className="px-8 md:px-20 py-16 max-w-6xl mx-auto">
+      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-semibold mb-3">
             ¿Por qué trabajar{" "}
@@ -78,7 +78,7 @@ export default function Home() {
             proyectos reales.
           </p>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-8 items-stretch">
           {[
             {
               icon: "🤝",
@@ -105,22 +105,24 @@ export default function Home() {
               title: "Acompañamiento después del lanzamiento",
               desc: "Mantenimiento, correcciones y evolución de la solución.",
             },
-          ].map((x) => (
+          ].map((x, i) => (
             <div
               key={x.title}
-              className="bg-superficie p-6 rounded-xl border border-borde hover:border-acento/40 transition-all duration-300"
+              className={`bg-superficie p-6 lg:p-7 rounded-xl border border-borde hover:border-acento/40 transition-all duration-300 h-full lg:col-span-2 ${
+                i === 3 ? "lg:col-start-2" : ""
+              } ${i === 4 ? "md:col-span-2 lg:col-start-4" : ""}`}
             >
               <p className="text-3xl mb-3">{x.icon}</p>
-              <h3 className="font-semibold mb-2 text-tinta">{x.title}</h3>
-              <p className="text-tinta-suave text-sm leading-relaxed">{x.desc}</p>
+              <h3 className="text-lg font-semibold mb-2 text-tinta leading-snug">{x.title}</h3>
+              <p className="text-tinta-suave text-sm md:text-[15px] leading-relaxed">{x.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* BANDAS — No solo sitios web: sistemas completos */}
-      <section className="px-8 md:px-20 py-0 max-w-6xl mx-auto">
-        <div className="bg-gradient-to-r from-acento-suave via-superficie to-acento-suave border border-borde rounded-2xl px-8 py-12 text-center">
+      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-0 max-w-[1480px] mx-auto">
+        <div className="bg-gradient-to-r from-acento-suave via-superficie to-acento-suave border border-borde rounded-2xl px-8 py-12 md:px-12 md:py-14 text-center">
           <p className="text-3xl mb-3" aria-hidden="true">🧩</p>
           <h2 className="text-2xl md:text-3xl font-bold mb-3">
             No solo sitios web:{" "}
@@ -135,16 +137,16 @@ export default function Home() {
       </section>
 
       {/* FUNDADOR */}
-      <section className="px-8 md:px-20 py-20 max-w-6xl mx-auto">
-        <div className="bg-superficie border border-borde rounded-2xl p-10">
-          <h2 className="text-3xl font-semibold mb-6 text-center">
+      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-20 max-w-[1480px] mx-auto">
+        <div className="bg-superficie border border-borde rounded-2xl p-8 md:p-12">
+          <h2 className="text-3xl font-semibold mb-8 text-center">
             Tecnología construida para{" "}
             <span className="texto-gradiente-clara">
               resolver necesidades reales
             </span>
           </h2>
-          <div className="grid md:grid-cols-2 gap-10 items-center">
-            <div className="space-y-4 text-tinta-suave leading-relaxed">
+          <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="space-y-4 text-tinta-suave text-base lg:text-lg leading-relaxed">
               <p>
                 La tecnología debe ayudar a los negocios a avanzar, no solo a
                 verse mejor. Por eso cada proyecto comienza entendiendo qué
@@ -162,12 +164,12 @@ export default function Home() {
                 Fundador y desarrollador de software en Indexxel.
               </p>
             </div>
-            <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden border border-acento/30 shadow-lg mx-auto">
+            <div className="relative w-64 h-64 md:w-80 md:h-80 xl:w-96 xl:h-96 rounded-2xl overflow-hidden border border-acento/30 shadow-lg mx-auto">
               <Image
                 src="/profile.jpg"
                 alt="Foto profesional de Wilson Valencia, fundador de Indexxel"
                 fill
-                sizes="(max-width: 768px) 256px, 320px"
+                sizes="(max-width: 768px) 256px, (max-width: 1280px) 320px, 384px"
                 className="object-cover"
               />
             </div>
@@ -176,7 +178,7 @@ export default function Home() {
       </section>
 
       {/* LO QUE PUEDES COMPROBAR */}
-      <section className="px-8 md:px-20 py-16 max-w-6xl mx-auto">
+      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-semibold mb-3">
             Lo que puedes{" "}
@@ -187,7 +189,7 @@ export default function Home() {
             demo funcional o publicada.
           </p>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {[
             {
               icon: "🛒",
@@ -228,7 +230,7 @@ export default function Home() {
           ].map((r) => (
             <div
               key={r.title}
-              className="bg-gradient-to-br from-acento/10 to-acento/5 border border-acento/20 rounded-xl p-6"
+              className="bg-gradient-to-br from-acento/10 to-acento/5 border border-acento/20 rounded-xl p-6 lg:p-7 h-full"
             >
               <div className="flex items-start justify-between mb-3">
                 <span className="text-2xl">{r.icon}</span>
@@ -236,8 +238,8 @@ export default function Home() {
                   {r.tag}
                 </span>
               </div>
-              <div className="text-lg font-bold text-tinta mb-1">{r.title}</div>
-              <p className="text-tinta-suave text-sm leading-relaxed">{r.desc}</p>
+              <div className="text-xl font-bold text-tinta mb-1 leading-snug">{r.title}</div>
+              <p className="text-tinta-suave text-sm md:text-[15px] leading-relaxed">{r.desc}</p>
             </div>
           ))}
         </div>
@@ -255,15 +257,15 @@ export default function Home() {
       <Faq />
 
       {/* CTA FINAL — tarjeta navy que conecta con el hero y el footer */}
-      <section className="px-8 md:px-20 py-16 max-w-5xl mx-auto">
-        <div className="superficie-navy relative border border-white/10 rounded-2xl p-10 text-center overflow-hidden text-texto-claro">
+      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
+        <div className="superficie-navy relative border border-white/10 rounded-2xl p-8 md:p-12 text-center overflow-hidden text-texto-claro">
           {/* Rejilla tenue + glow decorativo */}
           <div className="rejilla-navy pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="linea-gradiente absolute top-0 left-1/2 -translate-x-1/2 w-64" aria-hidden="true" />
-          <h2 className="relative text-3xl font-bold mb-3 text-texto-claro">
+          <h2 className="relative text-3xl md:text-4xl font-bold mb-3 text-texto-claro">
             ¿Tienes un proyecto en mente?
           </h2>
-          <p className="relative text-texto-claro-suave mb-8 max-w-md mx-auto text-sm">
+          <p className="relative text-texto-claro-suave mb-8 max-w-xl mx-auto text-sm md:text-base">
             Cuéntanos tu idea y recibe una primera orientación en menos de 24 horas
             hábiles, sin compromiso. La cotización definitiva la preparamos después
             de conocer tus necesidades.

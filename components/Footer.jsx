@@ -10,8 +10,8 @@ export default function Footer() {
   return (
     <footer className="superficie-navy mt-20 text-texto-claro">
       <div className="linea-gradiente" aria-hidden="true" />
-      <div className="px-8 md:px-20 py-10">
-        <div className="max-w-6xl mx-auto flex flex-col gap-6">
+      <div className="px-6 md:px-10 lg:px-16 xl:px-20 py-10">
+        <div className="max-w-[1480px] mx-auto flex flex-col gap-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex flex-col items-center md:items-start gap-1">
               <p className="text-texto-claro">

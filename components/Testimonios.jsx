@@ -47,7 +47,7 @@ export default function Testimonios({
       };
 
   return (
-    <section className="px-8 md:px-20 py-16 max-w-5xl mx-auto">
+    <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
       <div className="max-w-2xl mb-10">
         <Heading className={`text-3xl font-semibold mb-3 ${clases.titulo}`}>
           {titulo}

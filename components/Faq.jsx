@@ -107,7 +107,7 @@ export default function Faq() {
   };
 
   return (
-    <section id="faq" className="px-8 md:px-20 py-16 max-w-4xl mx-auto">
+    <section id="faq" className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -136,7 +136,7 @@ export default function Faq() {
               <span>{f.q}</span>
               <FaChevronDown className="text-acento text-xs flex-shrink-0 transition-transform duration-300 group-open:rotate-180" />
             </summary>
-            <p className="px-5 pb-5 text-tinta text-sm leading-relaxed">
+            <p className="px-5 pb-5 text-tinta text-sm md:text-[15px] leading-relaxed max-w-3xl">
               {f.a}
             </p>
           </details>

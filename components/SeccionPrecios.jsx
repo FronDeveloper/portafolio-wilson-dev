@@ -45,7 +45,7 @@ export default function SeccionPrecios() {
   return (
     <section
       id="precios"
-      className="px-8 md:px-20 py-16 max-w-6xl mx-auto"
+      className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto"
     >
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
         <div>
@@ -84,7 +84,7 @@ export default function SeccionPrecios() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         {PLANES.map((plan) => (
           <div
             key={plan.id}
@@ -160,7 +160,7 @@ export default function SeccionPrecios() {
             {formatearUSD(HORA_EXTRA.usd)} USD
           </p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {PLANES_MANTENIMIENTO.map((plan) => (
             <div
               key={plan.id}
