@@ -172,3 +172,123 @@ select:focus {
   height: 1px;
   background-image: var(--gradiente-marca);
 }
+
+/**
+ * Interacciones de cursor.
+ * Todas son progresivas: solo se activan con ratón/trackpad
+ * (@media hover + pointer: fine) y se desactivan en táctil o con
+ * prefers-reduced-motion. No hay librerías externas ni estado de React:
+ * los handlers escriben variables CSS directamente sobre el elemento.
+ */
+
+/* Foco de luz que sigue al cursor sobre el hero navy. */
+.hero-spot {
+  background: radial-gradient(
+    560px circle at var(--spot-x, 50%) var(--spot-y, 40%),
+    rgba(99, 132, 241, 0.26),
+    rgba(76, 159, 255, 0.1) 38%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.superficie-navy[data-spot="on"] .hero-spot {
+  opacity: 1;
+}
+
+/* Tarjetas: anillo de luz en el borde + inclinación 3D muy suave. */
+.spotlight-card {
+  position: relative;
+  --lift: 0px;
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry))
+    translateY(var(--lift));
+  transition:
+    transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.3s ease;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(99, 102, 241, 0.95),
+    rgba(76, 159, 255, 0.45) 38%,
+    transparent 70%
+  );
+  /* Recorta el degradado para que solo quede el anillo del borde. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card[data-spot="on"] {
+    --lift: -3px;
+    transition:
+      transform 0.12s linear,
+      box-shadow 0.35s ease,
+      border-color 0.3s ease;
+    box-shadow: 0 22px 48px -24px rgba(29, 78, 216, 0.45);
+  }
+  .spotlight-card[data-spot="on"]::before {
+    opacity: 1;
+  }
+}
+
+/* Botones magnéticos: se acercan levemente al cursor. */
+.magnetic {
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+.magnetic[data-active="true"] {
+  transition: transform 0.08s linear;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hero-spot {
+    display: none;
+  }
+  .spotlight-card {
+    transform: none !important;
+  }
+  .spotlight-card::before {
+    display: none;
+  }
+  .magnetic {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-spot {
+    display: none;
+  }
+  .spotlight-card {
+    transform: none !important;
+    transition:
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .spotlight-card::before {
+    display: none;
+  }
+  .magnetic {
+    transform: none !important;
+    transition: none;
+  }
+}

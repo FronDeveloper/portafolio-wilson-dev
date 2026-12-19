@@ -16,6 +16,7 @@ import {
   getAttribution,
 } from "@/lib/analytics/meta-events";
 import AgendarLlamada from "@/components/AgendarLlamada";
+import Magnetic from "@/components/MagneticButton";
 
 // Claves legacy (dashboard, mantenimiento, otro) siguen válidas en la API
 // y en PROYECTO_LABELS, pero el formulario muestra los 8 tipos visibles.
@@ -371,19 +372,21 @@ export default function CotizarPage() {
               </span>
             </label>
 
-            <button
-              type="submit"
-              disabled={loading || !consent}
-              className="w-full bg-gradient-to-r from-acento-hover to-acento-hover text-white py-4 rounded-xl font-semibold text-sm hover:opacity-90 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                "Enviando..."
-              ) : (
-                <>
-                  <FaPaperPlane aria-hidden="true" /> Enviar solicitud
-                </>
-              )}
-            </button>
+            <Magnetic className="block">
+              <button
+                type="submit"
+                disabled={loading || !consent}
+                className="w-full bg-gradient-to-r from-acento-hover to-acento-hover text-white py-4 rounded-xl font-semibold text-sm hover:opacity-90 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  "Enviando..."
+                ) : (
+                  <>
+                    <FaPaperPlane aria-hidden="true" /> Enviar solicitud
+                  </>
+                )}
+              </button>
+            </Magnetic>
 
             <div className="flex flex-wrap justify-center gap-4 text-xs text-tinta-suave pt-2">
               <span className="flex items-center gap-1">

@@ -10,6 +10,8 @@ import Faq from "@/components/Faq";
 import Testimonios from "@/components/Testimonios";
 import { TESTIMONIOS } from "@/lib/testimonios";
 import { SERVICIOS } from "@/lib/servicios";
+import SpotlightCard from "@/components/SpotlightCard";
+import Magnetic from "@/components/MagneticButton";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -37,9 +39,9 @@ export default function Home() {
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {SERVICIOS.map((s) => (
-            <div
+            <SpotlightCard
               key={s.slug}
-              className="bg-superficie p-6 lg:p-7 rounded-xl border border-borde transition-all duration-300 hover:border-acento/40 hover:shadow-lg flex flex-col"
+              className="bg-superficie p-6 lg:p-7 rounded-xl border border-borde hover:border-acento/40 flex flex-col"
             >
               <p className="text-3xl mb-3" aria-hidden="true">{s.icono}</p>
               <h3 className="text-xl font-semibold mb-2 text-tinta leading-snug">{s.nombre}</h3>
@@ -50,7 +52,7 @@ export default function Home() {
               >
                 Ver servicio →
               </Link>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
         <p className="text-center mt-8">
@@ -106,16 +108,16 @@ export default function Home() {
               desc: "Mantenimiento, correcciones y evolución de la solución.",
             },
           ].map((x, i) => (
-            <div
+            <SpotlightCard
               key={x.title}
-              className={`bg-superficie p-6 lg:p-7 rounded-xl border border-borde hover:border-acento/40 transition-all duration-300 h-full lg:col-span-2 ${
+              className={`bg-superficie p-6 lg:p-7 rounded-xl border border-borde hover:border-acento/40 h-full lg:col-span-2 ${
                 i === 3 ? "lg:col-start-2" : ""
               } ${i === 4 ? "md:col-span-2 lg:col-start-4" : ""}`}
             >
               <p className="text-3xl mb-3">{x.icon}</p>
               <h3 className="text-lg font-semibold mb-2 text-tinta leading-snug">{x.title}</h3>
               <p className="text-tinta-suave text-sm md:text-[15px] leading-relaxed">{x.desc}</p>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </section>
@@ -228,7 +230,7 @@ export default function Home() {
               tag: "Sobre Indexxel",
             },
           ].map((r) => (
-            <div
+            <SpotlightCard
               key={r.title}
               className="bg-gradient-to-br from-acento/10 to-acento/5 border border-acento/20 rounded-xl p-6 lg:p-7 h-full"
             >
@@ -240,7 +242,7 @@ export default function Home() {
               </div>
               <div className="text-xl font-bold text-tinta mb-1 leading-snug">{r.title}</div>
               <p className="text-tinta-suave text-sm md:text-[15px] leading-relaxed">{r.desc}</p>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </section>
@@ -271,20 +273,24 @@ export default function Home() {
             de conocer tus necesidades.
           </p>
           <div className="relative flex gap-4 justify-center flex-wrap">
-            <Link
-              href="/cotizar"
-              className="boton-gradiente px-8 py-3 rounded-xl font-semibold transition shadow-lg shadow-[#6366f1]/25"
-            >
-              Quiero desarrollar mi proyecto
-            </Link>
-            <a
-              href="https://wa.me/573236723179?text=Hola%2C%20vi%20el%20portafolio%20de%20Indexxel%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-3 border border-white/20 rounded-xl font-semibold hover:border-white/50 hover:bg-white/5 hover:text-white transition"
-            >
-              💬 WhatsApp
-            </a>
+            <Magnetic className="inline-block">
+              <Link
+                href="/cotizar"
+                className="boton-gradiente inline-block px-8 py-3 rounded-xl font-semibold transition shadow-lg shadow-[#6366f1]/25"
+              >
+                Quiero desarrollar mi proyecto
+              </Link>
+            </Magnetic>
+            <Magnetic className="inline-block">
+              <a
+                href="https://wa.me/573236723179?text=Hola%2C%20vi%20el%20portafolio%20de%20Indexxel%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-8 py-3 border border-white/20 rounded-xl font-semibold hover:border-white/50 hover:bg-white/5 hover:text-white transition"
+              >
+                💬 WhatsApp
+              </a>
+            </Magnetic>
           </div>
           <p className="relative text-texto-claro-suave text-xs mt-5">
             O escríbenos a{" "}

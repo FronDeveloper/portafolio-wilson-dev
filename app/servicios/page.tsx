@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SpotlightCard from "@/components/SpotlightCard";
 import { SERVICIOS } from "@/lib/servicios";
 
 export const metadata: Metadata = {
@@ -31,9 +32,9 @@ export default function ServiciosPage() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {SERVICIOS.map((s) => (
-            <div
+            <SpotlightCard
               key={s.slug}
-              className="bg-superficie border border-borde rounded-2xl p-6 lg:p-7 hover:border-acento transition h-full flex flex-col"
+              className="bg-superficie border border-borde rounded-2xl p-6 lg:p-7 hover:border-acento h-full flex flex-col"
             >
               <p className="text-2xl" aria-hidden="true">
                 {s.icono}
@@ -50,7 +51,7 @@ export default function ServiciosPage() {
               >
                 Ver servicio →
               </Link>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </section>

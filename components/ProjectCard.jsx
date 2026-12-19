@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { FaCheckCircle, FaArrowRight } from "react-icons/fa";
+import SpotlightCard from "./SpotlightCard";
 
 export default function ProjectCard({
   title,
@@ -20,38 +21,38 @@ export default function ProjectCard({
 }) {
   const CardTitle = headingLevel;
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 40 },
-        visible: { opacity: 1, y: 0 },
-      }}
-      whileHover={{ scale: 1.03, y: -5 }}
-      transition={{ type: "spring", stiffness: 200, damping: 15 }}
-      className="h-full bg-superficie border border-borde rounded-2xl overflow-hidden hover:border-acento transition flex flex-col"
-    >
-      <Link href={link} className="block shrink-0">
-        <div className="relative w-full aspect-video overflow-hidden cursor-pointer">
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 hover:scale-110"
-          />
-          {status && (
-            <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-              <span className="text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-amber-300/40">
-                {status}
-              </span>
+    <SpotlightCard className="h-full rounded-2xl" maxTilt={2}>
+      <motion.div
+        variants={{
+          hidden: { opacity: 0, y: 40 },
+          visible: { opacity: 1, y: 0 },
+        }}
+        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        className="h-full bg-superficie border border-borde rounded-2xl overflow-hidden hover:border-acento transition flex flex-col"
+      >
+        <Link href={link} className="block shrink-0">
+          <div className="relative w-full aspect-video overflow-hidden cursor-pointer">
+            <Image
+              src={image}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 hover:scale-105"
+            />
+            {status && (
+              <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
+                <span className="text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-amber-300/40">
+                  {status}
+                </span>
+              </div>
+            )}
+            <div className="absolute inset-0 bg-tinta/40 opacity-0 hover:opacity-100 transition flex items-center justify-center">
+              <span className="text-tinta text-sm">Ver caso de estudio</span>
             </div>
-          )}
-          <div className="absolute inset-0 bg-tinta/40 opacity-0 hover:opacity-100 transition flex items-center justify-center">
-            <span className="text-tinta text-sm">Ver caso de estudio</span>
           </div>
-        </div>
-      </Link>
+        </Link>
 
-      <div className="p-6 2xl:p-7 flex flex-col justify-between flex-1">
+        <div className="p-6 2xl:p-7 flex flex-col justify-between flex-1">
         <div>
           <CardTitle className="text-xl xl:text-2xl font-semibold text-acento leading-snug">
             {title}
@@ -112,7 +113,8 @@ export default function ProjectCard({
             Caso de estudio <FaArrowRight className="text-[10px]" />
           </Link>
         </div>
-      </div>
-    </motion.div>
+        </div>
+      </motion.div>
+    </SpotlightCard>
   );
 }

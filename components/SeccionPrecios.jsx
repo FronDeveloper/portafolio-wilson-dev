@@ -11,6 +11,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import SpotlightCard from "./SpotlightCard";
+import Magnetic from "./MagneticButton";
 import {
   HORA_EXTRA,
   PLANES,
@@ -86,9 +88,9 @@ export default function SeccionPrecios() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         {PLANES.map((plan) => (
-          <div
+          <SpotlightCard
             key={plan.id}
-            className={`rounded-xl p-6 border transition-all duration-300 flex flex-col ${
+            className={`rounded-xl p-6 border flex flex-col ${
               plan.destacado
                 ? "bg-gradient-to-b from-acento-hover/10 to-acento-hover/5 border-acento/50 shadow-lg shadow-acento/20 relative"
                 : "bg-superficie border-borde hover:border-borde-fuerte"
@@ -134,17 +136,19 @@ export default function SeccionPrecios() {
                 </li>
               ))}
             </ul>
-            <Link
-              href={`/cotizar?tipo=${plan.id}`}
-              className={`block text-center py-2.5 rounded-xl font-semibold text-sm transition ${
-                plan.destacado
-                  ? "bg-gradient-to-r from-acento-hover to-acento-hover text-white hover:opacity-90"
-                  : "border border-borde hover:border-acento hover:text-acento"
-              }`}
-            >
-              Solicitar cotización
-            </Link>
-          </div>
+            <Magnetic className="block">
+              <Link
+                href={`/cotizar?tipo=${plan.id}`}
+                className={`block text-center py-2.5 rounded-xl font-semibold text-sm transition ${
+                  plan.destacado
+                    ? "bg-gradient-to-r from-acento-hover to-acento-hover text-white hover:opacity-90"
+                    : "border border-borde hover:border-acento hover:text-acento"
+                }`}
+              >
+                Solicitar cotización
+              </Link>
+            </Magnetic>
+          </SpotlightCard>
         ))}
       </div>
 
@@ -162,7 +166,7 @@ export default function SeccionPrecios() {
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {PLANES_MANTENIMIENTO.map((plan) => (
-            <div
+            <SpotlightCard
               key={plan.id}
               className={`relative rounded-xl p-6 border flex flex-col ${
                 plan.destacado
@@ -202,13 +206,15 @@ export default function SeccionPrecios() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/cotizar?tipo=mantenimiento"
-                className="block text-center py-2.5 rounded-xl font-semibold text-sm border border-acento/50 text-acento hover:bg-acento/10 transition"
-              >
-                Consultar mantenimiento
-              </Link>
-            </div>
+              <Magnetic className="block">
+                <Link
+                  href="/cotizar?tipo=mantenimiento"
+                  className="block text-center py-2.5 rounded-xl font-semibold text-sm border border-acento/50 text-acento hover:bg-acento/10 transition"
+                >
+                  Consultar mantenimiento
+                </Link>
+              </Magnetic>
+            </SpotlightCard>
           ))}
         </div>
       </div>

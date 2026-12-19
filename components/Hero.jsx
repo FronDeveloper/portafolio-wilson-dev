@@ -1,11 +1,13 @@
 "use client";
 
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { SERVICIOS } from "@/lib/servicios";
+import Magnetic from "./MagneticButton";
 
 /**
  * Hero sobre ancla navy: nueva dirección de posicionamiento. El titular
@@ -13,11 +15,39 @@ import { SERVICIOS } from "@/lib/servicios";
  * la tecnología para alcanzarlos.
  */
 export default function Hero() {
+  const heroRef = useRef(null);
+
+  // Foco de luz que sigue al cursor sobre la rejilla navy (solo ratón).
+  const handleSpotMove = (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = heroRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--spot-x", `${(e.clientX - rect.left).toFixed(0)}px`);
+    el.style.setProperty("--spot-y", `${(e.clientY - rect.top).toFixed(0)}px`);
+    if (el.dataset.spot !== "on") el.dataset.spot = "on";
+  };
+
+  const handleSpotLeave = () => {
+    const el = heroRef.current;
+    if (el) el.dataset.spot = "off";
+  };
+
   return (
-    <section className="superficie-navy relative flex flex-col md:flex-row justify-between items-center px-8 md:px-20 min-h-screen pt-16 md:pt-24 lg:pt-20 xl:pt-0 overflow-hidden text-texto-claro">
+    <section
+      ref={heroRef}
+      onPointerMove={handleSpotMove}
+      onPointerLeave={handleSpotLeave}
+      onPointerCancel={handleSpotLeave}
+      className="superficie-navy relative flex flex-col md:flex-row justify-between items-center px-8 md:px-20 min-h-screen pt-16 md:pt-24 lg:pt-20 xl:pt-0 overflow-hidden text-texto-claro"
+    >
 
       {/* Rejilla tenue, como la de las portadas */}
       <div className="rejilla-navy pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      {/* Foco de luz que sigue al cursor */}
+      <div className="hero-spot pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* Halos flotantes extra (muy tenues, dan profundidad) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -102,18 +132,22 @@ export default function Hero() {
           transition={{ delay: 0.4, duration: 0.6 }}
           className="mt-8 flex gap-4 flex-wrap justify-center md:justify-start"
         >
-          <Link
-            href="/cotizar"
-            className="boton-gradiente px-6 py-3 font-semibold rounded-xl transition hover:scale-105 transform shadow-lg shadow-[#6366f1]/25"
-          >
-            Quiero desarrollar mi proyecto
-          </Link>
-          <Link
-            href="/projects"
-            className="px-6 py-3 border border-white/20 rounded-xl hover:border-white/50 hover:bg-white/5 transition hover:scale-105 transform"
-          >
-            Ver proyectos
-          </Link>
+          <Magnetic className="inline-block">
+            <Link
+              href="/cotizar"
+              className="boton-gradiente px-6 py-3 font-semibold rounded-xl transition hover:scale-105 transform shadow-lg shadow-[#6366f1]/25 inline-block"
+            >
+              Quiero desarrollar mi proyecto
+            </Link>
+          </Magnetic>
+          <Magnetic className="inline-block">
+            <Link
+              href="/projects"
+              className="px-6 py-3 border border-white/20 rounded-xl hover:border-white/50 hover:bg-white/5 transition hover:scale-105 transform inline-block"
+            >
+              Ver proyectos
+            </Link>
+          </Magnetic>
         </motion.div>
 
         <motion.p
