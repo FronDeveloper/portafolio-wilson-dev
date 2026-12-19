@@ -8,6 +8,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { SERVICIOS } from "@/lib/servicios";
 import Magnetic from "./MagneticButton";
+import GridWorm from "./GridWorm";
 
 /**
  * Hero sobre ancla navy: nueva dirección de posicionamiento. El titular
@@ -48,6 +49,9 @@ export default function Hero() {
 
       {/* Foco de luz que sigue al cursor */}
       <div className="hero-spot pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      {/* Gusano que recorre la rejilla (se dibuja en canvas) */}
+      <GridWorm />
 
       {/* Halos flotantes extra (muy tenues, dan profundidad) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
