@@ -6,6 +6,7 @@ import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { CONTACT_EMAIL } from "@/lib/pricing";
 import { SERVICIOS } from "@/lib/servicios";
 import Magnetic from "./MagneticButton";
 import GridWorm from "./GridWorm";
@@ -190,7 +191,7 @@ export default function Hero() {
           <FaGithub aria-hidden="true" />
         </a>
         <a
-          href="mailto:wilson.arroyo12@gmail.com"
+          href={`mailto:${CONTACT_EMAIL}`}
           aria-label="Escribir un correo a Indexxel"
           className="hover:text-white transition hover:scale-110 transform"
         >

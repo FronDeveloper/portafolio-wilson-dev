@@ -1,6 +1,6 @@
 import LegalLayout from "@/components/LegalLayout";
 import { ConsentReset } from "@/components/ConsentReset";
-import { SITE_HOST } from "@/lib/pricing";
+import { CONTACT_EMAIL, SITE_HOST } from "@/lib/pricing";
 
 export const metadata = {
   title: "Política de privacidad y tratamiento de datos",
@@ -17,7 +17,7 @@ export default function PrivacidadPage() {
         <p>
           Indexxel, operado por Wilson Valencia, desarrollador de software con
           domicilio en Medellín, Colombia. Correo:{" "}
-          <a href="mailto:wilson.arroyo12@gmail.com">wilson.arroyo12@gmail.com</a>.
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           WhatsApp: +57 3236723179.
         </p>
         <p>
@@ -164,9 +164,7 @@ export default function PrivacidadPage() {
         </p>
         <p>
           Para ejercerlos escríbenos a{" "}
-          <a href="mailto:wilson.arroyo12@gmail.com">
-            wilson.arroyo12@gmail.com
-          </a>{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{" "}
           con el asunto “Derechos de datos”, indicando tu nombre y el derecho que
           deseas ejercer. Responderemos en los términos legales aplicables.
         </p>

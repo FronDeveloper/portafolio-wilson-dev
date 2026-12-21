@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 import { rateLimitOk } from "@/lib/propuestas";
 import { PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const to = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
+    const to = destinatariosAviso();
     const fecha = new Date().toLocaleString("es-CO", {
       timeZone: "America/Bogota",
     });
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
 
     const { error } = await enviarEmail({
       nombreRemitente: "Testimonios Indexxel",
-      to: [to],
+      to,
       subject: `⭐ Nuevo testimonio para revisar — ${nombre.replace(
         /[\r\n]+/g,
         " "

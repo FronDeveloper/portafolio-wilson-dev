@@ -1,5 +1,5 @@
 import LegalLayout from "@/components/LegalLayout";
-import { SITE_HOST } from "@/lib/pricing";
+import { CONTACT_EMAIL, SITE_HOST } from "@/lib/pricing";
 
 export const metadata = {
   title: "Términos y condiciones del servicio",
@@ -16,7 +16,7 @@ export default function TerminosPage() {
         <p>
           Indexxel, operado por Wilson Valencia, desarrollador de software con
           domicilio en Medellín, Colombia. Correo:{" "}
-          <a href="mailto:wilson.arroyo12@gmail.com">wilson.arroyo12@gmail.com</a>.
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           WhatsApp: +57 3236723179.
         </p>
         <p>

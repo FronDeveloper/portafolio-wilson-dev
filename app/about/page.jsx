@@ -11,6 +11,7 @@ import {
   SiNextdotjs, SiTailwindcss, SiFlutter,
   SiFirebase, SiSupabase, SiTypescript, SiPostgresql,
 } from "react-icons/si";
+import { CONTACT_EMAIL } from "@/lib/pricing";
 
 export default function AboutPage() {
   // CAMBIO 3: Supabase, TypeScript y PostgreSQL agregados
@@ -70,7 +71,15 @@ export default function AboutPage() {
                 <div className="space-y-2 text-tinta-suave">
                   <p>📍 Medellín, Colombia</p>
                   <p>💻 Trabajo remoto global</p>
-                  <p>📧 wilson.arroyo12@gmail.com</p>
+                  <p>
+                    📧{" "}
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="text-acento underline hover:opacity-80"
+                    >
+                      {CONTACT_EMAIL}
+                    </a>
+                  </p>
                   <p>📱 +57 323 6723179</p>
                 </div>
                 <a

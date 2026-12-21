@@ -10,6 +10,7 @@ import Faq from "@/components/Faq";
 import Testimonios from "@/components/Testimonios";
 import { TESTIMONIOS } from "@/lib/testimonios";
 import { SERVICIOS } from "@/lib/servicios";
+import { CONTACT_EMAIL } from "@/lib/pricing";
 import SpotlightCard from "@/components/SpotlightCard";
 import Magnetic from "@/components/MagneticButton";
 import GlowSurface from "@/components/GlowSurface";
@@ -301,8 +302,8 @@ export default function Home() {
           </div>
           <p className="relative text-texto-claro-suave text-xs mt-5">
             O escríbenos a{" "}
-            <a href="mailto:wilson.arroyo12@gmail.com" className="text-[#8ab4ff] hover:underline">
-              wilson.arroyo12@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#8ab4ff] hover:underline">
+              {CONTACT_EMAIL}
             </a>
           </p>
         </GlowSurface>

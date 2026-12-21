@@ -12,7 +12,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 import {
   verificarToken,
   escapeHtml,
@@ -23,8 +23,6 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
 
 export async function POST(request: Request) {
   try {
@@ -43,7 +41,7 @@ export async function POST(request: Request) {
     try {
       await enviarEmail({
         nombreRemitente: "Propuestas Indexxel",
-        to: [NOTIFY_EMAIL],
+        to: destinatariosAviso(),
         subject: `✅ Propuesta aprobada y enviada a ${n}`,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; background: #0B0B0B; padding: 36px; border-radius: 12px;">

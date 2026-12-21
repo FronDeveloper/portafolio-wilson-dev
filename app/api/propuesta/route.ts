@@ -11,7 +11,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 import {
   generarPropuesta,
   firmarToken,
@@ -34,8 +34,6 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
 
 export async function POST(request: Request) {
   try {
@@ -214,7 +212,7 @@ export async function POST(request: Request) {
 
     const { error } = await enviarEmail({
       nombreRemitente: "Propuestas Indexxel",
-      to: [NOTIFY_EMAIL],
+      to: destinatariosAviso(),
       subject: `📝 Propuesta para ${nombre} — ${PROYECTO_LABELS[tipo] || "Proyecto web"}`,
       html,
     });
@@ -227,7 +225,9 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log(`[Alma] Propuesta: borrador enviado a ${NOTIFY_EMAIL} (cliente: ${nombre})`);
+    console.log(
+      `[Alma] Propuesta: borrador enviado a ${destinatariosAviso().join(", ")} (cliente: ${nombre})`
+    );
 
     return NextResponse.json({
       ok: true,

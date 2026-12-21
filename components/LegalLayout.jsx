@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa";
+import { CONTACT_EMAIL } from "@/lib/pricing";
 
 export default function LegalLayout({ title, updated, children }) {
   return (
@@ -24,8 +25,8 @@ export default function LegalLayout({ title, updated, children }) {
         <div className="mt-12 pt-6 border-t border-borde text-xs text-tinta-suave">
           <p>
             ¿Dudas sobre este documento?{" "}
-            <a href="mailto:wilson.arroyo12@gmail.com" className="text-acento underline">
-              wilson.arroyo12@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-acento underline">
+              {CONTACT_EMAIL}
             </a>{" "}
             · WhatsApp +57 3236723179
           </p>

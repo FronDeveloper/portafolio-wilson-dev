@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 
 /**
  * GET /api/chat-diagnostics?key=TU_CLAVE
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "key inválida" }, { status: 403 });
   }
 
-  const to = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
+  const to = destinatariosAviso();
 
   const result: Record<string, unknown> = {
     servicio: "Alma v2.1 — diagnóstico de notificaciones del chatbot",
@@ -68,7 +68,7 @@ export async function GET(request: Request) {
     env: {
       GROQ_API_KEY: !!process.env.GROQ_API_KEY,
       RESEND_API_KEY: !!process.env.RESEND_API_KEY,
-      NOTIFY_EMAIL_efectivo: to,
+      NOTIFY_EMAIL_efectivo: to.join(", "),
       TELEGRAM_BOT_TOKEN: !!process.env.TELEGRAM_BOT_TOKEN,
       TELEGRAM_CHAT_ID: !!process.env.TELEGRAM_CHAT_ID,
       CALLMEBOT_PHONE: !!process.env.CALLMEBOT_PHONE,
@@ -114,11 +114,11 @@ export async function GET(request: Request) {
     } else {
       const { data, error, remitente } = await enviarEmail({
         nombreRemitente: "Diagnóstico Indexxel",
-        to: [to],
+        to,
         subject: "🔍 Prueba de diagnóstico — Indexxel",
         html: `<div style="font-family:sans-serif;padding:24px;">
           <h2 style="color:#C2B280;">✅ El envío de emails del portafolio funciona</h2>
-          <p>Si lees esto en tu bandeja, Resend está entregando correctamente a <b>${to}</b>.</p>
+          <p>Si lees esto en tu bandeja, Resend está entregando correctamente a <b>${to.join(", ")}</b>.</p>
           <p style="color:#888;font-size:12px;">Si NO llegó: revisa SPAM/Promociones y luego resend.com → Logs.</p>
         </div>`,
       });
@@ -134,7 +134,7 @@ export async function GET(request: Request) {
           ok: true,
           id: data?.id,
           remitente: remitente || null,
-          detalle: `Email de prueba enviado a ${to} — revisa bandeja de entrada y SPAM`,
+          detalle: `Email de prueba enviado a ${to.join(", ")} — revisa bandeja de entrada y SPAM`,
         };
       }
     }

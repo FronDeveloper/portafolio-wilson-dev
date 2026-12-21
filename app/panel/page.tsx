@@ -2,7 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { SITE_HOST, SITE_URL, PROYECTO_LABELS, TIPOS_PROYECTO } from "@/lib/pricing";
+import {
+  CONTACT_EMAIL,
+  SITE_HOST,
+  SITE_URL,
+  PROYECTO_LABELS,
+  TIPOS_PROYECTO,
+} from "@/lib/pricing";
 import Wordmark from "@/components/Wordmark";
 
 /**
@@ -137,7 +143,7 @@ ${mdToHtmlBody(md)}
     </table>
     <p style="margin:14px 0 0; font-size:12px; color:#52657E;">
       <strong style="color:#0F294E;">Indexxel</strong> — Desarrollo de software a medida<br>
-      Indexxel · WhatsApp +57 323 6723179 · wilson.arroyo12@gmail.com
+      Indexxel · WhatsApp +57 323 6723179 · ${CONTACT_EMAIL}
     </p>
   </div>
   <div style="margin-top:28px; border-top:1px solid #D8E1EC; padding-top:18px;">
