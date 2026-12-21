@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 import { clientIp, createRateLimiter } from "@/lib/proposal";
 import { aprobarHitoPorToken, hayBaseDeDatos } from "@/lib/proyectos-db";
-import { CONTACT_EMAIL, SITE_HOST } from "@/lib/pricing";
+import { SITE_HOST } from "@/lib/pricing";
 
 /**
  * Aprobación de una etapa por parte del cliente.
@@ -39,7 +39,7 @@ async function avisarAprobacion(datos: {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return;
 
-  const to = process.env.NOTIFY_EMAIL || CONTACT_EMAIL;
+  const to = destinatariosAviso();
   const fecha = new Date().toLocaleString("es-CO", {
     timeZone: "America/Bogota",
   });
@@ -47,7 +47,7 @@ async function avisarAprobacion(datos: {
   try {
     await enviarEmail({
       nombreRemitente: "Aprobaciones Indexxel",
-      to: [to],
+      to,
       subject: `✅ ${datos.cliente} aprobó una etapa — ${datos.proyecto}`,
       html: `
         <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;background:#F4F7FB;padding:32px;border-radius:12px;">

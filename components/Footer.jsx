@@ -75,7 +75,7 @@ export default function Footer() {
                 LinkedIn
               </a>
               <a
-                href="mailto:wilson.arroyo12@gmail.com"
+                href="mailto:contacto@indexxel.com"
                 className="text-texto-claro-suave hover:text-white transition"
               >
                 Email

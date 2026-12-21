@@ -24,7 +24,8 @@ export const SITE_URL =
 export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 export const WHATSAPP_PHONE = "573236723179";
-export const CONTACT_EMAIL = "wilson.arroyo12@gmail.com";
+/** Correo público de contacto (visible en la web y en los datos estructurados). */
+export const CONTACT_EMAIL = "contacto@indexxel.com";
 
 /**
  * Agenda pública (Cal.com) — llamada inicial de 15 min.
