@@ -354,7 +354,24 @@ export default function Contact() {
           <h3 className="text-lg font-semibold mb-3">
             También puedes escribirnos directamente:
           </h3>
-          <p className="text-tinta-suave">📧 wilson.arroyo12@gmail.com</p>
+          <p className="text-tinta-suave">
+            📧{" "}
+            <a
+              href="mailto:contacto@indexxel.com"
+              className="text-acento underline hover:opacity-80"
+            >
+              contacto@indexxel.com
+            </a>
+          </p>
+          <p className="text-tinta-suave">
+            📧{" "}
+            <a
+              href="mailto:wilson.arroyo12@gmail.com"
+              className="text-acento underline hover:opacity-80"
+            >
+              wilson.arroyo12@gmail.com
+            </a>
+          </p>
           <p className="text-tinta-suave">
             💬 WhatsApp:{" "}
             <a

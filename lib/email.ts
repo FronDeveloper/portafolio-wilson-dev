@@ -26,6 +26,23 @@ export type EnvioEmail = {
 
 const FALLBACK = "onboarding@resend.dev";
 
+/** Copias fijas de avisos: correo corporativo + respaldo personal. */
+const AVISO_CORPORATIVO = "contacto@indexxel.com";
+const AVISO_PERSONAL = "wilson.arroyo12@gmail.com";
+
+/**
+ * Destinatarios de los avisos de nuevos mensajes/leads.
+ * Siempre incluye el correo corporativo y la copia personal; NOTIFY_EMAIL
+ * puede añadir direcciones extra separadas por coma (nunca las reemplaza).
+ */
+export function destinatariosAviso(): string[] {
+  const extra = (process.env.NOTIFY_EMAIL || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return Array.from(new Set([AVISO_CORPORATIVO, AVISO_PERSONAL, ...extra]));
+}
+
 function remitentes(nombre: string): string[] {
   const preferido = (process.env.EMAIL_FROM || "").trim();
   const froms: string[] = [];

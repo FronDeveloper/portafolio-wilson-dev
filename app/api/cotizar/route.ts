@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 import {
   PROYECTO_LABELS,
   etiquetaPresupuesto,
@@ -142,14 +142,14 @@ export async function POST(request: Request) {
     }
 
     const telDigits = whatsapp.replace(/\D/g, "");
-    const to = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
+    const to = destinatariosAviso();
     const fecha = new Date().toLocaleString("es-CO", {
       timeZone: "America/Bogota",
     });
 
     const { error } = await enviarEmail({
       nombreRemitente: "Cotización Indexxel",
-      to: [to],
+      to,
       replyTo: email,
       subject: `🎯 Nueva cotización — ${name.replace(/[\r\n]+/g, " ")} (${
         PROYECTO_LABELS[projectType]

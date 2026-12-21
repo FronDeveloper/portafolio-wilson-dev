@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
 import { rateLimitOk } from "@/lib/propuestas";
 import { guardarLead } from "@/lib/leads-db";
 import { crearLeadCRM } from "@/lib/crm-db";
@@ -141,14 +141,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const to = process.env.NOTIFY_EMAIL || "wilson.arroyo12@gmail.com";
+    const to = destinatariosAviso();
     const fecha = new Date().toLocaleString("es-CO", {
       timeZone: "America/Bogota",
     });
 
     const { error } = await enviarEmail({
       nombreRemitente: "Contacto Indexxel",
-      to: [to],
+      to,
       replyTo: email,
       subject: `📬 Nuevo mensaje de contacto — ${nombre.replace(/[\r\n]+/g, " ")}`,
       html: `

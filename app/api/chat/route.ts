@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { enviarEmail } from "@/lib/email";
-import { ASSISTANT_NAME, DEFAULT_NOTIFY_EMAIL, SYSTEM_PROMPT, WHATSAPP_PHONE } from "@/lib/assistant";
+import { destinatariosAviso, enviarEmail } from "@/lib/email";
+import { ASSISTANT_NAME, SYSTEM_PROMPT, WHATSAPP_PHONE } from "@/lib/assistant";
 import { completarChat, hayProveedorIA } from "@/lib/ai";
 import { guardarLead } from "@/lib/leads-db";
 import { crearLeadCRM } from "@/lib/crm-db";
@@ -193,7 +193,7 @@ async function notifyLeadByEmail(
   origen: Origen
 ): Promise<boolean> {
   try {
-    const to = process.env.NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL;
+    const to = destinatariosAviso();
 
     const contactIsPhone = (lead.contact.replace(/\D/g, "") || "").length >= 7 && !lead.contact.includes("@");
     const contactLink = contactIsPhone
@@ -204,7 +204,7 @@ async function notifyLeadByEmail(
 
     const { error } = await enviarEmail({
       nombreRemitente: "Chatbot Indexxel",
-      to: [to],
+      to,
       ...(lead.contact.includes("@") ? { replyTo: lead.contact } : {}),
       subject: `✨ Nuevo lead de ${ASSISTANT_NAME} — ${lead.name.replace(/[\r\n]+/g, " ")}`,
       html: `
