@@ -68,6 +68,7 @@ async function ensureSchema(pool: PgPool): Promise<void> {
       sector TEXT NOT NULL DEFAULT '',
       sitio_web TEXT NOT NULL DEFAULT '',
       servicio TEXT NOT NULL DEFAULT '',
+      etapa_proyecto TEXT NOT NULL DEFAULT '',
       problema TEXT NOT NULL DEFAULT '',
       descripcion TEXT NOT NULL DEFAULT '',
       presupuesto TEXT NOT NULL DEFAULT '',
@@ -91,6 +92,7 @@ async function ensureSchema(pool: PgPool): Promise<void> {
       ultimo_contacto TIMESTAMPTZ,
       proxima_actividad TIMESTAMPTZ
     )`,
+    `ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS etapa_proyecto TEXT NOT NULL DEFAULT ''`,
     `CREATE INDEX IF NOT EXISTS crm_leads_estado_idx ON crm_leads (estado)`,
     `CREATE INDEX IF NOT EXISTS crm_leads_creado_idx ON crm_leads (creado_en DESC)`,
     `CREATE TABLE IF NOT EXISTS crm_interacciones (
@@ -180,6 +182,7 @@ function mapLead(r: Row): CrmLead {
     sector: txt(r.sector, 120),
     sitioWeb: txt(r.sitio_web, 200),
     servicio: txt(r.servicio, 120),
+    etapaProyecto: txt(r.etapa_proyecto, 160),
     problema: txt(r.problema),
     descripcion: txt(r.descripcion),
     presupuesto: txt(r.presupuesto, 120),
@@ -275,6 +278,7 @@ const COLUMNAS_LEAD: Record<string, string> = {
   sector: "sector",
   sitioWeb: "sitio_web",
   servicio: "servicio",
+  etapaProyecto: "etapa_proyecto",
   problema: "problema",
   descripcion: "descripcion",
   presupuesto: "presupuesto",

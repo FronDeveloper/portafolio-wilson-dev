@@ -85,6 +85,7 @@ export interface CrmLead {
   sector: string;
   sitioWeb: string;
   servicio: string;
+  etapaProyecto: string;
   problema: string;
   descripcion: string;
   presupuesto: string;

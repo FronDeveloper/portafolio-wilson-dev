@@ -16,6 +16,8 @@ Acceso privado con la **misma contraseña** de `/panel` (`PANEL_PASSWORD`).
 
 Los formularios `/cotizar`, `/contact` y el chat guardan una copia en el CRM además del correo:
 nombre, contacto, WhatsApp, servicio, presupuesto, necesidad y UTM (source/medium/campaign/content, página y referrer).
+En `/contact` se añaden dos campos opcionales de clasificación: **tipo de proyecto**
+(se mapea al servicio del CRM) y **etapa del proyecto** (campo `etapa_proyecto`).
 Se conserva el **origen original** aunque el contacto vuelva por otro canal.
 
 ## Módulos

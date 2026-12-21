@@ -222,7 +222,7 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
               ["Teléfono", lead.telefono], ["WhatsApp", lead.whatsapp], ["Correo", lead.email],
               ["País", lead.pais], ["Ciudad", lead.ciudad], ["Sector", lead.sector],
               ["Tipo de negocio", lead.tipoNegocio], ["Sitio web", lead.sitioWeb],
-              ["Servicio", lead.servicio], ["Presupuesto", lead.presupuesto],
+              ["Servicio", lead.servicio], ["Etapa del proyecto", lead.etapaProyecto], ["Presupuesto", lead.presupuesto],
               ["Urgencia", lead.urgencia], ["Fecha estimada", lead.fechaEstimada],
               ["Canal", lead.canal], ["Campaña", lead.campania], ["Anuncio", lead.anuncio],
               ["Referencia", lead.referencia], ["Landing", lead.landing],

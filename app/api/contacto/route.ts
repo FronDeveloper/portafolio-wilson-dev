@@ -3,6 +3,11 @@ import { enviarEmail } from "@/lib/email";
 import { rateLimitOk } from "@/lib/propuestas";
 import { guardarLead } from "@/lib/leads-db";
 import { crearLeadCRM } from "@/lib/crm-db";
+import {
+  etiquetaEtapaProyecto,
+  etiquetaTipoProyecto,
+  servicioCrmDeTipo,
+} from "@/lib/contacto-opciones";
 import { SITE_HOST } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -116,6 +121,19 @@ export async function POST(request: Request) {
       referrer: texto(utmRaw.referrer, 300),
     };
 
+    // Clasificación inicial del proyecto (opcional; valores desconocidos se ignoran).
+    const tipoProyectoId = texto(body.tipoProyecto, 40);
+    const etapaProyectoId = texto(body.etapa, 40);
+    const tipoProyecto = etiquetaTipoProyecto(tipoProyectoId);
+    const etapaProyecto = etiquetaEtapaProyecto(etapaProyectoId);
+    const servicioCRM = servicioCrmDeTipo(tipoProyectoId);
+    const resumenProyecto = [
+      tipoProyecto ? `Tipo de proyecto: ${tipoProyecto}` : "",
+      etapaProyecto ? `Etapa del proyecto: ${etapaProyecto}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
     if (!process.env.RESEND_API_KEY) {
       return NextResponse.json(
         { error: "Servicio de email no configurado" },
@@ -149,6 +167,16 @@ export async function POST(request: Request) {
               <tr><td style="padding: 8px 0; color: #888;">Email:</td><td style="padding: 8px 0;"><a href="mailto:${escapeHtml(
                 email
               )}" style="color: #C2B280;">${escapeHtml(email)}</a></td></tr>
+              ${
+                tipoProyecto
+                  ? `<tr><td style="padding: 8px 0; color: #888;">Tipo de proyecto:</td><td style="padding: 8px 0; color: #fff;">${escapeHtml(tipoProyecto)}</td></tr>`
+                  : ""
+              }
+              ${
+                etapaProyecto
+                  ? `<tr><td style="padding: 8px 0; color: #888;">Etapa del proyecto:</td><td style="padding: 8px 0; color: #fff;">${escapeHtml(etapaProyecto)}</td></tr>`
+                  : ""
+              }
             </table>
           </div>
 
@@ -193,7 +221,7 @@ export async function POST(request: Request) {
       nombre,
       contacto: email,
       presupuesto: "No indicó",
-      necesidad: mensaje,
+      necesidad: resumenProyecto ? `${resumenProyecto}\n\n${mensaje}` : mensaje,
       utm,
     }).catch(() => {});
 
@@ -203,6 +231,8 @@ export async function POST(request: Request) {
       nombre,
       email,
       sitioWeb,
+      servicio: servicioCRM,
+      etapaProyecto,
       descripcion: mensaje,
       problema: mensaje,
       canal: utm.utm_source || "Web directa",
