@@ -364,15 +364,6 @@ export default function Contact() {
             </a>
           </p>
           <p className="text-tinta-suave">
-            📧{" "}
-            <a
-              href="mailto:wilson.arroyo12@gmail.com"
-              className="text-acento underline hover:opacity-80"
-            >
-              wilson.arroyo12@gmail.com
-            </a>
-          </p>
-          <p className="text-tinta-suave">
             💬 WhatsApp:{" "}
             <a
               href={WHATSAPP_URL}
