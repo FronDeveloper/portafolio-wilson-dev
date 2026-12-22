@@ -119,6 +119,8 @@ export function Boton({ children, variant = "primary", ...props }) {
       ? "bg-acento text-white hover:opacity-90"
       : variant === "ghost"
       ? "border border-borde text-tinta hover:border-acento hover:text-acento"
+      : variant === "danger"
+      ? "border border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300"
       : "bg-emerald-600 text-white hover:bg-emerald-700";
   return (
     <button

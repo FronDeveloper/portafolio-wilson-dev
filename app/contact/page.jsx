@@ -26,6 +26,13 @@ export default function Contact() {
   const [formData, setFormData] = useState({
     nombre: "",
     email: "",
+    whatsapp: "",
+    telefono: "",
+    empresa: "",
+    cargo: "",
+    pais: "",
+    ciudad: "",
+    tipoNegocio: "",
     tipoProyecto: "",
     etapa: "",
     mensaje: "",
@@ -67,6 +74,13 @@ export default function Contact() {
         setFormData({
           nombre: "",
           email: "",
+          whatsapp: "",
+          telefono: "",
+          empresa: "",
+          cargo: "",
+          pais: "",
+          ciudad: "",
+          tipoNegocio: "",
           tipoProyecto: "",
           etapa: "",
           mensaje: "",
@@ -258,6 +272,170 @@ export default function Contact() {
                 placeholder="Describe qué necesitas, qué problema quieres resolver o qué tienes pensado construir..."
               />
             </div>
+
+            <details className="border border-borde rounded-xl p-4 bg-fondo/40">
+              <summary className="cursor-pointer text-sm font-medium text-tinta select-none">
+                Añadir datos de contacto y empresa{" "}
+                <span className="text-tinta-suave font-normal">(opcional)</span>
+              </summary>
+              <p className="text-xs text-tinta-suave mt-2 mb-4">
+                Nos ayudan a preparar mejor tu propuesta. Puedes dejarlos vacíos.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="contacto-whatsapp"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    WhatsApp
+                  </label>
+                  <input
+                    id="contacto-whatsapp"
+                    type="tel"
+                    name="whatsapp"
+                    autoComplete="tel"
+                    maxLength={40}
+                    value={formData.whatsapp}
+                    onChange={(e) =>
+                      setFormData({ ...formData, whatsapp: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="+57 300 000 0000"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contacto-telefono"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    Teléfono
+                  </label>
+                  <input
+                    id="contacto-telefono"
+                    type="tel"
+                    name="telefono"
+                    maxLength={40}
+                    value={formData.telefono}
+                    onChange={(e) =>
+                      setFormData({ ...formData, telefono: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="Si es distinto al WhatsApp"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contacto-empresa"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    Empresa o negocio
+                  </label>
+                  <input
+                    id="contacto-empresa"
+                    type="text"
+                    name="empresa"
+                    autoComplete="organization"
+                    maxLength={120}
+                    value={formData.empresa}
+                    onChange={(e) =>
+                      setFormData({ ...formData, empresa: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="Nombre de tu empresa"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contacto-cargo"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    Cargo o rol
+                  </label>
+                  <input
+                    id="contacto-cargo"
+                    type="text"
+                    name="cargo"
+                    autoComplete="organization-title"
+                    maxLength={120}
+                    value={formData.cargo}
+                    onChange={(e) =>
+                      setFormData({ ...formData, cargo: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="Fundador, gerente, marketing…"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contacto-pais"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    País
+                  </label>
+                  <input
+                    id="contacto-pais"
+                    type="text"
+                    name="pais"
+                    autoComplete="country-name"
+                    maxLength={60}
+                    value={formData.pais}
+                    onChange={(e) =>
+                      setFormData({ ...formData, pais: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="Colombia"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contacto-ciudad"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    Ciudad
+                  </label>
+                  <input
+                    id="contacto-ciudad"
+                    type="text"
+                    name="ciudad"
+                    autoComplete="address-level2"
+                    maxLength={80}
+                    value={formData.ciudad}
+                    onChange={(e) =>
+                      setFormData({ ...formData, ciudad: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="Bogotá"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="contacto-tipo-negocio"
+                    className="block text-sm font-medium text-tinta mb-2"
+                  >
+                    Tipo de negocio
+                  </label>
+                  <input
+                    id="contacto-tipo-negocio"
+                    type="text"
+                    name="tipoNegocio"
+                    maxLength={120}
+                    value={formData.tipoNegocio}
+                    onChange={(e) =>
+                      setFormData({ ...formData, tipoNegocio: e.target.value })
+                    }
+                    disabled={loading}
+                    className={inputClass}
+                    placeholder="Ej.: clínica, restaurante, tienda de ropa, inmobiliaria, empresa de servicios…"
+                  />
+                </div>
+              </div>
+            </details>
 
             <div className="flex items-start gap-3">
               <input

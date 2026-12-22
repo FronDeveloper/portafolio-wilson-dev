@@ -47,6 +47,7 @@ export const CRM_SERVICIOS = [
   "Chatbots e inteligencia artificial",
   "Automatizaciones",
   "Mantenimiento y soporte",
+  "Otro",
 ] as const;
 
 export const CRM_FUENTES = [
@@ -108,6 +109,8 @@ export interface CrmLead {
   consentimientoFinalidad: string;
   ultimoContacto: string | null;
   proximaActividad: string | null;
+  archivado: boolean;
+  archivadoEn: string | null;
 }
 
 export interface CrmInteraccion {

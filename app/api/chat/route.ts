@@ -466,6 +466,7 @@ export async function POST(request: Request) {
           descripcion: lead.need,
           canal: origen?.utm_source || "Web directa",
           campania: origen?.utm_campaign || "",
+          anuncio: origen?.utm_content || "",
           utm: origen,
           landing: origen?.page || "",
           paginaEntrada: origen?.referrer || "",

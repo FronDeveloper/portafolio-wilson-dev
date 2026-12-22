@@ -8,6 +8,7 @@ import {
   CRM_SERVICIOS,
   etiquetaEstado,
 } from "@/lib/crm-shared";
+import { ETAPAS_PROYECTO } from "@/lib/contacto-opciones";
 import {
   Campo,
   EstadoBadge,
@@ -24,7 +25,7 @@ import {
 const VACIO = {
   nombre: "", empresa: "", cargo: "", telefono: "", whatsapp: "", email: "",
   pais: "Colombia", ciudad: "", tipoNegocio: "", sector: "", sitioWeb: "",
-  servicio: "", problema: "", descripcion: "", presupuesto: "", urgencia: "",
+  servicio: "", etapaProyecto: "", problema: "", descripcion: "", presupuesto: "", urgencia: "",
   fechaEstimada: "", canal: "", campania: "", anuncio: "", referencia: "",
   utm_source: "", utm_medium: "", utm_campaign: "", landing: "", paginaEntrada: "",
   calidad: "", consentimiento: false,
@@ -33,6 +34,7 @@ const VACIO = {
 export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
   const [q, setQ] = useState("");
   const [estado, setEstado] = useState("todos");
+  const [archivadoFiltro, setArchivadoFiltro] = useState("activos");
   const [form, setForm] = useState(VACIO);
   const [mostrarForm, setMostrarForm] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -44,7 +46,9 @@ export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
     }));
 
   const filtrados = leads.filter((l) => {
-    const texto = `${l.nombre} ${l.empresa} ${l.email} ${l.whatsapp} ${l.servicio}`.toLowerCase();
+    if (archivadoFiltro === "activos" && l.archivado) return false;
+    if (archivadoFiltro === "archivados" && !l.archivado) return false;
+    const texto = `${l.nombre} ${l.empresa} ${l.email} ${l.whatsapp} ${l.telefono} ${l.servicio} ${l.etapaProyecto} ${l.tipoNegocio} ${l.descripcion} ${l.problema}`.toLowerCase();
     return (
       (estado === "todos" || l.estado === estado) &&
       (!q || texto.includes(q.toLowerCase()))
@@ -102,7 +106,7 @@ export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
       >
         <div className="flex flex-wrap gap-3 mb-4">
           <Input
-            placeholder="Buscar por nombre, empresa, correo o WhatsApp…"
+            placeholder="Buscar por nombre, empresa, correo, WhatsApp o mensaje…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="max-w-sm"
@@ -112,6 +116,11 @@ export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
             {CRM_ESTADOS.map((e) => (
               <option key={e.id} value={e.id}>{e.label}</option>
             ))}
+          </Select>
+          <Select value={archivadoFiltro} onChange={(e) => setArchivadoFiltro(e.target.value)} className="max-w-[210px]">
+            <option value="activos">Leads activos</option>
+            <option value="todos">Activos y archivados</option>
+            <option value="archivados">Solo archivados</option>
           </Select>
         </div>
 
@@ -136,6 +145,12 @@ export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
                 <Select value={form.servicio} onChange={cambiar("servicio")}>
                   <option value="">Sin definir</option>
                   {CRM_SERVICIOS.map((s) => <option key={s} value={s}>{s}</option>)}
+                </Select>
+              </Campo>
+              <Campo label="Etapa del proyecto">
+                <Select value={form.etapaProyecto} onChange={cambiar("etapaProyecto")}>
+                  <option value="">Sin definir</option>
+                  {ETAPAS_PROYECTO.map((e) => <option key={e.id} value={e.label}>{e.label}</option>)}
                 </Select>
               </Campo>
               <Campo label="Presupuesto"><Input value={form.presupuesto} onChange={cambiar("presupuesto")} placeholder="$2.000.000 – $3.000.000 COP" /></Campo>
@@ -184,6 +199,7 @@ export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wide text-tinta-suave border-b border-borde">
                   <th className="py-2 pr-3">Contacto</th>
+                  <th className="py-2 pr-3">Mensaje / interés</th>
                   <th className="py-2 pr-3">Servicio</th>
                   <th className="py-2 pr-3">Estado</th>
                   <th className="py-2 pr-3">Prioridad</th>
@@ -193,10 +209,29 @@ export default function CrmLeads({ leads, onAbrir, onRecargar, notify }) {
               </thead>
               <tbody className="divide-y divide-borde">
                 {filtrados.map((l) => (
-                  <tr key={l.id} className="hover:bg-fondo cursor-pointer" onClick={() => onAbrir(l.id)}>
+                  <tr key={l.id} className={`hover:bg-fondo cursor-pointer ${l.archivado ? "opacity-55" : ""}`} onClick={() => onAbrir(l.id)}>
                     <td className="py-2 pr-3">
-                      <p className="font-semibold text-tinta">{l.nombre}</p>
-                      <p className="text-[11px] text-tinta-suave">{l.empresa} {l.email && `· ${l.email}`}</p>
+                      <p className="font-semibold text-tinta">
+                        {l.nombre}
+                        {l.archivado && (
+                          <span className="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border bg-gray-500/15 text-tinta-suave border-borde-fuerte">
+                            Archivado
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[11px] text-tinta-suave">
+                        {[l.empresa, l.email].filter(Boolean).join(" · ") || "—"}
+                      </p>
+                    </td>
+                    <td className="py-2 pr-3 text-tinta-suave text-xs max-w-[260px]">
+                      <p className="line-clamp-2" title={l.descripcion || l.problema || ""}>
+                        {l.descripcion || l.problema || "—"}
+                      </p>
+                      {(l.tipoNegocio || l.etapaProyecto) && (
+                        <p className="text-[11px] mt-0.5 truncate">
+                          {[l.tipoNegocio, l.etapaProyecto].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                     </td>
                     <td className="py-2 pr-3 text-tinta-suave text-xs">{l.servicio || "—"}</td>
                     <td className="py-2 pr-3"><EstadoBadge estado={l.estado} label={etiquetaEstado(l.estado)} /></td>

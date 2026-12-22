@@ -14,10 +14,13 @@ export async function GET(request: Request) {
   if (!hayBaseCRM()) return sinBase();
 
   const url = new URL(request.url);
+  const arch = (url.searchParams.get("archivados") || "").toLowerCase();
   const leads = await listarLeadsCRM({
     q: url.searchParams.get("q") || "",
     estado: url.searchParams.get("estado") || "",
-    limite: Number(url.searchParams.get("limite")) || 200,
+    limite: Number(url.searchParams.get("limite")) || 500,
+    incluirArchivados: arch === "1" || arch === "true" || arch === "todos",
+    soloArchivados: arch === "solo",
   });
   if (!leads)
     return NextResponse.json(
@@ -44,7 +47,10 @@ export async function POST(request: Request) {
   if (body.prioridad !== undefined && !esPrioridadValida(body.prioridad))
     return NextResponse.json({ error: "Prioridad inválida" }, { status: 400 });
 
-  const lead = await crearLeadCRM({ ...body, nombre } as Parameters<typeof crearLeadCRM>[0]);
+  const datos: Record<string, unknown> = { ...body };
+  delete datos.archivado;
+  delete datos.archivadoEn;
+  const lead = await crearLeadCRM({ ...datos, nombre } as Parameters<typeof crearLeadCRM>[0]);
   if (!lead)
     return NextResponse.json(
       { error: "No se pudo guardar el lead. Revisa DATABASE_URL." },

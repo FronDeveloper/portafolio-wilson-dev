@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   CRM_ESTADOS,
+  CRM_FUENTES,
   CRM_PRIORIDADES,
   CRM_SERVICIOS,
   CRM_TIPOS_ACTIVIDAD,
@@ -10,6 +11,7 @@ import {
   etiquetaEstado,
   etiquetaTarea,
 } from "@/lib/crm-shared";
+import { ETAPAS_PROYECTO } from "@/lib/contacto-opciones";
 import {
   Boton,
   Campo,
@@ -35,7 +37,43 @@ const hoyLocal = () => {
   return d.toISOString().slice(0, 16);
 };
 
+function datosEditables(lead) {
+  return {
+    nombre: lead.nombre || "",
+    email: lead.email || "",
+    telefono: lead.telefono || "",
+    whatsapp: lead.whatsapp || "",
+    empresa: lead.empresa || "",
+    cargo: lead.cargo || "",
+    pais: lead.pais || "",
+    ciudad: lead.ciudad || "",
+    tipoNegocio: lead.tipoNegocio || "",
+    sector: lead.sector || "",
+    sitioWeb: lead.sitioWeb || "",
+    responsable: lead.responsable || "",
+    servicio: lead.servicio || "",
+    etapaProyecto: lead.etapaProyecto || "",
+    presupuesto: lead.presupuesto || "",
+    urgencia: lead.urgencia || "",
+    fechaEstimada: lead.fechaEstimada || "",
+    canal: lead.canal || "",
+    campania: lead.campania || "",
+    anuncio: lead.anuncio || "",
+    referencia: lead.referencia || "",
+    landing: lead.landing || "",
+    paginaEntrada: lead.paginaEntrada || "",
+    descripcion: lead.descripcion || "",
+    problema: lead.problema || "",
+  };
+}
+
 function recomendacion(lead, tareas) {
+  if (lead.archivado)
+    return {
+      titulo: "Lead archivado",
+      texto: `${lead.nombre} está fuera de la lista activa y no aparece en el dashboard ni en el pipeline.`,
+      accion: "Restáuralo si retoma el contacto o elimínalo si ya no lo necesitas.",
+    };
   const pendientes = tareas.filter((t) => t.estado === "pendiente");
   const vencida = pendientes.find((t) => estadoTarea(t.fechaHora) === "vencida");
   if (vencida)
@@ -60,7 +98,7 @@ function recomendacion(lead, tareas) {
     return {
       titulo: "Definir la próxima acción",
       texto: "Este contacto no tiene un seguimiento programado.",
-      accion: "Crear una tarea con fecha y indicar qué vas a hacer.",
+      accion: "Crear una tarea con fecha e indicar qué vas a hacer.",
     };
   return {
     titulo: "Dar seguimiento",
@@ -73,6 +111,9 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
   const [data, setData] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [edicion, setEdicion] = useState(null);
+  const [editando, setEditando] = useState(false);
+  const [datos, setDatos] = useState(null);
+  const [guardandoDatos, setGuardandoDatos] = useState(false);
   const [actividad, setActividad] = useState({ tipo: "whatsapp", descripcion: "", resultado: "", responsable: "", proximaAccion: "" });
   const [tarea, setTarea] = useState({ tipo: "llamar", titulo: "", descripcion: "", fechaHora: hoyLocal(), responsable: "" });
   const [oportunidad, setOportunidad] = useState({ nombre: "", servicio: "", descripcion: "", valorEstimado: "", fechaCierreEstimada: "" });
@@ -92,6 +133,8 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
         consentimientoFinalidad: d.lead.consentimientoFinalidad,
         diagnostico: { ...diagVacio, ...d.lead.diagnostico },
       });
+      setDatos(datosEditables(d.lead));
+      setEditando(false);
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -101,7 +144,7 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  if (cargando || !data || !edicion) {
+  if (cargando || !data || !edicion || !datos) {
     return <Seccion titulo="Ficha del lead"><p className="text-tinta-suave text-sm">Cargando ficha…</p></Seccion>;
   }
 
@@ -110,6 +153,7 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
   const wa = (lead.whatsapp || lead.telefono || "").replace(/\D/g, "");
   const setE = (k) => (e) => setEdicion((v) => ({ ...v, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   const setD = (k) => (e) => setEdicion((v) => ({ ...v, diagnostico: { ...v.diagnostico, [k]: e.target.value } }));
+  const setCampo = (k) => (e) => setDatos((v) => ({ ...v, [k]: e.target.value }));
 
   const guardar = async () => {
     try {
@@ -122,6 +166,70 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
       if (!res.ok) throw new Error(d.error || "No se pudo guardar");
       notify("Ficha actualizada");
       await Promise.all([cargar(), onRecargar()]);
+    } catch (err) { notify(err.message, true); }
+  };
+
+  const guardarDatos = async () => {
+    if (!datos) return;
+    if (datos.nombre.trim().length < 2) {
+      notify("El nombre es obligatorio", true);
+      return;
+    }
+    setGuardandoDatos(true);
+    try {
+      const res = await fetch(`/api/panel/crm/leads/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...datos,
+          nombre: datos.nombre.trim(),
+          email: datos.email.trim(),
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "No se pudo actualizar el lead");
+      notify("Datos del lead actualizados");
+      await Promise.all([cargar(), onRecargar()]);
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setGuardandoDatos(false);
+    }
+  };
+
+  const archivar = async (valor) => {
+    const mensaje = valor
+      ? "¿Archivar este lead? Dejará de aparecer en el dashboard, pipeline y lista activa. Podrás restaurarlo cuando quieras."
+      : "¿Restaurar este lead a la lista activa?";
+    if (!window.confirm(mensaje)) return;
+    try {
+      const res = await fetch(`/api/panel/crm/leads/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ archivado: valor }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "No se pudo archivar el lead");
+      notify(valor ? "Lead archivado" : "Lead restaurado");
+      await Promise.all([cargar(), onRecargar()]);
+    } catch (err) { notify(err.message, true); }
+  };
+
+  const eliminar = async () => {
+    if (
+      !window.confirm(
+        `¿Eliminar definitivamente a ${lead.nombre}? Se borrarán su historial de interacciones, seguimientos y oportunidades.`
+      )
+    )
+      return;
+    if (!window.confirm("Última confirmación: esta acción no se puede deshacer. ¿Eliminar el lead?")) return;
+    try {
+      const res = await fetch(`/api/panel/crm/leads/${id}`, { method: "DELETE" });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "No se pudo eliminar el lead");
+      notify("Lead eliminado");
+      await onRecargar();
+      onClose();
     } catch (err) { notify(err.message, true); }
   };
 
@@ -153,12 +261,24 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
     } catch (err) { notify(err.message, true); }
   };
 
+  const servicios = [...new Set([...CRM_SERVICIOS, datos.servicio].filter(Boolean))];
+  const etapas = [...new Set([...ETAPAS_PROYECTO.map((e) => e.label), datos.etapaProyecto].filter(Boolean))];
+  const canales = [...new Set([...CRM_FUENTES, datos.canal].filter(Boolean))];
+  const mensajePrincipal = lead.descripcion || lead.problema;
+
   return (
     <div>
       <div className="flex items-start justify-between gap-4 mb-5">
         <div>
           <button onClick={onClose} className="text-xs text-acento hover:underline mb-2">← Volver al CRM</button>
-          <h2 className="text-xl font-semibold text-tinta">{lead.nombre}</h2>
+          <h2 className="text-xl font-semibold text-tinta">
+            {lead.nombre}
+            {lead.archivado && (
+              <span className="ml-2 align-middle text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-gray-500/15 text-tinta-suave border-borde-fuerte">
+                Archivado
+              </span>
+            )}
+          </h2>
           <p className="text-sm text-tinta-suave">
             {[lead.cargo, lead.empresa].filter(Boolean).join(" · ")} · Registrado {fmtFecha(lead.creadoEn)}
           </p>
@@ -174,9 +294,20 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
               💬 Abrir WhatsApp
             </a>
           )}
+          <Boton variant="ghost" onClick={() => archivar(!lead.archivado)}>
+            {lead.archivado ? "↩️ Restaurar" : "📦 Archivar"}
+          </Boton>
+          <Boton variant="danger" onClick={eliminar}>🗑 Eliminar</Boton>
           <Boton variant="ghost" onClick={onClose}>Cerrar</Boton>
         </div>
       </div>
+
+      {lead.archivado && (
+        <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-3 mb-5 text-sm">
+          📦 Este lead está <strong>archivado</strong>: no aparece en el dashboard, pipeline ni lista activa.
+          {lead.archivadoEn ? ` Archivado el ${fmtFecha(lead.archivadoEn, true)}.` : ""}
+        </div>
+      )}
 
       <div className="bg-gradient-to-r from-acento/10 to-violet-500/10 border border-acento/30 rounded-xl p-5 mb-5">
         <p className="text-[11px] font-bold uppercase tracking-wide text-acento">¿Qué debes hacer con este contacto?</p>
@@ -184,6 +315,31 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
         <p className="text-sm text-tinta mt-1">{rec.texto}</p>
         <p className="text-sm text-tinta-suave mt-2"><strong>Próxima acción recomendada:</strong> {rec.accion}</p>
       </div>
+
+      <Seccion titulo="Mensaje e idea del proyecto">
+        {mensajePrincipal ? (
+          <div className="space-y-3 text-sm text-tinta">
+            {lead.descripcion && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave mb-1">
+                  Mensaje recibido del cliente
+                </p>
+                <p className="whitespace-pre-wrap leading-relaxed">{lead.descripcion}</p>
+              </div>
+            )}
+            {lead.problema && lead.problema !== lead.descripcion && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave mb-1">
+                  Problema / necesidad
+                </p>
+                <p className="whitespace-pre-wrap leading-relaxed">{lead.problema}</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <Vacio texto="El cliente no dejó un mensaje en el formulario. Puedes agregarlo con «Editar datos»." />
+        )}
+      </Seccion>
 
       <div className="grid lg:grid-cols-2 gap-5">
         <Seccion titulo="Gestión comercial">
@@ -215,29 +371,107 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
           </div>
         </Seccion>
 
-        <Seccion titulo="Identificación y contacto">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            {[
-              ["Nombre", lead.nombre], ["Empresa", lead.empresa], ["Cargo", lead.cargo],
-              ["Teléfono", lead.telefono], ["WhatsApp", lead.whatsapp], ["Correo", lead.email],
-              ["País", lead.pais], ["Ciudad", lead.ciudad], ["Sector", lead.sector],
-              ["Tipo de negocio", lead.tipoNegocio], ["Sitio web", lead.sitioWeb],
-              ["Servicio", lead.servicio], ["Etapa del proyecto", lead.etapaProyecto], ["Presupuesto", lead.presupuesto],
-              ["Urgencia", lead.urgencia], ["Fecha estimada", lead.fechaEstimada],
-              ["Canal", lead.canal], ["Campaña", lead.campania], ["Anuncio", lead.anuncio],
-              ["Referencia", lead.referencia], ["Landing", lead.landing],
-              ["Página de entrada", lead.paginaEntrada], ["Último contacto", fmtFecha(lead.ultimoContacto, true)],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-[11px] text-tinta-suave">{k}</dt>
-                <dd className="text-tinta break-words">{v || "—"}</dd>
+        <Seccion
+          titulo="Identificación y contacto"
+          accion={
+            !editando && (
+              <Boton variant="ghost" onClick={() => { setDatos(datosEditables(lead)); setEditando(true); }}>
+                ✏️ Editar datos
+              </Boton>
+            )
+          }
+        >
+          {editando ? (
+            <form onSubmit={(e) => { e.preventDefault(); guardarDatos(); }}>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Campo label="Nombre *"><Input value={datos.nombre} onChange={setCampo("nombre")} required /></Campo>
+                <Campo label="Correo"><Input type="email" value={datos.email} onChange={setCampo("email")} /></Campo>
+                <Campo label="Teléfono"><Input value={datos.telefono} onChange={setCampo("telefono")} /></Campo>
+                <Campo label="WhatsApp"><Input value={datos.whatsapp} onChange={setCampo("whatsapp")} placeholder="573123456789" /></Campo>
+                <Campo label="Empresa"><Input value={datos.empresa} onChange={setCampo("empresa")} /></Campo>
+                <Campo label="Cargo o rol"><Input value={datos.cargo} onChange={setCampo("cargo")} /></Campo>
+                <Campo label="País"><Input value={datos.pais} onChange={setCampo("pais")} /></Campo>
+                <Campo label="Ciudad"><Input value={datos.ciudad} onChange={setCampo("ciudad")} /></Campo>
+                <Campo label="Tipo de negocio"><Input value={datos.tipoNegocio} onChange={setCampo("tipoNegocio")} /></Campo>
+                <Campo label="Sector"><Input value={datos.sector} onChange={setCampo("sector")} /></Campo>
+                <Campo label="Sitio web"><Input value={datos.sitioWeb} onChange={setCampo("sitioWeb")} /></Campo>
+                <Campo label="Responsable"><Input value={datos.responsable} onChange={setCampo("responsable")} placeholder="Indexxel" /></Campo>
+                <Campo label="Servicio">
+                  <Select value={datos.servicio} onChange={setCampo("servicio")}>
+                    <option value="">Sin definir</option>
+                    {servicios.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </Select>
+                </Campo>
+                <Campo label="Etapa del proyecto">
+                  <Select value={datos.etapaProyecto} onChange={setCampo("etapaProyecto")}>
+                    <option value="">Sin definir</option>
+                    {etapas.map((e) => <option key={e} value={e}>{e}</option>)}
+                  </Select>
+                </Campo>
+                <Campo label="Presupuesto"><Input value={datos.presupuesto} onChange={setCampo("presupuesto")} /></Campo>
+                <Campo label="Urgencia"><Input value={datos.urgencia} onChange={setCampo("urgencia")} /></Campo>
+                <Campo label="Fecha estimada"><Input value={datos.fechaEstimada} onChange={setCampo("fechaEstimada")} /></Campo>
+                <Campo label="Canal">
+                  <Select value={datos.canal} onChange={setCampo("canal")}>
+                    <option value="">Sin definir</option>
+                    {canales.map((f) => <option key={f} value={f}>{f}</option>)}
+                  </Select>
+                </Campo>
+                <Campo label="Campaña"><Input value={datos.campania} onChange={setCampo("campania")} /></Campo>
+                <Campo label="Anuncio o grupo"><Input value={datos.anuncio} onChange={setCampo("anuncio")} /></Campo>
+                <Campo label="Referencia"><Input value={datos.referencia} onChange={setCampo("referencia")} /></Campo>
               </div>
-            ))}
-          </dl>
-          {Object.keys(lead.utm || {}).length > 0 && (
-            <p className="text-[11px] text-tinta-suave mt-3">
-              UTM: {Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" · ")}
-            </p>
+              <div className="grid gap-3 mt-3">
+                <Campo label="Landing de origen"><Input value={datos.landing} onChange={setCampo("landing")} /></Campo>
+                <Campo label="Página de entrada / referrer"><Input value={datos.paginaEntrada} onChange={setCampo("paginaEntrada")} /></Campo>
+                <Campo label="Idea / mensaje del cliente">
+                  <Textarea value={datos.descripcion} onChange={setCampo("descripcion")} />
+                </Campo>
+                <Campo label="Problema / necesidad">
+                  <Textarea value={datos.problema} onChange={setCampo("problema")} />
+                </Campo>
+              </div>
+              <div className="mt-4 flex justify-end gap-2">
+                <Boton
+                  type="button"
+                  variant="ghost"
+                  onClick={() => { setDatos(datosEditables(lead)); setEditando(false); }}
+                >
+                  Cancelar
+                </Boton>
+                <Boton type="submit" disabled={guardandoDatos}>
+                  {guardandoDatos ? "Guardando…" : "Guardar datos"}
+                </Boton>
+              </div>
+            </form>
+          ) : (
+            <>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {[
+                  ["Nombre", lead.nombre], ["Empresa", lead.empresa], ["Cargo", lead.cargo],
+                  ["Teléfono", lead.telefono], ["WhatsApp", lead.whatsapp], ["Correo", lead.email],
+                  ["País", lead.pais], ["Ciudad", lead.ciudad], ["Sector", lead.sector],
+                  ["Tipo de negocio", lead.tipoNegocio], ["Sitio web", lead.sitioWeb],
+                  ["Servicio", lead.servicio], ["Etapa del proyecto", lead.etapaProyecto], ["Presupuesto", lead.presupuesto],
+                  ["Urgencia", lead.urgencia], ["Fecha estimada", lead.fechaEstimada],
+                  ["Origen", lead.origen], ["Canal", lead.canal], ["Campaña", lead.campania], ["Anuncio", lead.anuncio],
+                  ["Referencia", lead.referencia], ["Landing", lead.landing],
+                  ["Página de entrada", lead.paginaEntrada], ["Responsable", lead.responsable],
+                  ["Primera visita", fmtFecha(lead.primeraVisita, true)],
+                  ["Último contacto", fmtFecha(lead.ultimoContacto, true)],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-[11px] text-tinta-suave">{k}</dt>
+                    <dd className="text-tinta break-words">{v || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+              {Object.keys(lead.utm || {}).length > 0 && (
+                <p className="text-[11px] text-tinta-suave mt-3">
+                  UTM: {Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" · ")}
+                </p>
+              )}
+            </>
           )}
         </Seccion>
       </div>
@@ -292,7 +526,7 @@ export default function CrmLeadDetail({ id, onClose, onRecargar, notify }) {
               <Campo label="Próxima acción"><Input value={actividad.proximaAccion} onChange={(e) => setActividad({ ...actividad, proximaAccion: e.target.value })} /></Campo>
             </div>
             <p className="text-[11px] text-tinta-suave">
-              El historial es manual. No se sincroniza con WhatsApp: usa el botón "Abrir WhatsApp" para la conversación.
+              El historial es manual. No se sincroniza con WhatsApp: usa el botón «Abrir WhatsApp» para la conversación.
             </p>
             <div className="flex justify-end"><Boton type="submit">Registrar interacción</Boton></div>
           </form>

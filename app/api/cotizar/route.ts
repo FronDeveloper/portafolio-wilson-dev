@@ -244,6 +244,7 @@ export async function POST(request: Request) {
       descripcion: description,
       canal: utm.utm_source || "Web directa",
       campania: utm.utm_campaign,
+      anuncio: utm.utm_content,
       utm,
       landing: utm.page || "/cotizar",
       paginaEntrada: utm.referrer,

@@ -18,6 +18,8 @@ Los formularios `/cotizar`, `/contact` y el chat guardan una copia en el CRM ade
 nombre, contacto, WhatsApp, servicio, presupuesto, necesidad y UTM (source/medium/campaign/content, página y referrer).
 En `/contact` se añaden dos campos opcionales de clasificación: **tipo de proyecto**
 (se mapea al servicio del CRM) y **etapa del proyecto** (campo `etapa_proyecto`).
+También se pueden añadir, de forma opcional, WhatsApp, teléfono, empresa, cargo, país,
+ciudad y tipo de negocio. El campo `utm_content` se guarda como **anuncio**.
 Se conserva el **origen original** aunque el contacto vuelva por otro canal.
 
 ## Módulos
@@ -25,10 +27,16 @@ Se conserva el **origen original** aunque el contacto vuelva por otro canal.
 - **Dashboard**: leads hoy y en 7 días, sin respuesta, propuestas pendientes, valor estimado,
   conversión lead→cliente, embudo, tareas pendientes para hoy, servicios y canales.
 - **Leads**: alta con campos opcionales (no se exige presupuesto ni fecha para una consulta inicial),
-  búsqueda, filtro por estado y ficha completa.
-- **Ficha**: "¿Qué debes hacer con este contacto?", estado comercial (10 estados), prioridad
-  independiente, diagnóstico comercial, historial manual de interacciones, seguimientos,
-  oportunidades, consentimiento y enlace a WhatsApp Business.
+  búsqueda, filtro por estado y por archivados (`activos`, `activos y archivados`, `solo archivados`),
+  vista previa del mensaje/interés y ficha completa.
+- **Ficha**: "¿Qué debes hacer con este contacto?", mensaje e idea del proyecto, estado comercial
+  (10 estados), prioridad independiente, diagnóstico comercial, historial manual de interacciones,
+  seguimientos, oportunidades, consentimiento, enlace a WhatsApp Business y acciones CRUD:
+  - **Editar datos**: identificación, contacto, empresa, campaña, mensaje e idea.
+  - **Archivar / restaurar**: los archivados salen del dashboard, pipeline, seguimientos y lista activa,
+    pero se conservan y pueden consultarse desde el filtro «Solo archivados».
+  - **Eliminar**: borrado definitivo con doble confirmación (en cascada con interacciones,
+    seguimientos, oportunidades y consentimientos).
 - **Pipeline**: columnas por estado; el estado se cambia desde la ficha o el tablero.
 - **Seguimientos**: vencidas / hoy / próximas; se pueden marcar como hechas.
 - **Origen y campañas**: canal, campaña, anuncio, UTM y landing.

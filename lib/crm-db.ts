@@ -90,9 +90,13 @@ async function ensureSchema(pool: PgPool): Promise<void> {
       consentimiento BOOLEAN NOT NULL DEFAULT false,
       consentimiento_finalidad TEXT NOT NULL DEFAULT '',
       ultimo_contacto TIMESTAMPTZ,
-      proxima_actividad TIMESTAMPTZ
+      proxima_actividad TIMESTAMPTZ,
+      archivado BOOLEAN NOT NULL DEFAULT false,
+      archivado_en TIMESTAMPTZ
     )`,
     `ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS etapa_proyecto TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS archivado BOOLEAN NOT NULL DEFAULT false`,
+    `ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS archivado_en TIMESTAMPTZ`,
     `CREATE INDEX IF NOT EXISTS crm_leads_estado_idx ON crm_leads (estado)`,
     `CREATE INDEX IF NOT EXISTS crm_leads_creado_idx ON crm_leads (creado_en DESC)`,
     `CREATE TABLE IF NOT EXISTS crm_interacciones (
@@ -207,6 +211,8 @@ function mapLead(r: Row): CrmLead {
     consentimientoFinalidad: txt(r.consentimiento_finalidad, 200),
     ultimoContacto: iso(r.ultimo_contacto),
     proximaActividad: iso(r.proxima_actividad),
+    archivado: Boolean(r.archivado),
+    archivadoEn: iso(r.archivado_en),
   };
 }
 
@@ -302,19 +308,22 @@ const COLUMNAS_LEAD: Record<string, string> = {
   ultimoContacto: "ultimo_contacto",
   proximaActividad: "proxima_actividad",
   origen: "origen",
+  archivado: "archivado",
+  archivadoEn: "archivado_en",
 };
 
 function valorColumna(clave: string, valor: unknown): unknown {
   if (clave === "utm" || clave === "diagnostico") return JSON.stringify(valor || {});
-  if (clave === "consentimiento") return Boolean(valor);
+  if (clave === "consentimiento" || clave === "archivado") return Boolean(valor);
   if (
     clave === "primeraVisita" ||
     clave === "ultimoContacto" ||
-    clave === "proximaActividad"
+    clave === "proximaActividad" ||
+    clave === "archivadoEn"
   ) {
     return valor ? iso(valor) : null;
   }
-  return txt(valor, clave === "notas" || clave === "descripcion" ? 8000 : 400);
+  return txt(valor, clave === "notas" || clave === "descripcion" || clave === "problema" ? 8000 : 400);
 }
 
 export async function crearLeadCRM(input: CrmLeadInput): Promise<CrmLead | null> {
@@ -355,6 +364,8 @@ export async function listarLeadsCRM(filtros: {
   q?: string;
   estado?: string;
   limite?: number;
+  incluirArchivados?: boolean;
+  soloArchivados?: boolean;
 } = {}): Promise<CrmLead[] | null> {
   try {
     const pool = await getPool();
@@ -362,15 +373,22 @@ export async function listarLeadsCRM(filtros: {
     await ensureSchema(pool);
     const where: string[] = [];
     const params: unknown[] = [];
+    if (filtros.soloArchivados) {
+      where.push(`archivado = true`);
+    } else if (!filtros.incluirArchivados) {
+      where.push(`archivado = false`);
+    }
     if (filtros.estado && CRM_ESTADOS.some((e) => e.id === filtros.estado)) {
       params.push(filtros.estado);
       where.push(`estado = $${params.length}`);
     }
     if (filtros.q) {
       params.push(`%${filtros.q.slice(0, 100)}%`);
+      const p = `$${params.length}`;
       where.push(
-        `(nombre ILIKE $${params.length} OR empresa ILIKE $${params.length} OR
-          email ILIKE $${params.length} OR whatsapp ILIKE $${params.length})`
+        `(nombre ILIKE ${p} OR empresa ILIKE ${p} OR email ILIKE ${p} OR whatsapp ILIKE ${p}
+          OR telefono ILIKE ${p} OR servicio ILIKE ${p} OR tipo_negocio ILIKE ${p}
+          OR etapa_proyecto ILIKE ${p} OR descripcion ILIKE ${p} OR problema ILIKE ${p})`
       );
     }
     params.push(Math.min(Math.max(filtros.limite || 200, 1), 500));
@@ -465,15 +483,33 @@ export async function actualizarLeadCRM(
       valores
     );
     if ((rowCount ?? 0) > 0 && patch.consentimiento === true) {
+      // Un solo registro de autorización vigente por lead (los permisos
+      // comerciales no se duplican cada vez que se guarda la ficha).
       await pool.query(
         `INSERT INTO crm_consentimientos (lead_id, finalidad, autorizado)
-         VALUES ($1, $2, true)`,
+         SELECT $1, $2, true
+         WHERE NOT EXISTS (
+           SELECT 1 FROM crm_consentimientos WHERE lead_id = $1 AND autorizado = true
+         )`,
         [id, patch.consentimientoFinalidad || "Gestión comercial y contacto"]
       );
     }
     return (rowCount ?? 0) > 0;
   } catch (err) {
     console.error("[CRM] Error al actualizar lead:", err);
+    return null;
+  }
+}
+
+export async function eliminarLeadCRM(id: number): Promise<boolean | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rowCount } = await pool.query(`DELETE FROM crm_leads WHERE id=$1`, [id]);
+    return (rowCount ?? 0) > 0;
+  } catch (err) {
+    console.error("[CRM] Error al eliminar lead:", err);
     return null;
   }
 }
@@ -586,7 +622,7 @@ export async function listarTareasCRM(): Promise<CrmTarea[] | null> {
     const { rows } = await pool.query(
       `SELECT t.*, l.nombre AS lead_nombre FROM crm_tareas t
        JOIN crm_leads l ON l.id=t.lead_id
-       WHERE t.estado='pendiente'
+       WHERE t.estado='pendiente' AND l.archivado = false
        ORDER BY t.fecha_hora ASC LIMIT 300`
     );
     return rows.map((r) => mapTarea(r as Row));
@@ -658,22 +694,24 @@ export async function obtenerDashboardCRM(): Promise<CrmDashboard | null> {
            count(*) FILTER (WHERE estado='perdido')::int AS perdidos,
            count(*) FILTER (WHERE estado IN ('nuevo','pendiente_contacto')
              AND NOT EXISTS (SELECT 1 FROM crm_interacciones i WHERE i.lead_id=crm_leads.id))::int AS sin_respuesta
-         FROM crm_leads`
+         FROM crm_leads
+         WHERE archivado = false`
       ),
       pool.query(
-        `SELECT estado, count(*)::int AS total FROM crm_leads GROUP BY estado`
+        `SELECT estado, count(*)::int AS total FROM crm_leads
+         WHERE archivado = false GROUP BY estado`
       ),
       pool.query(
         `SELECT t.*, l.nombre AS lead_nombre FROM crm_tareas t
          JOIN crm_leads l ON l.id=t.lead_id
-         WHERE t.estado='pendiente'
+         WHERE t.estado='pendiente' AND l.archivado = false
            AND t.fecha_hora <= (date_trunc('day', now()) + interval '1 day')
          ORDER BY t.fecha_hora ASC LIMIT 20`
       ),
       pool.query(
         `SELECT t.*, l.nombre AS lead_nombre FROM crm_tareas t
          JOIN crm_leads l ON l.id=t.lead_id
-         WHERE t.estado='pendiente'
+         WHERE t.estado='pendiente' AND l.archivado = false
            AND t.fecha_hora > (date_trunc('day', now()) + interval '1 day')
            AND t.fecha_hora <= (now() + interval '7 days')
          ORDER BY t.fecha_hora ASC LIMIT 20`
@@ -682,20 +720,22 @@ export async function obtenerDashboardCRM(): Promise<CrmDashboard | null> {
         `SELECT i.id, i.lead_id, l.nombre AS lead_nombre, i.tipo,
                 i.fecha_hora, i.descripcion
          FROM crm_interacciones i JOIN crm_leads l ON l.id=i.lead_id
+         WHERE l.archivado = false
          ORDER BY i.fecha_hora DESC LIMIT 8`
       ),
       pool.query(
         `SELECT servicio AS nombre, count(*)::int AS total FROM crm_leads
-         WHERE servicio <> '' GROUP BY servicio ORDER BY total DESC LIMIT 6`
+         WHERE archivado = false AND servicio <> '' GROUP BY servicio ORDER BY total DESC LIMIT 6`
       ),
       pool.query(
         `SELECT CASE WHEN canal <> '' THEN canal ELSE origen END AS nombre,
                 count(*)::int AS total
-         FROM crm_leads GROUP BY 1 ORDER BY total DESC LIMIT 6`
+         FROM crm_leads WHERE archivado = false GROUP BY 1 ORDER BY total DESC LIMIT 6`
       ),
       pool.query(
-        `SELECT COALESCE(SUM(valor_estimado),0)::float AS valor
-         FROM crm_oportunidades WHERE estado NOT IN ('ganada','perdida')`
+        `SELECT COALESCE(SUM(o.valor_estimado),0)::float AS valor
+         FROM crm_oportunidades o JOIN crm_leads l ON l.id = o.lead_id
+         WHERE o.estado NOT IN ('ganada','perdida') AND l.archivado = false`
       ),
     ]);
 

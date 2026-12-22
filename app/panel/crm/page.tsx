@@ -41,7 +41,7 @@ export default function CrmPage() {
   const recargar = useCallback(async () => {
     const [d, l, t] = await Promise.allSettled([
       fetch("/api/panel/crm/dashboard", { cache: "no-store" }),
-      fetch("/api/panel/crm/leads", { cache: "no-store" }),
+      fetch("/api/panel/crm/leads?archivados=1", { cache: "no-store" }),
       fetch("/api/panel/crm/tareas", { cache: "no-store" }),
     ]);
     const datos = await Promise.all(
@@ -165,6 +165,9 @@ export default function CrmPage() {
     );
   }
 
+  const activos = leads.filter((l) => !l.archivado);
+  const archivados = leads.length - activos.length;
+
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-fondo">
       <div className="max-w-[1500px] mx-auto px-4 py-8 sm:py-10">
@@ -175,7 +178,7 @@ export default function CrmPage() {
             </h1>
             <p className="text-tinta-suave text-xs mt-0.5">
               {configured
-                ? `${leads.length} leads · ${tareas.length} seguimientos pendientes`
+                ? `${activos.length} leads activos${archivados ? ` · ${archivados} archivados` : ""} · ${tareas.length} seguimientos pendientes`
                 : "Base de datos sin configurar"}
             </p>
           </div>
@@ -238,7 +241,7 @@ export default function CrmPage() {
             )}
             {vista === "pipeline" && (
               <CrmPipeline
-                leads={leads}
+                leads={activos}
                 onAbrir={setSeleccionado}
                 onCambiar={cambiarEstado}
                 notify={notify}
@@ -251,7 +254,7 @@ export default function CrmPage() {
                 onCompletar={completarTarea}
               />
             )}
-            {vista === "origen" && <CrmSources leads={leads} />}
+            {vista === "origen" && <CrmSources leads={activos} />}
           </>
         )}
 

@@ -40,6 +40,7 @@ function origenFilas(utm: Record<string, string>): string {
     ["Fuente", utm.utm_source || "Directo (sin UTM)"],
     ["Medio", utm.utm_medium || "—"],
     ["Campaña", utm.utm_campaign || "—"],
+    ["Contenido / anuncio", utm.utm_content || "—"],
     ["Referrer", utm.referrer || "—"],
   ];
   return filas
@@ -121,6 +122,15 @@ export async function POST(request: Request) {
       referrer: texto(utmRaw.referrer, 300),
     };
 
+    // Datos opcionales de contacto y empresa (no son obligatorios para enviar).
+    const whatsapp = texto(body.whatsapp, 40);
+    const telefono = texto(body.telefono, 40);
+    const empresa = texto(body.empresa, 120);
+    const cargo = texto(body.cargo, 120);
+    const pais = texto(body.pais, 60);
+    const ciudad = texto(body.ciudad, 80);
+    const tipoNegocio = texto(body.tipoNegocio, 120);
+
     // Clasificación inicial del proyecto (opcional; valores desconocidos se ignoran).
     const tipoProyectoId = texto(body.tipoProyecto, 40);
     const etapaProyectoId = texto(body.etapa, 40);
@@ -177,6 +187,23 @@ export async function POST(request: Request) {
                   ? `<tr><td style="padding: 8px 0; color: #888;">Etapa del proyecto:</td><td style="padding: 8px 0; color: #fff;">${escapeHtml(etapaProyecto)}</td></tr>`
                   : ""
               }
+              ${[
+                ["Empresa", empresa],
+                ["Cargo", cargo],
+                ["WhatsApp", whatsapp],
+                ["Teléfono", telefono],
+                ["País", pais],
+                ["Ciudad", ciudad],
+                ["Tipo de negocio", tipoNegocio],
+              ]
+                .filter(([, valor]) => valor)
+                .map(
+                  ([etiqueta, valor]) =>
+                    `<tr><td style="padding: 8px 0; color: #888;">${etiqueta}:</td><td style="padding: 8px 0; color: #fff;">${escapeHtml(
+                      valor
+                    )}</td></tr>`
+                )
+                .join("")}
             </table>
           </div>
 
@@ -220,6 +247,7 @@ export async function POST(request: Request) {
       origen: "contacto",
       nombre,
       contacto: email,
+      whatsapp: (whatsapp || telefono).replace(/\D/g, ""),
       presupuesto: "No indicó",
       necesidad: resumenProyecto ? `${resumenProyecto}\n\n${mensaje}` : mensaje,
       utm,
@@ -230,13 +258,20 @@ export async function POST(request: Request) {
       origen: "contacto",
       nombre,
       email,
-      sitioWeb,
+      whatsapp,
+      telefono,
+      empresa,
+      cargo,
+      pais,
+      ciudad,
+      tipoNegocio,
       servicio: servicioCRM,
       etapaProyecto,
       descripcion: mensaje,
       problema: mensaje,
       canal: utm.utm_source || "Web directa",
       campania: utm.utm_campaign,
+      anuncio: utm.utm_content,
       utm,
       landing: utm.page || "/contact",
       paginaEntrada: utm.referrer,
