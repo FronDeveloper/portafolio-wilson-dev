@@ -3,14 +3,14 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AgendarLlamada from "@/components/AgendarLlamada";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   trackMetaEvent,
   trackGAEvent,
   getAttribution,
 } from "@/lib/analytics/meta-events";
-import { TIPOS_PROYECTO, ETAPAS_PROYECTO } from "@/lib/contacto-opciones";
+import { TIPOS_PROYECTO, ETAPAS_FORMULARIO } from "@/lib/contacto-opciones";
 import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
 import { TEXTOS } from "@/lib/i18n";
 
@@ -36,6 +36,20 @@ const FORM_VACIO = {
   sitio_web: "", // honeypot anti-bots
 };
 
+// Preselección desde los CTA que llegan con ?tipo=landing, ?tipo=ecommerce, etc.
+const TIPO_QUERY_A_ID = {
+  landing: "web_landing",
+  web: "web_landing",
+  ecommerce: "ecommerce",
+  sistema: "software",
+  software: "software",
+  saas: "saas",
+  app: "app",
+  chatbot_ia: "chatbot_ia",
+  automatizacion: "automatizacion",
+  mantenimiento: "mantenimiento",
+};
+
 export default function ContactoPage({ locale = "es" }) {
   const t = TEXTOS[locale].contacto;
   const [formData, setFormData] = useState(FORM_VACIO);
@@ -43,6 +57,13 @@ export default function ContactoPage({ locale = "es" }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const tipo = new URLSearchParams(window.location.search).get("tipo");
+    const id = tipo ? TIPO_QUERY_A_ID[tipo] : "";
+    if (!id) return;
+    setFormData((prev) => (prev.tipoProyecto ? prev : { ...prev, tipoProyecto: id }));
+  }, []);
 
   const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
     t.whatsappMensaje
@@ -186,6 +207,32 @@ export default function ContactoPage({ locale = "es" }) {
 
             <div>
               <label
+                htmlFor="contacto-etapa"
+                className="mb-2 block text-sm font-medium text-tinta"
+              >
+                {t.etapa}
+              </label>
+              <select
+                id="contacto-etapa"
+                name="etapa"
+                value={formData.etapa}
+                onChange={(e) =>
+                  setFormData({ ...formData, etapa: e.target.value })
+                }
+                disabled={loading}
+                className={inputClass}
+              >
+                <option value="">{t.etapaPh}</option>
+                {ETAPAS_FORMULARIO.map((etapa) => (
+                  <option key={etapa.id} value={etapa.id}>
+                    {t.etapas[etapa.id] || etapa.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
                 htmlFor="contacto-tipo"
                 className="mb-2 block text-sm font-medium text-tinta"
               >
@@ -205,32 +252,6 @@ export default function ContactoPage({ locale = "es" }) {
                 {TIPOS_PROYECTO.map((tipo) => (
                   <option key={tipo.id} value={tipo.id}>
                     {t.tipos[tipo.id] || tipo.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="contacto-etapa"
-                className="mb-2 block text-sm font-medium text-tinta"
-              >
-                {t.etapa}
-              </label>
-              <select
-                id="contacto-etapa"
-                name="etapa"
-                value={formData.etapa}
-                onChange={(e) =>
-                  setFormData({ ...formData, etapa: e.target.value })
-                }
-                disabled={loading}
-                className={inputClass}
-              >
-                <option value="">{t.etapaPh}</option>
-                {ETAPAS_PROYECTO.map((etapa) => (
-                  <option key={etapa.id} value={etapa.id}>
-                    {t.etapas[etapa.id] || etapa.label}
                   </option>
                 ))}
               </select>

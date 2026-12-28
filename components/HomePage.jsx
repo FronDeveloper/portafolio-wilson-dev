@@ -12,6 +12,7 @@ import Footer from "./Footer";
 import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
 import GlowSurface from "./GlowSurface";
+import { SLUGS_PROYECTOS_DESTACADOS } from "@/lib/proyectos-contenido";
 import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
@@ -19,6 +20,10 @@ import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
  * Home pública compartida por / (español) y /en (inglés).
  * El contenido de cada idioma vive en lib/i18n.ts y en los módulos de
  * servicios y proyectos.
+ *
+ * Orden pensado para el visitante: se reconoce en su etapa, ve proyectos
+ * reales y prueba social, entiende cómo trabajamos y la inversión, conoce
+ * al equipo y por qué confiar, resuelve dudas y da el siguiente paso.
  */
 export default function HomePage({ locale = "es" }) {
   const t = TEXTOS[locale].home;
@@ -32,49 +37,20 @@ export default function HomePage({ locale = "es" }) {
       <Navbar locale={locale} />
       <Hero locale={locale} />
 
-      {/* ETAPAS — 01 iniciar, 02 vender, 03 automatizar */}
+      {/* ETAPAS — 01 iniciar, 02 vender, 03 automatizar + acceso a 04 producto */}
       <Etapas locale={locale} />
 
-      {/* SOLUCIONES / CASOS DE ÉXITO — tarjetas limpias, sin stack */}
-      <Projects locale={locale} limite={6} />
+      {/* PROYECTOS DESTACADOS — 4 piezas representativas, sin stack */}
+      <Projects locale={locale} slugs={SLUGS_PROYECTOS_DESTACADOS} />
+
+      {/* TESTIMONIOS — solo aparece cuando hay uno aprobado en lib/testimonios.ts */}
+      <Testimonios locale={locale} />
 
       {/* CÓMO ACOMPAÑAMOS */}
       <HowIWork locale={locale} />
 
-      {/* DIFERENCIALES — 5 */}
-      <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
-        <div className="mb-12 text-center">
-          <h2 className="mb-3 text-3xl font-semibold">
-            {t.diferenciadores.tituloAntes}{" "}
-            <span className="texto-gradiente-clara">
-              {t.diferenciadores.tituloAcento}
-            </span>
-          </h2>
-          <p className="mx-auto max-w-2xl text-tinta-suave">
-            {t.diferenciadores.subtitulo}
-          </p>
-        </div>
-        <div className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-8">
-          {t.diferenciadores.items.map((x, i) => (
-            <SpotlightCard
-              key={x.title}
-              className={`h-full rounded-xl border border-borde bg-superficie p-6 hover:border-acento/40 lg:col-span-2 lg:p-7 ${
-                i === 3 ? "lg:col-start-2" : ""
-              } ${i === 4 ? "md:col-span-2 lg:col-span-2 lg:col-start-4" : ""}`}
-            >
-              <p className="mb-3 text-3xl" aria-hidden="true">
-                {x.icon}
-              </p>
-              <h3 className="mb-2 text-lg font-semibold leading-snug text-tinta">
-                {x.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-tinta-suave md:text-[15px]">
-                {x.desc}
-              </p>
-            </SpotlightCard>
-          ))}
-        </div>
-      </section>
+      {/* INVERSIÓN — moneda automática: Colombia ve COP, resto del mundo USD */}
+      <SeccionPrecios locale={locale} />
 
       {/* DETRÁS DE INDEXXEL */}
       <section className="mx-auto w-full max-w-[1480px] px-6 py-20 md:px-10 lg:px-16 xl:px-20">
@@ -112,11 +88,40 @@ export default function HomePage({ locale = "es" }) {
         </div>
       </section>
 
-      {/* TESTIMONIOS — solo aparece cuando hay uno aprobado en lib/testimonios.ts */}
-      <Testimonios locale={locale} />
-
-      {/* INVERSIÓN — moneda automática: Colombia ve COP, resto del mundo USD */}
-      <SeccionPrecios locale={locale} />
+      {/* DIFERENCIALES — 5 */}
+      <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
+        <div className="mb-12 text-center">
+          <h2 className="mb-3 text-3xl font-semibold">
+            {t.diferenciadores.tituloAntes}{" "}
+            <span className="texto-gradiente-clara">
+              {t.diferenciadores.tituloAcento}
+            </span>
+          </h2>
+          <p className="mx-auto max-w-2xl text-tinta-suave">
+            {t.diferenciadores.subtitulo}
+          </p>
+        </div>
+        <div className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-8">
+          {t.diferenciadores.items.map((x, i) => (
+            <SpotlightCard
+              key={x.title}
+              className={`h-full rounded-xl border border-borde bg-superficie p-6 hover:border-acento/40 lg:col-span-2 lg:p-7 ${
+                i === 3 ? "lg:col-start-2" : ""
+              } ${i === 4 ? "md:col-span-2 lg:col-span-2 lg:col-start-4" : ""}`}
+            >
+              <p className="mb-3 text-3xl" aria-hidden="true">
+                {x.icon}
+              </p>
+              <h3 className="mb-2 text-lg font-semibold leading-snug text-tinta">
+                {x.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-tinta-suave md:text-[15px]">
+                {x.desc}
+              </p>
+            </SpotlightCard>
+          ))}
+        </div>
+      </section>
 
       {/* PREGUNTAS FRECUENTES — acordeón SEO-friendly con schema FAQPage */}
       <Faq locale={locale} />

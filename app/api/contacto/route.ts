@@ -138,8 +138,8 @@ export async function POST(request: Request) {
     const etapaProyecto = etiquetaEtapaProyecto(etapaProyectoId);
     const servicioCRM = servicioCrmDeTipo(tipoProyectoId);
     const resumenProyecto = [
-      tipoProyecto ? `Tipo de proyecto: ${tipoProyecto}` : "",
       etapaProyecto ? `Etapa del proyecto: ${etapaProyecto}` : "",
+      tipoProyecto ? `Tipo de proyecto: ${tipoProyecto}` : "",
     ]
       .filter(Boolean)
       .join("\n");

@@ -13,7 +13,8 @@ import { rutaLocalizada, TEXTOS, type Locale } from "@/lib/i18n";
 
 /**
  * Página de soluciones compartida por /servicios (ES) y /en/services (EN).
- * Agrupa la oferta por etapa del visitante: iniciar, vender, automatizar.
+ * Agrupa la oferta por etapa del visitante: iniciar, vender, automatizar
+ * y crear una plataforma o aplicación propia.
  */
 export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
   const t = TEXTOS[locale].soluciones;

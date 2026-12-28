@@ -40,7 +40,7 @@ export default function Navbar({ locale = "es" }) {
         <Link
           href={inicio}
           aria-label={`${BRAND.name} — ${t.inicio}`}
-          className="absolute left-1/2 flex -translate-x-1/2 items-center md:static md:translate-x-0"
+          className="flex items-center"
           onClick={() => setOpen(false)}
         >
           <Wordmark

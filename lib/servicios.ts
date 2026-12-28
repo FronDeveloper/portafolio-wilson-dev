@@ -7,6 +7,7 @@
  *   01 Iniciar presencia digital
  *   02 Vender productos online
  *   03 Automatizar un negocio que ya vende
+ *   04 Crear tu propia plataforma o aplicación
  *
  * Cada solución conserva su URL /servicios/[slug] (y /en/services/[slug])
  * para no romper enlaces ni posicionamiento. Los textos evitan jerga
@@ -39,7 +40,7 @@ export interface ServicioContenido {
   faqs: ServicioFAQ[];
 }
 
-export type EtapaId = "iniciar" | "vender" | "automatizar";
+export type EtapaId = "iniciar" | "vender" | "automatizar" | "producto";
 
 export interface EtapaContenido {
   /** Ancla de la sección en la página de soluciones. */
@@ -174,12 +175,7 @@ export const ETAPAS: Etapa[] = [
     id: "automatizar",
     numero: "03",
     icono: "⚙️",
-    servicios: [
-      "software-a-medida",
-      "saas",
-      "automatizacion-ia",
-      "apps-moviles",
-    ],
+    servicios: ["software-a-medida", "automatizacion-ia"],
     complementos: [],
     es: {
       ancla: "automatizar",
@@ -195,7 +191,7 @@ export const ETAPAS: Etapa[] = [
         "Sistemas de gestión y paneles a medida",
         "Asistentes de WhatsApp e IA disponibles 24/7",
         "Automatizaciones entre tus herramientas",
-        "Aplicaciones móviles cuando tu operación lo necesita",
+        "Integraciones con lo que ya usas",
       ],
     },
     en: {
@@ -212,7 +208,48 @@ export const ETAPAS: Etapa[] = [
         "Custom management systems and dashboards",
         "WhatsApp and AI assistants available 24/7",
         "Automations between your tools",
-        "Mobile apps when your operation needs one",
+        "Integrations with the tools you already use",
+      ],
+    },
+  },
+  {
+    id: "producto",
+    numero: "04",
+    icono: "🚀",
+    servicios: ["saas", "apps-moviles"],
+    complementos: ["desarrollo-web", "software-a-medida"],
+    es: {
+      ancla: "producto",
+      nombre: "Crea tu propia plataforma o aplicación",
+      titulo: "Tienes una idea o un proceso que merece su propio producto digital",
+      subtitulo:
+        "Convertimos tu idea o la forma en que opera tu negocio en una plataforma web o aplicación móvil, con usuarios, paneles y pagos si los necesitas.",
+      paraQuien:
+        "Emprendedores con una idea de producto digital, empresas que quieren lanzar un servicio por suscripción y negocios que necesitan su propia app.",
+      resultado:
+        "Una plataforma o aplicación publicada, con la identidad de tu negocio y lista para que tus usuarios empiecen a usarla.",
+      incluye: [
+        "Plataforma web con usuarios y roles",
+        "Aplicación móvil para Android e iOS",
+        "Paneles de administración a medida",
+        "Acompañamiento en publicación y lanzamiento",
+      ],
+    },
+    en: {
+      ancla: "product",
+      nombre: "Build your own platform or app",
+      titulo: "You have an idea or a process that deserves its own digital product",
+      subtitulo:
+        "We turn your idea or the way your business operates into a web platform or mobile app, with users, dashboards and payments if you need them.",
+      paraQuien:
+        "Entrepreneurs with a digital product idea, companies launching a subscription service and businesses that need their own app.",
+      resultado:
+        "A published platform or app, with your brand and ready for your users to start using it.",
+      incluye: [
+        "Web platform with users and roles",
+        "Mobile app for Android and iOS",
+        "Custom admin dashboards",
+        "Support through publishing and launch",
       ],
     },
   },
@@ -359,7 +396,7 @@ export const SERVICIOS: Servicio[] = [
   {
     slug: "saas",
     icono: "🧩",
-    etapa: "automatizar",
+    etapa: "producto",
     tipoCotizar: "saas",
     nombre: "Plataforma web para tu operación",
     tagline:
@@ -569,7 +606,7 @@ export const SERVICIOS: Servicio[] = [
   {
     slug: "apps-moviles",
     icono: "📱",
-    etapa: "automatizar",
+    etapa: "producto",
     tipoCotizar: "app",
     nombre: "Aplicación móvil para tus clientes",
     tagline:

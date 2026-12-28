@@ -163,19 +163,29 @@ export default function SeccionPrecios({ locale = "es" }) {
         })}
       </div>
 
-      {/* Acompañamiento mensual: 3 planes */}
-      <div className="mt-12">
-        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <h3 className="text-xl font-semibold text-tinta">
-            {t.mantenimientoTitulo}{" "}
-            <span className="text-acento">{t.mantenimientoAcento}</span>
-          </h3>
-          <p className="text-xs text-tinta-suave">
-            {t.horaExtra}: {formatearCOP(HORA_EXTRA.cop)} COP /{" "}
-            {formatearUSD(HORA_EXTRA.usd)} USD
-          </p>
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      {/* Acompañamiento mensual opcional: acordeón cerrado por defecto */}
+      <details className="group mt-12 rounded-2xl border border-borde bg-superficie/60 p-5 md:p-6">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-tinta [&::-webkit-details-marker]:hidden md:text-lg">
+          <span>{t.mantenimientoToggle}</span>
+          <span
+            aria-hidden="true"
+            className="text-acento transition-transform duration-300 group-open:rotate-180"
+          >
+            ▾
+          </span>
+        </summary>
+        <div className="mt-6">
+          <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <h3 className="text-xl font-semibold text-tinta">
+              {t.mantenimientoTitulo}{" "}
+              <span className="text-acento">{t.mantenimientoAcento}</span>
+            </h3>
+            <p className="text-xs text-tinta-suave">
+              {t.horaExtra}: {formatearCOP(HORA_EXTRA.cop)} COP /{" "}
+              {formatearUSD(HORA_EXTRA.usd)} USD
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {PLANES_MANTENIMIENTO.map((plan) => {
             const copy = t.mantenimiento[plan.id];
             return (
@@ -230,8 +240,9 @@ export default function SeccionPrecios({ locale = "es" }) {
               </SpotlightCard>
             );
           })}
+          </div>
         </div>
-      </div>
+      </details>
 
       <p className="mt-4 text-center text-xs text-tinta-suave">* {t.nota}</p>
     </section>

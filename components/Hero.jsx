@@ -36,7 +36,7 @@ export default function Hero({ locale = "es" }) {
   };
 
   const contacto = rutaLocalizada(locale, "/contact");
-  const proyectos = rutaLocalizada(locale, "/projects");
+  const soluciones = rutaLocalizada(locale, "/servicios");
   const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
     t.whatsappMensaje
   )}`;
@@ -117,7 +117,7 @@ export default function Hero({ locale = "es" }) {
             </Magnetic>
             <Magnetic className="inline-block">
               <Link
-                href={proyectos}
+                href={soluciones}
                 className="inline-block rounded-xl border border-white/20 px-6 py-3.5 font-semibold transition hover:scale-105 hover:border-white/50 hover:bg-white/5 transform"
               >
                 {t.ctaSecundario}

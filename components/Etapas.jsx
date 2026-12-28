@@ -5,14 +5,21 @@ import SpotlightCard from "./SpotlightCard";
 
 /**
  * Sección "¿En qué etapa está tu negocio?".
- * Organiza la oferta en las 3 etapas del visitante:
+ * En la home se muestran las 3 etapas principales como tarjetas:
  *   01 Iniciar presencia digital
  *   02 Vender productos online
  *   03 Automatizar un negocio que ya vende
+ * La etapa 04 (crear una plataforma o aplicación propia) se ofrece como
+ * aviso destacado que lleva a /servicios#producto, donde vive completa.
  */
 export default function Etapas({ locale = "es" }) {
   const t = TEXTOS[locale].home.etapas;
   const soluciones = rutaLocalizada(locale, "/servicios");
+  const etapasPrincipales = ETAPAS.filter((etapa) => etapa.id !== "producto");
+  const etapaProducto = ETAPAS.find((etapa) => etapa.id === "producto");
+  const contenidoProducto = etapaProducto
+    ? getContenidoEtapa(etapaProducto, locale)
+    : null;
 
   return (
     <section
@@ -31,7 +38,7 @@ export default function Etapas({ locale = "es" }) {
       </div>
 
       <div className="grid items-stretch gap-7 lg:grid-cols-3 lg:gap-8">
-        {ETAPAS.map((etapa) => {
+        {etapasPrincipales.map((etapa) => {
           const c = getContenidoEtapa(etapa, locale);
           const href = `${soluciones}#${c.ancla}`;
           return (
@@ -101,6 +108,36 @@ export default function Etapas({ locale = "es" }) {
           );
         })}
       </div>
+
+      {etapaProducto && contenidoProducto && (
+        <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl border border-acento/30 bg-gradient-to-r from-acento/10 via-superficie to-superficie p-6 sm:flex-row sm:items-center md:p-7">
+          <div className="flex items-start gap-4">
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-acento/15 to-acento/5 text-2xl"
+              aria-hidden="true"
+            >
+              {etapaProducto.icono}
+            </span>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-acento">
+                {t.eyebrow} {etapaProducto.numero}
+              </p>
+              <h3 className="mt-1 text-lg font-semibold leading-snug text-tinta">
+                {contenidoProducto.nombre}
+              </h3>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-tinta-suave">
+                {contenidoProducto.subtitulo}
+              </p>
+            </div>
+          </div>
+          <Link
+            href={`${soluciones}#${contenidoProducto.ancla}`}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-acento/40 px-4 py-2.5 text-center text-sm font-semibold text-acento transition hover:bg-acento/10"
+          >
+            {t.verProducto} →
+          </Link>
+        </div>
+      )}
 
       <div className="mt-8 text-center">
         <Link

@@ -8,23 +8,32 @@ import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
 /**
  * Sección de soluciones / casos de éxito.
- * - En la home muestra 6 soluciones y un enlace al listado completo.
- * - En /projects (y /en/projects) muestra todas.
+ * - En la home muestra una selección curada de 4 proyectos y un enlace al listado.
+ * - En /projects (y /en/projects) muestra todos.
  * Las tarjetas hablan de resultados, sin jerga técnica.
  */
 export default function Projects({
   headingLevel = "h2",
   locale = "es",
   limite = null,
+  slugs = null,
   variante = "home",
 }) {
   const Heading = headingLevel;
   const cardHeading = headingLevel === "h1" ? "h2" : "h3";
   const t = TEXTOS[locale].proyectos;
 
-  const proyectos = limite
-    ? PROYECTOS_CONTENIDO.slice(0, limite)
-    : PROYECTOS_CONTENIDO;
+  const proyectos = slugs
+    ? slugs
+        .map((slug) => PROYECTOS_CONTENIDO.find((p) => p.slug === slug))
+        .filter(Boolean)
+    : limite
+      ? PROYECTOS_CONTENIDO.slice(0, limite)
+      : PROYECTOS_CONTENIDO;
+  const mostrarVerTodos = Boolean(slugs || limite);
+  const gridCols = slugs
+    ? "sm:grid-cols-2 xl:grid-cols-4"
+    : "sm:grid-cols-2 lg:grid-cols-3";
 
   const titulo = variante === "pagina" ? t.pageTitulo : t.homeTitulo;
   const acento = variante === "pagina" ? t.pageAcento : t.homeAcento;
@@ -54,7 +63,7 @@ export default function Projects({
         whileInView="visible"
         viewport={{ once: true }}
         transition={{ staggerChildren: 0.12 }}
-        className="grid items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+        className={`grid items-stretch gap-7 ${gridCols} lg:gap-8`}
       >
         {proyectos.map((p) => {
           const c = getContenidoProyecto(p, locale);
@@ -86,7 +95,7 @@ export default function Projects({
         })}
       </motion.div>
 
-      {limite && (
+      {mostrarVerTodos && (
         <div className="mt-10 text-center">
           <Link
             href={verTodas}

@@ -1,14 +1,31 @@
 /**
  * Opciones del formulario público /contact.
- * Compartidas entre la página (cliente) y /api/contacto (servidor).
+ * Compartidas entre la página (cliente), /api/contacto y el CRM.
  *
- * Los IDs y valores NO cambian: el CRM y las etiquetas en español dependen
- * de ellos. Solo se añade la etiqueta en inglés para la versión /en/contact.
+ * Los IDs del CRM se conservan para no romper leads históricos. Las
+ * etiquetas visibles pueden mejorar; el CRM guarda la etiqueta en español.
  */
 
 import type { Locale } from "./i18n";
 
-export const TIPOS_PROYECTO = [
+export interface TipoProyectoOpcion {
+  id: string;
+  label: string;
+  labelEn: string;
+  servicioCRM: string;
+}
+
+/**
+ * Primera opción: el visitante aún no sabe qué necesita. El ID "otro" se
+ * mantiene por compatibilidad con el CRM y los leads ya guardados.
+ */
+export const TIPOS_PROYECTO: TipoProyectoOpcion[] = [
+  {
+    id: "otro",
+    label: "Todavía no lo tengo claro, necesito orientación",
+    labelEn: "I'm not sure yet — I need guidance",
+    servicioCRM: "Otro",
+  },
   {
     id: "web_landing",
     label: "Página web o landing page",
@@ -23,13 +40,13 @@ export const TIPOS_PROYECTO = [
   },
   {
     id: "software",
-    label: "Software a medida",
-    labelEn: "Custom software",
+    label: "Sistema de gestión a medida",
+    labelEn: "Custom management system",
     servicioCRM: "Software a medida",
   },
   {
     id: "saas",
-    label: "Plataforma SaaS",
+    label: "Plataforma web / SaaS",
     labelEn: "Web platform / SaaS",
     servicioCRM: "SaaS",
   },
@@ -41,7 +58,7 @@ export const TIPOS_PROYECTO = [
   },
   {
     id: "chatbot_ia",
-    label: "Chatbot e inteligencia artificial",
+    label: "Asistente con IA / chatbot",
     labelEn: "AI assistant / chatbot",
     servicioCRM: "Chatbots e inteligencia artificial",
   },
@@ -52,14 +69,22 @@ export const TIPOS_PROYECTO = [
     servicioCRM: "Automatizaciones",
   },
   {
-    id: "otro",
-    label: "Otro",
-    labelEn: "Something else",
-    servicioCRM: "Otro",
+    id: "mantenimiento",
+    label: "Mantenimiento y acompañamiento mensual",
+    labelEn: "Monthly care and maintenance",
+    servicioCRM: "Mantenimiento y soporte",
   },
-] as const;
+];
 
-export const ETAPAS_PROYECTO = [
+export interface EtapaProyectoOpcion {
+  id: string;
+  label: string;
+  labelEn: string;
+  /** Opción histórica que ya no se muestra en el formulario, pero sigue en el CRM. */
+  legacy?: boolean;
+}
+
+export const ETAPAS_PROYECTO: EtapaProyectoOpcion[] = [
   {
     id: "idea",
     label: "Tengo una idea y quiero comenzar",
@@ -67,20 +92,34 @@ export const ETAPAS_PROYECTO = [
   },
   {
     id: "digitalizar",
-    label: "Ya tengo un negocio y quiero digitalizarlo",
-    labelEn: "I have a business and want to take it online",
+    label: "Tengo un negocio, pero todavía no estoy en internet",
+    labelEn: "I have a business, but I'm not online yet",
+  },
+  {
+    id: "redes",
+    label: "Ya vendo por redes sociales y quiero dar el siguiente paso",
+    labelEn: "I already sell on social media and want to take the next step",
   },
   {
     id: "mejorar",
-    label: "Tengo un sistema y quiero mejorarlo",
-    labelEn: "I have a system and want to improve it",
+    label: "Tengo una empresa y quiero mejorar mis procesos",
+    labelEn: "I have a company and want to improve my processes",
+  },
+  {
+    id: "producto",
+    label: "Quiero desarrollar una aplicación o plataforma propia",
+    labelEn: "I want to build my own app or platform",
   },
   {
     id: "ampliar",
     label: "Necesito ampliar una solución existente",
     labelEn: "I need to expand an existing solution",
+    legacy: true,
   },
-] as const;
+];
+
+/** Opciones que se muestran en el formulario público, en orden. */
+export const ETAPAS_FORMULARIO = ETAPAS_PROYECTO.filter((e) => !e.legacy);
 
 export function etiquetaTipoProyecto(id: string, locale: Locale = "es"): string {
   const t = TIPOS_PROYECTO.find((x) => x.id === id);

@@ -37,16 +37,6 @@ export function getFaqs(locale: Locale): FaqItem[] {
         }). Every project is quoted based on your needs: within one business day you receive a first assessment of scope, timeline and investment, with no obligation. The final quote is prepared after we understand your needs.`,
       },
       {
-        q: "How much does an online store cost?",
-        a: `An online store with catalog, cart and payment gateway starts at ${formatearUSD(
-          ECOMMERCE.desde.usd
-        )} USD (${formatearCOP(
-          ECOMMERCE.desde.cop
-        )} COP, delivered in ${ECOMMERCE.plazo}). It includes ${
-          ECOMMERCE.soporteMeses
-        } months of post-launch support depending on the plan.`,
-      },
-      {
         q: "How much does a custom system or platform cost?",
         a: `A custom system or platform starts at ${formatearUSD(
           SAAS.desde.usd
@@ -91,7 +81,7 @@ export function getFaqs(locale: Locale): FaqItem[] {
       },
       {
         q: "What does Indexxel offer?",
-        a: "We help you launch and grow your business online in three stages: start your digital presence (website or landing page and AI assistant), sell your products online (online store), and automate a business that already sells (custom management systems, web platforms, AI automations and mobile apps). See all solutions on the Solutions page.",
+        a: "We help you launch and grow your business online in four stages: start your digital presence (website or landing page and AI assistant), sell your products online (online store), automate a business that already sells (custom management systems and AI automations) and build your own platform or app (web platforms and mobile apps). See all solutions on the Solutions page.",
       },
       {
         q: "What do I need to get started?",
@@ -118,14 +108,6 @@ export function getFaqs(locale: Locale): FaqItem[] {
       )} COP (${ECOMMERCE.plazo}) y un sistema o app a medida desde ${formatearCOP(
         SAAS.desde.cop
       )} COP (${SAAS.plazo}). Cada proyecto se cotiza según tus necesidades: en menos de 24 horas hábiles recibes una primera orientación sobre alcance, tiempo e inversión, sin compromiso. La cotización definitiva se prepara después de conocer tus necesidades.`,
-    },
-    {
-      q: "¿Cuánto cuesta una tienda online?",
-      a: `Una tienda online con catálogo, carrito y pasarela de pago parte desde ${formatearCOP(
-        ECOMMERCE.desde.cop
-      )} COP (entrega en ${ECOMMERCE.plazo}). Incluye ${
-        ECOMMERCE.soporteMeses
-      } meses de soporte post-lanzamiento según el plan.`,
     },
     {
       q: "¿Cuánto cuesta un sistema o una plataforma a medida?",
@@ -170,7 +152,7 @@ export function getFaqs(locale: Locale): FaqItem[] {
     },
     {
       q: "¿Qué ofrece Indexxel?",
-      a: "Te ayudamos a lanzar y hacer crecer tu negocio en internet en tres etapas: iniciar tu presencia digital (página web o landing y asistente con IA), vender tus productos online (tienda online) y automatizar un negocio que ya vende (sistemas de gestión a medida, plataformas web, automatizaciones con IA y aplicaciones móviles). Explora todas las soluciones en la página de Soluciones.",
+      a: "Te ayudamos a lanzar y hacer crecer tu negocio en internet en cuatro etapas: iniciar tu presencia digital (página web o landing y asistente con IA), vender tus productos online (tienda online), automatizar un negocio que ya vende (sistemas de gestión a medida y automatizaciones con IA) y crear tu propia plataforma o aplicación (plataformas web y apps móviles). Explora todas las soluciones en la página de Soluciones.",
     },
     {
       q: "¿Qué necesito para empezar?",

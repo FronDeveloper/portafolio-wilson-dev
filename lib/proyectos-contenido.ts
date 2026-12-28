@@ -342,6 +342,18 @@ export const PROYECTOS_CONTENIDO: ProyectoItem[] = [
   },
 ];
 
+/**
+ * Selección curada para la home: un caso de presencia digital, un e-commerce,
+ * una solución de IA/automatización y una plataforma publicada.
+ * El listado completo sigue viviendo en /projects y /en/projects.
+ */
+export const SLUGS_PROYECTOS_DESTACADOS = [
+  "faebo",
+  "pisarte",
+  "fuzychat-ai",
+  "saberly",
+];
+
 export function getProyectoContenido(slug: string): ProyectoItem | null {
   return PROYECTOS_CONTENIDO.find((p) => p.slug === slug) || null;
 }
