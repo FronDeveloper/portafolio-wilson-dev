@@ -231,8 +231,8 @@ const es = {
         },
         {
           icon: "🤝",
-          title: "Hablas directo con quien construye",
-          desc: "Sin intermediarios: te atiende la misma persona que analiza, diseña y desarrolla tu solución.",
+          title: "Comunicación y seguimiento continuo",
+          desc: "Contarás con un responsable de tu proyecto que te mantendrá informado sobre los avances, resolverá tus inquietudes y coordinará cada etapa del desarrollo.",
         },
         {
           icon: "📐",
@@ -253,15 +253,16 @@ const es = {
     },
     fundador: {
       eyebrow: "Detrás de Indexxel",
-      tituloAntes: "Un equipo ágil, con trato directo",
-      tituloAcento: "y sin intermediarios",
+      tituloAntes: "Un equipo comprometido con el",
+      tituloAcento: "crecimiento de tu negocio",
       parrafos: [
-        "Hola 👋 Somos un equipo de desarrollo digital con base en Medellín, Colombia. Ayudamos a emprendedores y empresas a lanzar y hacer crecer su negocio en internet, sin que tengan que convertirse en expertos en tecnología.",
-        "Con nosotros no pasas por cadenas de intermediarios ni vendedores que prometen cosas que luego no se cumplen: te atiende directamente el liderazgo técnico que analiza tu negocio, planifica tu solución y dirige su construcción.",
-        "Trabajamos con una metodología organizada por etapas y cupos definidos para garantizar entregas puntuales, comunicación constante y acompañamiento real después del lanzamiento, tanto en Colombia como en el exterior.",
+        "Somos un equipo de desarrollo digital con sede en Medellín, Colombia. Ayudamos a emprendedores y empresas a convertir sus ideas en soluciones digitales, fortalecer su presencia en internet y mejorar sus procesos.",
+        "Combinamos estrategia, diseño y desarrollo de software para crear soluciones adaptadas a las necesidades y objetivos de cada negocio.",
+        "Cada proyecto cuenta con una planificación definida, seguimiento continuo y comunicación cercana. Antes de comenzar, acordamos el alcance, los tiempos de entrega y la inversión, para que tengas claridad durante todo el proceso.",
+        "Trabajamos de forma remota con clientes de Colombia y otros países, ofreciendo acompañamiento incluso después del lanzamiento.",
       ],
-      firma: "Equipo fundador de Indexxel · Dirección de proyectos y desarrollo",
-      fotoAlt: "Equipo fundador de Indexxel",
+      firma: "Indexxel | Tecnología que impulsa tus ideas.",
+      fotoAlt: "Fundador de Indexxel",
     },
     ctaFinal: {
       titulo: "¿Listo para lanzar o hacer crecer tu negocio en 2027?",
@@ -603,7 +604,10 @@ const es = {
       "Combinamos estrategia, diseño y desarrollo en un mismo lugar. Eso significa que no tienes que coordinar varias empresas ni aprender términos técnicos: nos cuentas qué quieres lograr y nosotros nos encargamos del resto.",
       "Trabajamos con páginas web, tiendas online, asistentes con IA, sistemas de gestión y aplicaciones móviles. Pero lo que realmente nos importa es que tu negocio tenga una presencia clara, venda más y funcione mejor.",
     ],
-    tarjetaRol: "Equipo de desarrollo digital",
+    fundadorNombre: "Wilson Valencia",
+    fundadorRol: "Fundador y director de proyectos",
+    fundadorEmpresa: "Indexxel",
+    fotoAlt: "Wilson Valencia, fundador y director de proyectos de Indexxel",
     contactoDirecto: "Contacto directo",
     ubicacion: "Medellín, Colombia",
     remoto: "Equipo 100% remoto",
@@ -642,7 +646,6 @@ const es = {
     ctaTexto:
       "Conversemos sin tecnicismos. Te orientamos en menos de 24 horas hábiles.",
     ctaBoton: "Hablemos de tu proyecto",
-    fotoAlt: "Fundador de Indexxel",
   },
 };
 
@@ -782,8 +785,8 @@ const en: Diccionario = {
         },
         {
           icon: "🤝",
-          title: "Talk directly to the builder",
-          desc: "No middlemen: you work with the same person who plans, designs and builds your solution.",
+          title: "Continuous communication and follow-up",
+          desc: "You'll have a project lead who keeps you informed about progress, answers your questions and coordinates every stage of the development.",
         },
         {
           icon: "📐",
@@ -804,15 +807,16 @@ const en: Diccionario = {
     },
     fundador: {
       eyebrow: "Behind Indexxel",
-      tituloAntes: "An agile team with direct contact",
-      tituloAcento: "and no intermediaries",
+      tituloAntes: "A team committed to",
+      tituloAcento: "growing your business",
       parrafos: [
-        "Hi 👋 We're a digital development team based in Medellín, Colombia. We help entrepreneurs and companies launch and grow their business online — without having to become tech experts.",
-        "With us you don't go through chains of intermediaries or salespeople who promise things they don't deliver: you work directly with the technical leadership that analyses your business, plans your solution and leads its build.",
-        "We work with a methodology organised by stages and defined slots to guarantee on-time delivery, constant communication and real support after launch, both in Colombia and abroad.",
+        "We're a digital development team based in Medellín, Colombia. We help entrepreneurs and companies turn their ideas into digital solutions, strengthen their online presence and improve their processes.",
+        "We combine strategy, design and software development to create solutions tailored to each business's needs and goals.",
+        "Every project has a clear plan, continuous follow-up and close communication. Before we start, we agree on the scope, delivery times and investment so you have clarity throughout the process.",
+        "We work remotely with clients in Colombia and other countries, offering support even after launch.",
       ],
-      firma: "Founding team at Indexxel · Project management & development",
-      fotoAlt: "Indexxel founding team",
+      firma: "Indexxel | Technology that powers your ideas.",
+      fotoAlt: "Founder of Indexxel",
     },
     ctaFinal: {
       titulo: "Ready to launch or grow your business in 2027?",
@@ -1152,7 +1156,10 @@ const en: Diccionario = {
       "We combine strategy, design and development under one roof. That means you don't have to coordinate several vendors or learn technical terms: tell us what you want to achieve and we take care of the rest.",
       "We work with websites, online stores, AI assistants, management systems and mobile apps. But what really matters to us is that your business has a clear presence, sells more and runs better.",
     ],
-    tarjetaRol: "Digital development team",
+    fundadorNombre: "Wilson Valencia",
+    fundadorRol: "Founder and project director",
+    fundadorEmpresa: "Indexxel",
+    fotoAlt: "Wilson Valencia, founder and project director at Indexxel",
     contactoDirecto: "Direct contact",
     ubicacion: "Medellín, Colombia",
     remoto: "100% remote team",
@@ -1191,7 +1198,6 @@ const en: Diccionario = {
     ctaTexto:
       "Let's talk in plain language. We'll guide you within one business day.",
     ctaBoton: "Let's talk about your project",
-    fotoAlt: "Indexxel founder",
   },
 };
 

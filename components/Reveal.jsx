@@ -4,31 +4,40 @@ import { motion, useReducedMotion } from "framer-motion";
 
 /**
  * Animaciones de entrada al hacer scroll (reutilizables en server y client
- * components). Solo animan opacity, transform y —en titulares— un blur corto.
+ * components). Solo animan opacity, transform, clip-path y —en titulares—
+ * un blur corto. La idea es que el movimiento se note en cada sección sin
+ * resultar escandaloso: desplazamientos claros, un asentamiento suave y
+ * escalonado entre tarjetas.
  *
- * - <Reveal>      un bloque que aparece cuando entra en pantalla.
- * - <Stagger>     contenedor que reparte la entrada de sus hijos.
- * - <StaggerItem> cada hijo que participa del stagger.
+ * - <Reveal>        un bloque que aparece cuando entra en pantalla.
+ * - <Stagger>       contenedor que reparte la entrada de sus hijos.
+ * - <StaggerItem>   cada hijo que participa del stagger.
+ * - <LineaAcento>   subrayado corto que crece bajo los titulares.
  *
  * Con prefers-reduced-motion los bloques se muestran tal cual, sin
  * desplazamientos (además globals.css fuerza opacity 1 y transform none
  * sobre [data-reveal] como respaldo).
  */
 
-export const EASE = [0.22, 0.61, 0.36, 1];
+export const EASE = [0.16, 1, 0.3, 1];
 
 const VARIANTES = {
-  up: { hidden: { opacity: 0, y: 28 }, visible: { opacity: 1, y: 0 } },
-  down: { hidden: { opacity: 0, y: -22 }, visible: { opacity: 1, y: 0 } },
-  left: { hidden: { opacity: 0, x: -28 }, visible: { opacity: 1, x: 0 } },
-  right: { hidden: { opacity: 0, x: 28 }, visible: { opacity: 1, x: 0 } },
+  up: { hidden: { opacity: 0, y: 56 }, visible: { opacity: 1, y: 0 } },
+  down: { hidden: { opacity: 0, y: -44 }, visible: { opacity: 1, y: 0 } },
+  left: { hidden: { opacity: 0, x: -64 }, visible: { opacity: 1, x: 0 } },
+  right: { hidden: { opacity: 0, x: 64 }, visible: { opacity: 1, x: 0 } },
   scale: {
-    hidden: { opacity: 0, scale: 0.94 },
-    visible: { opacity: 1, scale: 1 },
+    hidden: { opacity: 0, scale: 0.88, y: 30 },
+    visible: { opacity: 1, scale: 1, y: 0 },
+  },
+  // Tarjetas: suben, crecen un poco y se asientan.
+  card: {
+    hidden: { opacity: 0, y: 64, scale: 0.95 },
+    visible: { opacity: 1, y: 0, scale: 1 },
   },
   blur: {
-    hidden: { opacity: 0, y: 16, filter: "blur(10px)" },
-    visible: { opacity: 1, y: 0, filter: "blur(0px)" },
+    hidden: { opacity: 0, y: 32, scale: 0.97, filter: "blur(14px)" },
+    visible: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" },
   },
   fade: { hidden: { opacity: 0 }, visible: { opacity: 1 } },
 };
@@ -56,7 +65,7 @@ export function Reveal({
   as = "div",
   variant = "up",
   delay = 0,
-  duration = 0.6,
+  duration = 0.75,
   amount = 0.2,
   className = "",
   ...rest
@@ -83,7 +92,7 @@ export function Reveal({
 export function Stagger({
   children,
   as = "div",
-  step = 0.09,
+  step = 0.12,
   delay = 0,
   amount = 0.15,
   className = "",
@@ -115,7 +124,7 @@ export function StaggerItem({
   children,
   as = "div",
   variant = "up",
-  duration = 0.55,
+  duration = 0.65,
   className = "",
   ...rest
 }) {
@@ -132,5 +141,35 @@ export function StaggerItem({
     >
       {children}
     </MotionTag>
+  );
+}
+
+/**
+ * Subrayado de marca que crece de izquierda a derecha al entrar en pantalla.
+ * Decorativo (aria-hidden). Para titulares centrados usar className="mx-auto".
+ */
+export function LineaAcento({
+  className = "",
+  delay = 0.15,
+  duration = 0.85,
+  oscuro = false,
+}) {
+  const reduce = useReducedMotion();
+
+  return (
+    <motion.span
+      aria-hidden="true"
+      data-reveal=""
+      initial={reduce ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={{ once: true, amount: 0.8 }}
+      transition={reduce ? { duration: 0 } : { duration, delay, ease: EASE }}
+      style={{ originX: 0 }}
+      className={`block h-1 w-16 origin-left rounded-full bg-gradient-to-r ${
+        oscuro
+          ? "from-[#4c9fff] via-[#818cf8] to-[#a78bfa]"
+          : "from-acento via-[#6366f1] to-[#a78bfa]"
+      } ${className}`}
+    />
   );
 }

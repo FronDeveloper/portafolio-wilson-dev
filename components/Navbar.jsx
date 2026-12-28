@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Wordmark from "./Wordmark";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ScrollProgress from "./ScrollProgress";
 import { BRAND } from "@/lib/brand";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
@@ -35,6 +36,7 @@ export default function Navbar({ locale = "es" }) {
       aria-label={t.navLabel}
       className="sticky top-0 z-50 border-b border-white/10 bg-navy-950/90 backdrop-blur"
     >
+      <ScrollProgress />
       <div className="relative flex items-center justify-between px-6 py-3 md:px-20 md:py-4">
         {/* LOGO */}
         <Link

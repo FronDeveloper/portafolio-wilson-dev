@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
-import { Reveal, Stagger, StaggerItem } from "./Reveal";
+import { LineaAcento, Reveal, Stagger, StaggerItem } from "./Reveal";
 import {
   HORA_EXTRA,
   PLANES,
@@ -72,6 +72,7 @@ export default function SeccionPrecios({ locale = "es" }) {
             <span className="texto-gradiente-clara">{t.tituloAcento}</span>
           </h2>
           <p className="max-w-xl text-sm text-tinta-suave">{t.subtitulo}</p>
+          <LineaAcento className="mt-5" />
         </div>
 
         <div
@@ -99,13 +100,13 @@ export default function SeccionPrecios({ locale = "es" }) {
 
       <Stagger
         className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8"
-        step={0.1}
+        step={0.15}
       >
         {PLANES.map((plan) => {
           const copy = t.planes[plan.id];
           const plazo = t.plazos[plan.id];
           return (
-            <StaggerItem key={plan.id} className="h-full">
+            <StaggerItem key={plan.id} variant="card" className="h-full">
               <SpotlightCard
                 className={`relative flex h-full flex-col rounded-xl border p-6 ${
                 plan.destacado

@@ -11,7 +11,7 @@ import { FaChevronDown, FaWhatsapp } from "react-icons/fa";
 import { getFaqs } from "@/lib/faq";
 import { WHATSAPP_PHONE } from "@/lib/pricing";
 import { TEXTOS } from "@/lib/i18n";
-import { Reveal, Stagger, StaggerItem } from "./Reveal";
+import { LineaAcento, Reveal, Stagger, StaggerItem } from "./Reveal";
 
 export default function Faq({ locale = "es" }) {
   const t = TEXTOS[locale].faq;
@@ -48,15 +48,16 @@ export default function Faq({ locale = "es" }) {
           <span className="texto-gradiente-clara">{t.tituloAcento}</span>
         </h2>
         <p className="text-sm text-tinta-suave">{t.subtitulo}</p>
+        <LineaAcento className="mx-auto mt-5" />
       </Reveal>
 
-      <Stagger className="space-y-3" step={0.05} amount={0.05}>
+      <Stagger className="space-y-3" step={0.07} amount={0.05}>
         {faqs.map((f) => (
           <StaggerItem
             key={f.q}
             as="details"
             variant="up"
-            duration={0.45}
+            duration={0.55}
             className="group overflow-hidden rounded-xl border border-borde bg-superficie transition-colors hover:border-borde-fuerte"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-tinta [&::-webkit-details-marker]:hidden md:text-base">

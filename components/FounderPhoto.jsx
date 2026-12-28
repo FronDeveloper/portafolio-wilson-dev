@@ -5,10 +5,10 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 /**
- * Foto del bloque "Detrás de Indexxel": entra con un zoom suave y, al hacer
- * scroll, la imagen se desplaza dentro del marco (parallax). El marco queda
- * fijo, así que el efecto no altera el layout. Sin movimiento si el visitante
- * pidió reduced motion.
+ * Foto del bloque "Detrás de Indexxel": el marco aparece con un barrido
+ * (clip-path) y luego la imagen se desplaza dentro del marco con el scroll
+ * (parallax). El marco queda fijo, así que el efecto no altera el layout.
+ * Sin movimiento si el visitante pidió reduced motion.
  */
 export default function FounderPhoto({ src, alt }) {
   const ref = useRef(null);
@@ -23,17 +23,35 @@ export default function FounderPhoto({ src, alt }) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, scale: 0.93, y: 24 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      initial={reduce ? { opacity: 1 } : { opacity: 0, y: 44, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.7, ease: [0.22, 0.61, 0.36, 1] }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { duration: 0.85, ease: [0.16, 1, 0.3, 1] }
+      }
       className="relative mx-auto w-fit"
     >
       <div
         className="animar-flotar-lento pointer-events-none absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-acento/25 via-[#6366f1]/15 to-[#a78bfa]/25 blur-2xl"
         aria-hidden="true"
       />
-      <div className="relative h-64 w-64 overflow-hidden rounded-2xl border border-acento/30 shadow-xl shadow-acento/15 md:h-80 md:w-80 xl:h-96 xl:w-96">
+      <motion.div
+        initial={
+          reduce
+            ? { clipPath: "inset(0% 0% 0% 0%)" }
+            : { clipPath: "inset(0% 0% 100% 0%)" }
+        }
+        whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : { duration: 0.95, delay: 0.15, ease: [0.16, 1, 0.3, 1] }
+        }
+        className="relative h-64 w-64 overflow-hidden rounded-2xl border border-acento/30 shadow-xl shadow-acento/15 md:h-80 md:w-80 xl:h-96 xl:w-96"
+      >
         <motion.div
           style={reduce ? undefined : { y, scale }}
           className="absolute -inset-y-8 inset-x-0"
@@ -50,7 +68,7 @@ export default function FounderPhoto({ src, alt }) {
           className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/25"
           aria-hidden="true"
         />
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

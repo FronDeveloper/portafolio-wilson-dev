@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import { Fragment, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { FaLinkedin, FaGithub, FaWhatsapp, FaCheck } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 import Magnetic from "./MagneticButton";
 import GridWorm from "./GridWorm";
+import { EASE } from "./Reveal";
 
 /**
  * Hero sobre ancla navy. Habla en lenguaje de negocio:
@@ -16,7 +17,10 @@ import GridWorm from "./GridWorm";
  */
 export default function Hero({ locale = "es" }) {
   const heroRef = useRef(null);
+  const reduce = useReducedMotion();
   const t = TEXTOS[locale].hero;
+  const palabrasAntes = t.tituloAntes.split(" ");
+  const palabrasAcento = t.tituloAcento.split(" ");
 
   // Foco de luz que sigue al cursor sobre la rejilla navy (solo ratón).
   const handleSpotMove = (e) => {
@@ -34,6 +38,15 @@ export default function Hero({ locale = "es" }) {
     const el = heroRef.current;
     if (el) el.dataset.spot = "off";
   };
+
+  const entrada = (delay, y = 28) =>
+    reduce
+      ? { initial: false, animate: { opacity: 1 }, transition: { duration: 0 } }
+      : {
+          initial: { opacity: 0, y },
+          animate: { opacity: 1, y: 0 },
+          transition: { delay, duration: 0.65, ease: EASE },
+        };
 
   const contacto = rutaLocalizada(locale, "/contact");
   const soluciones = rutaLocalizada(locale, "/servicios");
@@ -67,12 +80,7 @@ export default function Hero({ locale = "es" }) {
       <div className="relative z-10 mx-auto grid max-w-[1480px] items-center gap-12 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:px-16 xl:px-20 xl:py-24">
         {/* COLUMNA IZQUIERDA */}
         <div className="max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-5"
-          >
+          <motion.div {...entrada(0, 20)} className="mb-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 backdrop-blur-sm">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
               <span className="text-xs font-semibold text-emerald-300">
@@ -81,32 +89,58 @@ export default function Hero({ locale = "es" }) {
             </div>
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl xl:text-6xl"
-          >
-            {t.tituloAntes}{" "}
-            <span className="texto-gradiente">{t.tituloAcento}</span>
-          </motion.h1>
+          <h1 className="text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl xl:text-6xl">
+            {palabrasAntes.map((palabra, i) => (
+              <Fragment key={`antes-${i}`}>
+                <span className="inline-block overflow-hidden pb-[0.12em] align-bottom [margin-bottom:-0.12em]">
+                  <motion.span
+                    initial={reduce ? { y: 0, opacity: 1 } : { y: "115%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : { delay: 0.08 + i * 0.055, duration: 0.8, ease: EASE }
+                    }
+                    className="inline-block"
+                  >
+                    {palabra}
+                  </motion.span>
+                </span>{" "}
+              </Fragment>
+            ))}
+            {palabrasAcento.map((palabra, i) => (
+              <Fragment key={`acento-${i}`}>
+                <span className="inline-block overflow-hidden pb-[0.12em] align-bottom [margin-bottom:-0.12em]">
+                  <motion.span
+                    initial={reduce ? { y: 0, opacity: 1 } : { y: "115%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : {
+                            delay: 0.08 + (palabrasAntes.length + i) * 0.055,
+                            duration: 0.8,
+                            ease: EASE,
+                          }
+                    }
+                    className="texto-gradiente inline-block"
+                  >
+                    {palabra}
+                  </motion.span>
+                </span>{" "}
+              </Fragment>
+            ))}
+          </h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
+            {...entrada(0.45, 36)}
             className="mt-6 max-w-2xl text-lg leading-relaxed text-texto-claro-suave md:text-xl"
           >
             {t.subtitulo}
           </motion.p>
 
           {/* Botones */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.32, duration: 0.6 }}
-            className="mt-8 flex flex-wrap gap-3"
-          >
+          <motion.div {...entrada(0.55, 36)} className="mt-8 flex flex-wrap gap-3">
             <Magnetic className="inline-block">
               <Link
                 href={contacto}
@@ -126,9 +160,7 @@ export default function Hero({ locale = "es" }) {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.45, duration: 0.6 }}
+            {...entrada(0.68, 16)}
             className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
           >
             <a
@@ -142,12 +174,7 @@ export default function Hero({ locale = "es" }) {
           </motion.div>
 
           {/* Chips de etapas */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-            className="mt-8 flex flex-wrap gap-2"
-          >
+          <motion.div {...entrada(0.78, 28)} className="mt-8 flex flex-wrap gap-2">
             {t.chips.map((chip) => (
               <Link
                 key={chip.href}
@@ -161,9 +188,7 @@ export default function Hero({ locale = "es" }) {
 
           {/* KPIs */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.58, duration: 0.6 }}
+            {...entrada(0.9, 28)}
             className="mt-9 grid max-w-2xl gap-4 sm:grid-cols-3"
           >
             {t.kpis.map((k) => (
@@ -180,9 +205,7 @@ export default function Hero({ locale = "es" }) {
 
           {/* Redes + marca */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7, duration: 0.6 }}
+            {...entrada(1.02, 16)}
             className="mt-9 flex flex-wrap items-center justify-between gap-4"
           >
             <p className="text-xs text-texto-claro-suave">{t.marcaPie}</p>
@@ -218,9 +241,9 @@ export default function Hero({ locale = "es" }) {
 
         {/* COLUMNA DERECHA: panel ilustrativo del lanzamiento */}
         <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: 0.35, duration: 0.7 }}
+          initial={reduce ? { opacity: 1 } : { opacity: 0, x: 48, scale: 0.94 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          transition={reduce ? { duration: 0 } : { delay: 0.25, duration: 0.9, ease: EASE }}
           className="relative mx-auto w-full max-w-xl lg:max-w-none"
         >
           <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-[#4c9fff]/15 via-transparent to-[#a78bfa]/15 blur-2xl" aria-hidden="true" />
@@ -240,10 +263,27 @@ export default function Hero({ locale = "es" }) {
               {t.panel.titulo}
             </p>
 
-            <div className="mt-6 space-y-3">
+            <motion.div
+              className="mt-6 space-y-3"
+              initial="hidden"
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: reduce
+                    ? {}
+                    : { delayChildren: 0.6, staggerChildren: 0.14 },
+                },
+              }}
+            >
               {t.panel.items.map((item) => (
-                <div
+                <motion.div
                   key={item.numero}
+                  variants={{
+                    hidden: reduce ? { opacity: 1 } : { opacity: 0, x: 28 },
+                    visible: { opacity: 1, x: 0 },
+                  }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.55, ease: EASE }}
                   className="flex items-start gap-4 rounded-2xl border border-white/10 bg-navy-950/45 p-4 transition hover:border-white/25"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4c9fff]/25 to-[#a78bfa]/25 text-sm font-bold text-white">
@@ -263,9 +303,9 @@ export default function Hero({ locale = "es" }) {
                       {item.descripcion}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
 
             <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs text-texto-claro-suave">
               {t.panel.pie}

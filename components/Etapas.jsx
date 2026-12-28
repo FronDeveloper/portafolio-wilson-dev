@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ETAPAS, getContenidoEtapa } from "@/lib/servicios";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 import SpotlightCard from "./SpotlightCard";
-import { Reveal, Stagger, StaggerItem } from "./Reveal";
+import { LineaAcento, Reveal, Stagger, StaggerItem } from "./Reveal";
 
 /**
  * Sección "¿En qué etapa está tu negocio?".
@@ -36,17 +36,18 @@ export default function Etapas({ locale = "es" }) {
           <span className="texto-gradiente-clara">{t.tituloAcento}</span>
         </h2>
         <p className="mx-auto max-w-2xl text-tinta-suave">{t.subtitulo}</p>
+        <LineaAcento className="mx-auto mt-5" />
       </Reveal>
 
       <Stagger
         className="grid items-stretch gap-7 lg:grid-cols-3 lg:gap-8"
-        step={0.12}
+        step={0.15}
       >
         {etapasPrincipales.map((etapa) => {
           const c = getContenidoEtapa(etapa, locale);
           const href = `${soluciones}#${c.ancla}`;
           return (
-            <StaggerItem key={etapa.id} className="h-full">
+            <StaggerItem key={etapa.id} variant="card" className="h-full">
               <SpotlightCard className="group flex h-full flex-col rounded-2xl border border-borde bg-superficie p-6 transition hover:border-acento/50 lg:p-7">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <span

@@ -5,6 +5,7 @@ import Link from "next/link";
 import ProjectCard from "./ProjectCard";
 import { PROYECTOS_CONTENIDO, getContenidoProyecto } from "@/lib/proyectos-contenido";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
+import { LineaAcento } from "./Reveal";
 
 /**
  * Sección de soluciones / casos de éxito.
@@ -56,13 +57,17 @@ export default function Projects({
           <span className="texto-gradiente-clara">{acento}</span>
         </Heading>
         <p className="mx-auto max-w-2xl text-tinta-suave">{t.subtitulo}</p>
+        <LineaAcento className="mx-auto mt-5" />
       </motion.div>
 
       <motion.div
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true }}
-        transition={{ staggerChildren: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
+        variants={{
+          hidden: {},
+          visible: { transition: { staggerChildren: 0.14, delayChildren: 0.05 } },
+        }}
         className={`grid items-stretch gap-7 ${gridCols} lg:gap-8`}
       >
         {proyectos.map((p) => {

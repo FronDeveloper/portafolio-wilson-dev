@@ -3,7 +3,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
-import { Reveal, Stagger, StaggerItem } from "./Reveal";
+import { LineaAcento, Reveal, Stagger, StaggerItem } from "./Reveal";
 import {
   ETAPAS,
   getContenidoEtapa,
@@ -35,6 +35,7 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
             <span className="texto-gradiente-clara">{t.tituloAcento}</span>
           </h1>
           <p className="text-tinta-suave">{t.subtitulo}</p>
+          <LineaAcento className="mx-auto mt-5" />
         </Reveal>
 
         {/* Índice rápido de etapas */}
@@ -126,12 +127,12 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
 
             <Stagger
               className="grid items-stretch gap-6 md:grid-cols-2 lg:gap-8"
-              step={0.1}
+              step={0.14}
             >
               {servicios.map((servicio) => {
                 const cs = getContenidoServicio(servicio, locale);
                 return (
-                  <StaggerItem key={servicio.slug} className="h-full">
+                  <StaggerItem key={servicio.slug} variant="card" className="h-full">
                   <SpotlightCard
                     className="flex h-full flex-col rounded-2xl border border-borde bg-superficie p-6 transition hover:border-acento lg:p-7"
                   >
@@ -198,9 +199,10 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
           variant="scale"
           className="rounded-2xl border border-acento/30 bg-gradient-to-r from-acento/10 via-superficie to-acento/10 p-8 text-center md:p-12"
         >
-          <h2 className="mb-3 text-2xl font-bold md:text-3xl">
+          <h2 className="mb-4 text-2xl font-bold md:text-3xl">
             {t.ctaTitulo}
           </h2>
+          <LineaAcento className="mx-auto mb-4" />
           <p className="mx-auto mb-6 max-w-xl text-sm text-tinta-suave md:text-base">
             {t.ctaTexto}
           </p>

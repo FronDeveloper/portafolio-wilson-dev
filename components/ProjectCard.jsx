@@ -30,21 +30,27 @@ export default function ProjectCard({
     <SpotlightCard className="h-full rounded-2xl" maxTilt={2}>
       <motion.article
         variants={{
-          hidden: { opacity: 0, y: 40 },
-          visible: { opacity: 1, y: 0 },
+          hidden: { opacity: 0, y: 64, scale: 0.95 },
+          visible: { opacity: 1, y: 0, scale: 1 },
         }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        transition={{ type: "spring", stiffness: 180, damping: 22 }}
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-borde bg-superficie transition hover:border-acento"
       >
         <Link href={link} className="block shrink-0" tabIndex={-1} aria-hidden="true">
           <div className="relative aspect-video w-full overflow-hidden">
-            <Image
-              src={image}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-500 hover:scale-105"
-            />
+            <motion.div
+              variants={{ hidden: { scale: 1.14 }, visible: { scale: 1 } }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0"
+            >
+              <Image
+                src={image}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition-transform duration-500 hover:scale-105"
+              />
+            </motion.div>
             {badge && (
               <span
                 className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur ${

@@ -13,7 +13,7 @@ import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
 import GlowSurface from "./GlowSurface";
 import FounderPhoto from "./FounderPhoto";
-import { Reveal, Stagger, StaggerItem } from "./Reveal";
+import { LineaAcento, Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SLUGS_PROYECTOS_DESTACADOS } from "@/lib/proyectos-contenido";
 import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
@@ -79,12 +79,13 @@ export default function HomePage({ locale = "es" }) {
                 {t.fundador.tituloAcento}
               </span>
             </h2>
+            <LineaAcento className="mx-auto mt-5" />
           </Reveal>
 
           <div className="relative grid items-center gap-10 md:grid-cols-2 lg:gap-16">
             <Stagger
               className="space-y-4 text-base leading-relaxed text-tinta-suave lg:text-lg"
-              step={0.12}
+              step={0.14}
             >
               {t.fundador.parrafos.map((p) => (
                 <StaggerItem key={p} as="p" variant="up">
@@ -117,18 +118,14 @@ export default function HomePage({ locale = "es" }) {
           <p className="mx-auto max-w-2xl text-tinta-suave">
             {t.diferenciadores.subtitulo}
           </p>
+          <LineaAcento className="mx-auto mt-5" />
         </Reveal>
         <Stagger
-          className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-8"
-          step={0.08}
+          className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+          step={0.1}
         >
-          {t.diferenciadores.items.map((x, i) => (
-            <StaggerItem
-              key={x.title}
-              className={`h-full ${
-                i === 3 ? "lg:col-start-2" : ""
-              } ${i === 4 ? "md:col-span-2 lg:col-span-2 lg:col-start-4" : ""}`}
-            >
+          {t.diferenciadores.items.map((x) => (
+            <StaggerItem key={x.title} variant="card" className="h-full">
               <SpotlightCard className="group h-full rounded-xl border border-borde bg-superficie p-6 hover:border-acento/40 lg:p-7">
                 <p
                   className="mb-3 inline-block text-3xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none"
@@ -174,9 +171,10 @@ export default function HomePage({ locale = "es" }) {
               className="linea-gradiente absolute left-1/2 top-0 w-64 -translate-x-1/2"
               aria-hidden="true"
             />
-            <h2 className="relative mb-3 text-3xl font-bold text-texto-claro md:text-4xl">
+            <h2 className="relative mb-4 text-3xl font-bold text-texto-claro md:text-4xl">
               {t.ctaFinal.titulo}
             </h2>
+            <LineaAcento oscuro className="relative mx-auto mb-5" />
             <p className="relative mx-auto mb-8 max-w-xl text-sm text-texto-claro-suave md:text-base">
               {t.ctaFinal.texto}
             </p>
