@@ -361,3 +361,70 @@ select:focus {
     display: none;
   }
 }
+
+/**
+ * Animaciones de scroll (Reveal / Stagger) y banda en movimiento.
+ * Todo se apoya en opacity/transform; con prefers-reduced-motion el
+ * contenido queda visible y quieto.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 44s linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -16px, 0) scale(1.05);
+  }
+}
+.animar-flotar {
+  animation: flotar 8s ease-in-out infinite;
+}
+.animar-flotar-lento {
+  animation: flotar 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: 100%;
+  }
+  .marquee-extra {
+    display: none;
+  }
+  .marquee-track > div:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.75rem;
+    padding-right: 0;
+  }
+  .animar-flotar,
+  .animar-flotar-lento {
+    animation: none;
+  }
+}

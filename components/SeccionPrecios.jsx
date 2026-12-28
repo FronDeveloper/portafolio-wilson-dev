@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import {
   HORA_EXTRA,
   PLANES,
@@ -61,7 +62,10 @@ export default function SeccionPrecios({ locale = "es" }) {
       id="precios"
       className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20"
     >
-      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <Reveal
+        variant="up"
+        className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+      >
         <div>
           <h2 className="mb-3 text-3xl font-semibold">
             {t.titulo}{" "}
@@ -91,16 +95,19 @@ export default function SeccionPrecios({ locale = "es" }) {
             </button>
           ))}
         </div>
-      </div>
+      </Reveal>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      <Stagger
+        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+        step={0.1}
+      >
         {PLANES.map((plan) => {
           const copy = t.planes[plan.id];
           const plazo = t.plazos[plan.id];
           return (
-            <SpotlightCard
-              key={plan.id}
-              className={`relative flex flex-col rounded-xl border p-6 ${
+            <StaggerItem key={plan.id} className="h-full">
+              <SpotlightCard
+                className={`relative flex h-full flex-col rounded-xl border p-6 ${
                 plan.destacado
                   ? "border-acento/50 bg-gradient-to-b from-acento-hover/10 to-acento-hover/5 shadow-lg shadow-acento/20"
                   : "border-borde bg-superficie hover:border-borde-fuerte"
@@ -158,12 +165,14 @@ export default function SeccionPrecios({ locale = "es" }) {
                   {t.cta}
                 </Link>
               </Magnetic>
-            </SpotlightCard>
+              </SpotlightCard>
+            </StaggerItem>
           );
         })}
-      </div>
+      </Stagger>
 
       {/* Acompañamiento mensual opcional: acordeón cerrado por defecto */}
+      <Reveal variant="up" amount={0.1}>
       <details className="group mt-12 rounded-2xl border border-borde bg-superficie/60 p-5 md:p-6">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-tinta [&::-webkit-details-marker]:hidden md:text-lg">
           <span>{t.mantenimientoToggle}</span>
@@ -243,8 +252,11 @@ export default function SeccionPrecios({ locale = "es" }) {
           </div>
         </div>
       </details>
+      </Reveal>
 
-      <p className="mt-4 text-center text-xs text-tinta-suave">* {t.nota}</p>
+      <Reveal as="p" variant="fade" delay={0.1} className="mt-4 text-center text-xs text-tinta-suave">
+        * {t.nota}
+      </Reveal>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { testimoniosDe, PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 
 /**
  * Testimonios aprobados de clientes reales.
@@ -54,24 +55,26 @@ export default function Testimonios({
 
   return (
     <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
-      <div className="mb-10 max-w-2xl">
+      <Reveal variant="blur" className="mb-10 max-w-2xl">
         <Heading className={`mb-3 text-3xl font-semibold ${clases.titulo}`}>
           {titulo || t.titulo}
         </Heading>
         <p className={`text-sm leading-relaxed ${clases.descripcion}`}>
           {descripcion || t.descripcion}
         </p>
-      </div>
+      </Reveal>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <Stagger className="grid gap-6 md:grid-cols-2" step={0.14}>
         {lista.map((item, idx) => {
           const infoProyecto = item.proyecto
             ? PROYECTOS_CON_TESTIMONIOS[item.proyecto]
             : null;
 
           return (
-            <figure
+            <StaggerItem
               key={`${item.nombre}-${idx}`}
+              as="figure"
+              variant="up"
               className={`flex flex-col justify-between rounded-2xl border p-6 ${clases.tarjeta}`}
             >
               <div>
@@ -119,10 +122,10 @@ export default function Testimonios({
                   </p>
                 )}
               </figcaption>
-            </figure>
+            </StaggerItem>
           );
         })}
-      </div>
+      </Stagger>
 
       {proyecto && (
         <p className={`mt-6 text-xs ${clases.descripcion}`}>

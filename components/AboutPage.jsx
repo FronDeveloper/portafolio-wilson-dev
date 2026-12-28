@@ -31,15 +31,21 @@ export default function AboutPage({ locale = "es" }) {
               transition={{ duration: 0.6 }}
               className="space-y-6"
             >
-              <div className="relative mx-auto h-64 w-64 overflow-hidden rounded-2xl border border-acento/30 shadow-lg md:mx-0 md:h-80 md:w-80">
-                <Image
-                  src="/profile.jpg"
-                  alt={t.fotoAlt}
-                  fill
-                  sizes="(max-width: 768px) 256px, 320px"
-                  className="object-cover"
-                  priority
+              <div className="relative mx-auto h-64 w-64 md:mx-0 md:h-80 md:w-80">
+                <div
+                  className="animar-flotar-lento pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-acento/25 via-[#6366f1]/15 to-[#a78bfa]/25 blur-2xl"
+                  aria-hidden="true"
                 />
+                <div className="relative h-full w-full overflow-hidden rounded-2xl border border-acento/30 shadow-lg">
+                  <Image
+                    src="/profile.jpg"
+                    alt={t.fotoAlt}
+                    fill
+                    sizes="(max-width: 768px) 256px, 320px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
               </div>
 
               <div className="rounded-xl border border-borde bg-superficie p-6">
@@ -106,8 +112,9 @@ export default function AboutPage({ locale = "es" }) {
           {/* Cómo trabajamos */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }}
             className="mt-20"
           >
             <h2 className="mb-8 text-center text-2xl font-semibold md:text-3xl">
@@ -118,12 +125,20 @@ export default function AboutPage({ locale = "es" }) {
               {t.valores.map((v, index) => (
                 <motion.div
                   key={v.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * index }}
-                  className="rounded-2xl border border-borde bg-superficie p-6 transition hover:border-acento"
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{
+                    delay: 0.08 * index,
+                    duration: 0.5,
+                    ease: [0.22, 0.61, 0.36, 1],
+                  }}
+                  className="group rounded-2xl border border-borde bg-superficie p-6 transition hover:-translate-y-1 hover:border-acento hover:shadow-[var(--shadow-tarjeta)] motion-reduce:transform-none"
                 >
-                  <p className="mb-3 text-3xl" aria-hidden="true">
+                  <p
+                    className="mb-3 text-3xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none"
+                    aria-hidden="true"
+                  >
                     {v.icon}
                   </p>
                   <h3 className="mb-2 text-base font-semibold text-tinta">
@@ -139,9 +154,10 @@ export default function AboutPage({ locale = "es" }) {
 
           {/* CTA final */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }}
             className="mt-16 text-center"
           >
             <h2 className="mb-3 text-2xl font-bold md:text-3xl">

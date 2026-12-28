@@ -11,6 +11,7 @@ import { FaChevronDown, FaWhatsapp } from "react-icons/fa";
 import { getFaqs } from "@/lib/faq";
 import { WHATSAPP_PHONE } from "@/lib/pricing";
 import { TEXTOS } from "@/lib/i18n";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 
 export default function Faq({ locale = "es" }) {
   const t = TEXTOS[locale].faq;
@@ -41,18 +42,21 @@ export default function Faq({ locale = "es" }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <div className="mb-10 text-center">
+      <Reveal variant="blur" className="mb-10 text-center">
         <h2 className="mb-3 text-3xl font-semibold">
           {t.titulo}{" "}
           <span className="texto-gradiente-clara">{t.tituloAcento}</span>
         </h2>
         <p className="text-sm text-tinta-suave">{t.subtitulo}</p>
-      </div>
+      </Reveal>
 
-      <div className="space-y-3">
+      <Stagger className="space-y-3" step={0.05} amount={0.05}>
         {faqs.map((f) => (
-          <details
+          <StaggerItem
             key={f.q}
+            as="details"
+            variant="up"
+            duration={0.45}
             className="group overflow-hidden rounded-xl border border-borde bg-superficie transition-colors hover:border-borde-fuerte"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-tinta [&::-webkit-details-marker]:hidden md:text-base">
@@ -62,11 +66,11 @@ export default function Faq({ locale = "es" }) {
             <p className="max-w-3xl px-5 pb-5 text-sm leading-relaxed text-tinta md:text-[15px]">
               {f.a}
             </p>
-          </details>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
 
-      <div className="mt-8 text-center">
+      <Reveal variant="fade" delay={0.1} className="mt-8 text-center">
         <a
           href={whatsappUrl}
           target="_blank"
@@ -76,7 +80,7 @@ export default function Faq({ locale = "es" }) {
           <FaWhatsapp className="text-[#25D366]" />
           {t.whatsapp}
         </a>
-      </div>
+      </Reveal>
     </section>
   );
 }

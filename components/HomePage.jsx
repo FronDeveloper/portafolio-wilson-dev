@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import Navbar from "./Navbar";
 import Hero from "./Hero";
 import Etapas from "./Etapas";
+import Marquee from "./Marquee";
 import Projects from "./Projects";
 import HowIWork from "./HowIWork";
 import SeccionPrecios from "./SeccionPrecios";
@@ -12,6 +12,8 @@ import Footer from "./Footer";
 import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
 import GlowSurface from "./GlowSurface";
+import FounderPhoto from "./FounderPhoto";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SLUGS_PROYECTOS_DESTACADOS } from "@/lib/proyectos-contenido";
 import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
@@ -40,6 +42,9 @@ export default function HomePage({ locale = "es" }) {
       {/* ETAPAS — 01 iniciar, 02 vender, 03 automatizar + acceso a 04 producto */}
       <Etapas locale={locale} />
 
+      {/* BANDA EN MOVIMIENTO — servicios concretos, solo CSS */}
+      <Marquee locale={locale} />
+
       {/* PROYECTOS DESTACADOS — 4 piezas representativas, sin stack */}
       <Projects locale={locale} slugs={SLUGS_PROYECTOS_DESTACADOS} />
 
@@ -52,45 +57,57 @@ export default function HomePage({ locale = "es" }) {
       {/* INVERSIÓN — moneda automática: Colombia ve COP, resto del mundo USD */}
       <SeccionPrecios locale={locale} />
 
-      {/* DETRÁS DE INDEXXEL */}
+      {/* DETRÁS DE INDEXXEL — equipo, método y capacidad */}
       <section className="mx-auto w-full max-w-[1480px] px-6 py-20 md:px-10 lg:px-16 xl:px-20">
-        <div className="rounded-2xl border border-borde bg-superficie p-8 md:p-12">
-          <div className="mb-8 text-center">
+        <div className="relative overflow-hidden rounded-2xl border border-borde bg-superficie p-8 md:p-12">
+          <div
+            className="animar-flotar pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-acento/10 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="animar-flotar-lento pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#a78bfa]/10 blur-3xl"
+            aria-hidden="true"
+          />
+
+          <Reveal variant="blur" className="relative mb-10 text-center">
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-acento">
               {t.fundador.eyebrow}
             </p>
-            <h2 className="text-3xl font-semibold">
+            <h2 className="mx-auto max-w-3xl text-3xl font-semibold leading-tight">
               {t.fundador.tituloAntes}{" "}
               <span className="texto-gradiente-clara">
                 {t.fundador.tituloAcento}
               </span>
             </h2>
-          </div>
-          <div className="grid items-center gap-10 md:grid-cols-2 lg:gap-16">
-            <div className="space-y-4 text-base leading-relaxed text-tinta-suave lg:text-lg">
+          </Reveal>
+
+          <div className="relative grid items-center gap-10 md:grid-cols-2 lg:gap-16">
+            <Stagger
+              className="space-y-4 text-base leading-relaxed text-tinta-suave lg:text-lg"
+              step={0.12}
+            >
               {t.fundador.parrafos.map((p) => (
-                <p key={p}>{p}</p>
+                <StaggerItem key={p} as="p" variant="up">
+                  {p}
+                </StaggerItem>
               ))}
-              <p className="text-sm font-semibold text-tinta">
+              <StaggerItem
+                as="p"
+                variant="fade"
+                className="pt-1 text-sm font-semibold text-tinta"
+              >
                 {t.fundador.firma}
-              </p>
-            </div>
-            <div className="relative mx-auto h-64 w-64 overflow-hidden rounded-2xl border border-acento/30 shadow-lg md:h-80 md:w-80 xl:h-96 xl:w-96">
-              <Image
-                src="/profile.jpg"
-                alt={t.fundador.fotoAlt}
-                fill
-                sizes="(max-width: 768px) 256px, (max-width: 1280px) 320px, 384px"
-                className="object-cover"
-              />
-            </div>
+              </StaggerItem>
+            </Stagger>
+
+            <FounderPhoto src="/profile.jpg" alt={t.fundador.fotoAlt} />
           </div>
         </div>
       </section>
 
       {/* DIFERENCIALES — 5 */}
       <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
-        <div className="mb-12 text-center">
+        <Reveal variant="blur" className="mb-12 text-center">
           <h2 className="mb-3 text-3xl font-semibold">
             {t.diferenciadores.tituloAntes}{" "}
             <span className="texto-gradiente-clara">
@@ -100,27 +117,35 @@ export default function HomePage({ locale = "es" }) {
           <p className="mx-auto max-w-2xl text-tinta-suave">
             {t.diferenciadores.subtitulo}
           </p>
-        </div>
-        <div className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-8">
+        </Reveal>
+        <Stagger
+          className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-8"
+          step={0.08}
+        >
           {t.diferenciadores.items.map((x, i) => (
-            <SpotlightCard
+            <StaggerItem
               key={x.title}
-              className={`h-full rounded-xl border border-borde bg-superficie p-6 hover:border-acento/40 lg:col-span-2 lg:p-7 ${
+              className={`h-full ${
                 i === 3 ? "lg:col-start-2" : ""
               } ${i === 4 ? "md:col-span-2 lg:col-span-2 lg:col-start-4" : ""}`}
             >
-              <p className="mb-3 text-3xl" aria-hidden="true">
-                {x.icon}
-              </p>
-              <h3 className="mb-2 text-lg font-semibold leading-snug text-tinta">
-                {x.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-tinta-suave md:text-[15px]">
-                {x.desc}
-              </p>
-            </SpotlightCard>
+              <SpotlightCard className="group h-full rounded-xl border border-borde bg-superficie p-6 hover:border-acento/40 lg:p-7">
+                <p
+                  className="mb-3 inline-block text-3xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none"
+                  aria-hidden="true"
+                >
+                  {x.icon}
+                </p>
+                <h3 className="mb-2 text-lg font-semibold leading-snug text-tinta">
+                  {x.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-tinta-suave md:text-[15px]">
+                  {x.desc}
+                </p>
+              </SpotlightCard>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
 
       {/* PREGUNTAS FRECUENTES — acordeón SEO-friendly con schema FAQPage */}
@@ -128,54 +153,64 @@ export default function HomePage({ locale = "es" }) {
 
       {/* CTA FINAL — tarjeta navy que conecta con el hero y el footer */}
       <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
-        <GlowSurface
-          tone="navy"
-          className="superficie-navy relative overflow-hidden rounded-2xl border border-white/10 p-8 text-center text-texto-claro md:p-12"
-        >
-          <div
-            className="rejilla-navy pointer-events-none absolute inset-0"
-            aria-hidden="true"
-          />
-          <div
-            className="linea-gradiente absolute left-1/2 top-0 w-64 -translate-x-1/2"
-            aria-hidden="true"
-          />
-          <h2 className="relative mb-3 text-3xl font-bold text-texto-claro md:text-4xl">
-            {t.ctaFinal.titulo}
-          </h2>
-          <p className="relative mx-auto mb-8 max-w-xl text-sm text-texto-claro-suave md:text-base">
-            {t.ctaFinal.texto}
-          </p>
-          <div className="relative flex flex-wrap justify-center gap-4">
-            <Magnetic className="inline-block">
-              <Link
-                href={contacto}
-                className="boton-gradiente inline-block rounded-xl px-8 py-3 font-semibold shadow-lg shadow-[#6366f1]/25 transition"
-              >
-                {t.ctaFinal.primario}
-              </Link>
-            </Magnetic>
-            <Magnetic className="inline-block">
+        <Reveal variant="scale" amount={0.25}>
+          <GlowSurface
+            tone="navy"
+            className="superficie-navy relative overflow-hidden rounded-2xl border border-white/10 p-8 text-center text-texto-claro md:p-12"
+          >
+            <div
+              className="rejilla-navy pointer-events-none absolute inset-0"
+              aria-hidden="true"
+            />
+            <div
+              className="animar-flotar pointer-events-none absolute -left-16 top-10 h-56 w-72 rounded-full bg-[#4c9fff]/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="animar-flotar-lento pointer-events-none absolute -right-16 bottom-4 h-56 w-72 rounded-full bg-[#a78bfa]/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="linea-gradiente absolute left-1/2 top-0 w-64 -translate-x-1/2"
+              aria-hidden="true"
+            />
+            <h2 className="relative mb-3 text-3xl font-bold text-texto-claro md:text-4xl">
+              {t.ctaFinal.titulo}
+            </h2>
+            <p className="relative mx-auto mb-8 max-w-xl text-sm text-texto-claro-suave md:text-base">
+              {t.ctaFinal.texto}
+            </p>
+            <div className="relative flex flex-wrap justify-center gap-4">
+              <Magnetic className="inline-block">
+                <Link
+                  href={contacto}
+                  className="boton-gradiente inline-block rounded-xl px-8 py-3 font-semibold shadow-lg shadow-[#6366f1]/25 transition"
+                >
+                  {t.ctaFinal.primario}
+                </Link>
+              </Magnetic>
+              <Magnetic className="inline-block">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block rounded-xl border border-white/20 px-8 py-3 font-semibold transition hover:border-white/50 hover:bg-white/5 hover:text-white"
+                >
+                  💬 {t.ctaFinal.whatsapp}
+                </a>
+              </Magnetic>
+            </div>
+            <p className="relative mt-5 text-xs text-texto-claro-suave">
+              {t.ctaFinal.emailPrefijo}{" "}
               <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block rounded-xl border border-white/20 px-8 py-3 font-semibold transition hover:border-white/50 hover:bg-white/5 hover:text-white"
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="text-[#8ab4ff] hover:underline"
               >
-                💬 {t.ctaFinal.whatsapp}
+                {CONTACT_EMAIL}
               </a>
-            </Magnetic>
-          </div>
-          <p className="relative mt-5 text-xs text-texto-claro-suave">
-            {t.ctaFinal.emailPrefijo}{" "}
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="text-[#8ab4ff] hover:underline"
-            >
-              {CONTACT_EMAIL}
-            </a>
-          </p>
-        </GlowSurface>
+            </p>
+          </GlowSurface>
+        </Reveal>
       </section>
 
       <Footer locale={locale} />

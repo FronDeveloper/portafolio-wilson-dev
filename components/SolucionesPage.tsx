@@ -3,6 +3,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import SpotlightCard from "./SpotlightCard";
 import Magnetic from "./MagneticButton";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import {
   ETAPAS,
   getContenidoEtapa,
@@ -25,7 +26,7 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
       <Navbar locale={locale} />
 
       <section className="mx-auto w-full max-w-[1480px] px-6 pb-6 pt-16 md:px-10 md:pt-20 lg:px-16 xl:px-20">
-        <div className="mx-auto max-w-3xl text-center">
+        <Reveal variant="blur" className="mx-auto max-w-3xl text-center">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-acento">
             {t.eyebrow}
           </p>
@@ -34,10 +35,13 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
             <span className="texto-gradiente-clara">{t.tituloAcento}</span>
           </h1>
           <p className="text-tinta-suave">{t.subtitulo}</p>
-        </div>
+        </Reveal>
 
         {/* Índice rápido de etapas */}
-        <nav
+        <Reveal
+          as="nav"
+          variant="fade"
+          delay={0.1}
           aria-label={t.eyebrow}
           className="mt-8 flex flex-wrap justify-center gap-2"
         >
@@ -53,7 +57,7 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
               </a>
             );
           })}
-        </nav>
+        </Reveal>
       </section>
 
       {ETAPAS.map((etapa) => {
@@ -68,7 +72,10 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
             id={c.ancla}
             className="mx-auto w-full max-w-[1480px] scroll-mt-24 px-6 py-14 md:px-10 lg:px-16 xl:px-20"
           >
-            <div className="mb-8 grid gap-6 rounded-2xl border border-borde bg-superficie p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10">
+            <Reveal
+              variant="up"
+              className="mb-8 grid gap-6 rounded-2xl border border-borde bg-superficie p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10"
+            >
               <div>
                 <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-acento">
                   <span aria-hidden="true">{etapa.icono}</span>
@@ -115,14 +122,17 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
                   ))}
                 </ul>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="grid items-stretch gap-6 md:grid-cols-2 lg:gap-8">
+            <Stagger
+              className="grid items-stretch gap-6 md:grid-cols-2 lg:gap-8"
+              step={0.1}
+            >
               {servicios.map((servicio) => {
                 const cs = getContenidoServicio(servicio, locale);
                 return (
+                  <StaggerItem key={servicio.slug} className="h-full">
                   <SpotlightCard
-                    key={servicio.slug}
                     className="flex h-full flex-col rounded-2xl border border-borde bg-superficie p-6 transition hover:border-acento lg:p-7"
                   >
                     <p className="text-2xl" aria-hidden="true">
@@ -154,12 +164,13 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
                       {t.verSolucion} →
                     </Link>
                   </SpotlightCard>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </Stagger>
 
             {etapa.complementos.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              <Reveal variant="fade" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                 <span className="text-tinta-suave">{t.verComplemento}:</span>
                 {etapa.complementos.map((slug) => {
                   const s = getServicio(slug);
@@ -175,7 +186,7 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
                     </Link>
                   );
                 })}
-              </div>
+              </Reveal>
             )}
           </section>
         );
@@ -183,7 +194,10 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
 
       {/* CTA final */}
       <section className="mx-auto w-full max-w-[1480px] px-6 py-10 md:px-10 lg:px-16 xl:px-20">
-        <div className="rounded-2xl border border-acento/30 bg-gradient-to-r from-acento/10 via-superficie to-acento/10 p-8 text-center md:p-12">
+        <Reveal
+          variant="scale"
+          className="rounded-2xl border border-acento/30 bg-gradient-to-r from-acento/10 via-superficie to-acento/10 p-8 text-center md:p-12"
+        >
           <h2 className="mb-3 text-2xl font-bold md:text-3xl">
             {t.ctaTitulo}
           </h2>
@@ -198,7 +212,7 @@ export default function SolucionesPage({ locale = "es" }: { locale?: Locale }) {
               {t.ctaBoton}
             </Link>
           </Magnetic>
-        </div>
+        </Reveal>
       </section>
 
       <Footer locale={locale} />
