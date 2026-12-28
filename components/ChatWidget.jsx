@@ -14,7 +14,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { esRutaIngles } from "@/lib/i18n";
 import {
   FaFeatherAlt,
   FaTimes,
@@ -54,7 +56,19 @@ const LEAD_VACIO = {
   necesidad: "",
 };
 
+/**
+ * Alma (la asistente del chat) habla en español y su prompt está en
+ * español. En las rutas /en ocultamos el widget para no ofrecer una
+ * experiencia a medias; los visitantes en inglés usan WhatsApp o el
+ * formulario de contacto.
+ */
 export default function ChatWidget() {
+  const pathname = usePathname() || "/";
+  if (esRutaIngles(pathname)) return null;
+  return <ChatWidgetInterno />;
+}
+
+function ChatWidgetInterno() {
   const [open, setOpen] = useState(false);
   const [mensajes, setMensajes] = useState([]);
   const [input, setInput] = useState("");

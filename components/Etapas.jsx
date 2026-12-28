@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { ETAPAS, getContenidoEtapa } from "@/lib/servicios";
+import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
+import SpotlightCard from "./SpotlightCard";
+
+/**
+ * Sección "¿En qué etapa está tu negocio?".
+ * Organiza la oferta en las 3 etapas del visitante:
+ *   01 Iniciar presencia digital
+ *   02 Vender productos online
+ *   03 Automatizar un negocio que ya vende
+ */
+export default function Etapas({ locale = "es" }) {
+  const t = TEXTOS[locale].home.etapas;
+  const soluciones = rutaLocalizada(locale, "/servicios");
+
+  return (
+    <section
+      id="etapas"
+      className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20"
+    >
+      <div className="mb-12 text-center">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-acento">
+          {t.eyebrow}
+        </p>
+        <h2 className="mb-4 text-3xl font-bold md:text-4xl">
+          {t.tituloAntes}{" "}
+          <span className="texto-gradiente-clara">{t.tituloAcento}</span>
+        </h2>
+        <p className="mx-auto max-w-2xl text-tinta-suave">{t.subtitulo}</p>
+      </div>
+
+      <div className="grid items-stretch gap-7 lg:grid-cols-3 lg:gap-8">
+        {ETAPAS.map((etapa) => {
+          const c = getContenidoEtapa(etapa, locale);
+          const href = `${soluciones}#${c.ancla}`;
+          return (
+            <SpotlightCard
+              key={etapa.id}
+              className="flex h-full flex-col rounded-2xl border border-borde bg-superficie p-6 transition hover:border-acento/50 lg:p-7"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <span
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-acento/15 to-acento/5 text-2xl"
+                  aria-hidden="true"
+                >
+                  {etapa.icono}
+                </span>
+                <span className="rounded-full border border-acento/25 bg-acento/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-acento">
+                  {t.eyebrow} {etapa.numero}
+                </span>
+              </div>
+
+              <h3 className="text-xl font-semibold leading-snug text-tinta">
+                {c.nombre}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-tinta-suave">
+                {c.subtitulo}
+              </p>
+
+              <div className="mt-5 space-y-3 text-sm">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-acento">
+                    {t.idealPara}
+                  </p>
+                  <p className="mt-1 leading-relaxed text-tinta-suave">
+                    {c.paraQuien}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-acento">
+                    {t.logras}
+                  </p>
+                  <p className="mt-1 leading-relaxed text-tinta-suave">
+                    {c.resultado}
+                  </p>
+                </div>
+              </div>
+
+              <ul className="mt-5 space-y-2 border-t border-borde/70 pt-4">
+                {c.incluye.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 text-sm text-tinta"
+                  >
+                    <span className="mt-0.5 text-acento" aria-hidden="true">
+                      ✓
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={href}
+                className="mt-6 inline-flex items-center gap-2 rounded-xl border border-acento/40 px-4 py-2.5 text-center text-sm font-semibold text-acento transition hover:bg-acento/10"
+              >
+                {t.cta} →
+              </Link>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+
+      <div className="mt-8 text-center">
+        <Link
+          href={soluciones}
+          className="text-sm font-medium text-acento hover:underline"
+        >
+          {t.verTodas} →
+        </Link>
+      </div>
+    </section>
+  );
+}

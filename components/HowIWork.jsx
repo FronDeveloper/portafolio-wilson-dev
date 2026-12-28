@@ -2,65 +2,48 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
+import { WHATSAPP_PHONE } from "@/lib/pricing";
+import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
-const STEPS = [
-  {
-    number: "01",
-    icon: "🎯",
-    title: "Analizamos tu negocio",
-    desc: "Antes de escribir una línea de código necesitamos entender tu negocio. Una llamada o conversación por WhatsApp es suficiente para mapear qué necesitas y qué resultado esperas.",
-    detail: "Sin formularios largos ni reuniones interminables.",
-  },
-  {
-    number: "02",
-    icon: "💡",
-    title: "Proponemos la solución",
-    desc: "Te presentamos una propuesta clara con alcance, tecnología, tiempo estimado y precio. Sin letra pequeña. Si algo no cuadra lo ajustamos antes de empezar.",
-    detail: "Primera orientación sin compromiso en menos de 24 h hábiles.",
-  },
-  {
-    number: "03",
-    icon: "⚙️",
-    title: "Construimos con visibilidad",
-    desc: "Trabajamos en entregas parciales para que puedas ver el avance desde el principio, dar feedback y ajustar sin esperar al final. Nada de sorpresas.",
-    detail: "Actualizaciones regulares y demo en vivo.",
-  },
-  {
-    number: "04",
-    icon: "🚀",
-    title: "Entregamos y acompañamos",
-    desc: "Publicamos tu proyecto y te acompañamos durante el periodo de soporte incluido en tu plan: 1 mes para landings, 3 meses para e-commerce y 6 meses para SaaS y sistemas a medida. Después, puedes contratar mantenimiento mensual para seguir mejorando tu solución.",
-    detail: "Soporte de 1 a 6 meses + mantenimiento opcional.",
-  },
-];
-
-export default function HowIWork() {
+/**
+ * Cómo acompañamos al visitante: 4 pasos simples, sin tecnicismos.
+ * Localizado ES / EN.
+ */
+export default function HowIWork({ locale = "es" }) {
   const [active, setActive] = useState(null);
+  const t = TEXTOS[locale].proceso;
+  const pasos = t.pasos;
+  const contacto = rutaLocalizada(locale, "/contact");
+  const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+    t.whatsappMensaje
+  )}`;
 
   return (
-    <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-20 max-w-[1480px] mx-auto">
+    <section
+      id="proceso"
+      className="mx-auto w-full max-w-[1480px] px-6 py-20 md:px-10 lg:px-16 xl:px-20"
+    >
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="text-center mb-14"
+        className="mb-14 text-center"
       >
-        <h2 className="text-3xl md:text-4xl font-bold mb-3">
-          ¿Cómo{" "}
-          <span className="bg-gradient-to-r from-acento to-acento bg-clip-text text-transparent">
-            trabajamos?
-          </span>
+        <h2 className="mb-3 text-3xl font-bold md:text-4xl">
+          {t.tituloAntes}{" "}
+          <span className="texto-gradiente-clara">{t.tituloAcento}</span>
         </h2>
-        <p className="text-tinta-suave max-w-2xl mx-auto text-sm md:text-base">
-          Un proceso simple y transparente para que sepas exactamente qué esperar en cada etapa.
+        <p className="mx-auto max-w-2xl text-sm text-tinta-suave md:text-base">
+          {t.subtitulo}
         </p>
       </motion.div>
 
-      <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8 lg:gap-10 relative">
+      <div className="relative grid gap-8 md:grid-cols-2 lg:gap-10 xl:grid-cols-4">
         {/* Línea conectora desktop: se llena hasta el paso activo */}
         <div
-          className="hidden xl:block pointer-events-none absolute top-10 left-[12%] right-[12%] h-px bg-gradient-to-r from-acento/20 via-acento/30 to-acento/20"
+          className="pointer-events-none absolute left-[12%] right-[12%] top-10 hidden h-px bg-gradient-to-r from-acento/20 via-acento/30 to-acento/20 xl:block"
           aria-hidden="true"
         >
           <div
@@ -69,12 +52,12 @@ export default function HowIWork() {
               width:
                 active === null
                   ? "0%"
-                  : `${((active + 0.5) / STEPS.length) * 100}%`,
+                  : `${((active + 0.5) / pasos.length) * 100}%`,
             }}
           />
         </div>
 
-        {STEPS.map((step, i) => (
+        {pasos.map((step, i) => (
           <motion.div
             key={step.number}
             initial={{ opacity: 0, y: 40 }}
@@ -85,39 +68,39 @@ export default function HowIWork() {
               if (e.pointerType === "mouse") setActive(i);
             }}
             onPointerLeave={() => setActive(null)}
-            className="h-full flex flex-col items-center text-center group"
+            className="group flex h-full flex-col items-center text-center"
           >
-            {/* Círculo */}
             <div
-              className={`w-20 h-20 rounded-full border-2 flex flex-col items-center justify-center mb-5 z-10 relative transition-all duration-300 motion-reduce:transition-none ${
+              className={`relative z-10 mb-5 flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 transition-all duration-300 motion-reduce:transition-none ${
                 active === i
-                  ? "bg-acento/10 border-acento shadow-[0_0_26px_rgba(29,78,216,0.28)] scale-105"
-                  : "bg-fondo border-borde"
+                  ? "scale-105 border-acento bg-acento/10 shadow-[0_0_26px_rgba(29,78,216,0.28)]"
+                  : "border-borde bg-fondo"
               }`}
             >
               <span
+                aria-hidden="true"
                 className={`text-2xl transition-transform duration-300 motion-reduce:transition-none ${
                   active === i ? "scale-110" : ""
                 }`}
               >
                 {step.icon}
               </span>
-              <span className="text-[9px] font-bold text-acento tracking-widest mt-0.5">
+              <span className="mt-0.5 text-[9px] font-bold tracking-widest text-acento">
                 {step.number}
               </span>
             </div>
 
             <h3
-              className={`font-bold mb-2 text-base leading-tight transition-colors duration-300 ${
+              className={`mb-2 text-base font-bold leading-tight transition-colors duration-300 ${
                 active === i ? "text-acento" : "text-tinta"
               }`}
             >
               {step.title}
             </h3>
-            <p className="text-tinta-suave text-sm leading-relaxed mb-4">
+            <p className="mb-4 text-sm leading-relaxed text-tinta-suave">
               {step.desc}
             </p>
-            <span className="mt-auto text-xs text-acento font-semibold bg-acento/10 border border-acento/20 px-3 py-1.5 rounded-full leading-snug">
+            <span className="mt-auto rounded-full border border-acento/20 bg-acento/10 px-3 py-1.5 text-xs font-semibold leading-snug text-acento">
               {step.detail}
             </span>
           </motion.div>
@@ -130,22 +113,22 @@ export default function HowIWork() {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
         transition={{ delay: 0.6 }}
-        className="text-center mt-14"
+        className="mt-14 text-center"
       >
-        <div className="flex gap-4 justify-center flex-wrap">
-          <a
-            href="/cotizar"
-            className="px-6 py-3 bg-gradient-to-r from-acento-hover to-acento-hover text-white rounded-xl font-semibold hover:opacity-90 transition shadow-lg shadow-acento/20"
+        <div className="flex flex-wrap justify-center gap-4">
+          <Link
+            href={contacto}
+            className="rounded-xl bg-gradient-to-r from-acento-hover to-acento-hover px-6 py-3 font-semibold text-white shadow-lg shadow-acento/20 transition hover:opacity-90"
           >
-            Iniciar un proyecto →
-          </a>
+            {t.cta} →
+          </Link>
           <a
-            href="https://wa.me/573236723179?text=Hola%2C%20vi%20el%20portafolio%20de%20Indexxel%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto"
+            href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3 border border-borde rounded-xl font-semibold hover:border-acento hover:text-acento transition"
+            className="rounded-xl border border-borde px-6 py-3 font-semibold transition hover:border-acento hover:text-acento"
           >
-            💬 WhatsApp
+            💬 {t.whatsapp}
           </a>
         </div>
       </motion.div>

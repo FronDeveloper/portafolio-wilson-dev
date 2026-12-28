@@ -1,24 +1,30 @@
 import Link from "next/link";
 import { testimoniosDe, PROYECTOS_CON_TESTIMONIOS } from "@/lib/testimonios";
+import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
 /**
  * Testimonios aprobados de clientes reales.
  *
  * - Si no hay ninguno, no renderiza nada (el llamador decide qué mostrar).
  * - `tema="oscuro"` sirve para las páginas heredadas con fondo #0D1117.
+ * - El texto original del cliente se conserva tal cual (está en español);
+ *   en inglés se indica que es el testimonio original.
  */
 export default function Testimonios({
   proyecto = null,
   headingLevel = "h2",
-  titulo = "Lo que dicen quienes han trabajado con nosotros",
+  locale = "es",
+  titulo = null,
   descripcion = null,
   tema = "claro",
 }) {
   const lista = testimoniosDe(proyecto);
   if (lista.length === 0) return null;
 
+  const t = TEXTOS[locale].testimonios;
   const Heading = headingLevel;
   const oscuro = tema === "oscuro";
+  const esIngles = locale === "en";
 
   const clases = oscuro
     ? {
@@ -47,57 +53,70 @@ export default function Testimonios({
       };
 
   return (
-    <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto">
-      <div className="max-w-2xl mb-10">
-        <Heading className={`text-3xl font-semibold mb-3 ${clases.titulo}`}>
-          {titulo}
+    <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
+      <div className="mb-10 max-w-2xl">
+        <Heading className={`mb-3 text-3xl font-semibold ${clases.titulo}`}>
+          {titulo || t.titulo}
         </Heading>
-        {descripcion && (
-          <p className={`text-sm leading-relaxed ${clases.descripcion}`}>
-            {descripcion}
-          </p>
-        )}
+        <p className={`text-sm leading-relaxed ${clases.descripcion}`}>
+          {descripcion || t.descripcion}
+        </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {lista.map((t, idx) => {
-          const infoProyecto = t.proyecto
-            ? PROYECTOS_CON_TESTIMONIOS[t.proyecto]
+      <div className="grid gap-6 md:grid-cols-2">
+        {lista.map((item, idx) => {
+          const infoProyecto = item.proyecto
+            ? PROYECTOS_CON_TESTIMONIOS[item.proyecto]
             : null;
 
           return (
             <figure
-              key={`${t.nombre}-${idx}`}
-              className={`border rounded-2xl p-6 flex flex-col justify-between ${clases.tarjeta}`}
+              key={`${item.nombre}-${idx}`}
+              className={`flex flex-col justify-between rounded-2xl border p-6 ${clases.tarjeta}`}
             >
               <div>
                 <span
                   aria-hidden="true"
-                  className={`block text-4xl leading-none mb-2 font-serif ${clases.comilla}`}
+                  className={`mb-2 block font-serif text-4xl leading-none ${clases.comilla}`}
                 >
                   “
                 </span>
                 <blockquote
-                  className={`text-sm leading-relaxed whitespace-pre-line ${clases.texto}`}
+                  lang="es"
+                  className={`whitespace-pre-line text-sm leading-relaxed ${clases.texto}`}
                 >
-                  {t.texto}
+                  {item.texto}
                 </blockquote>
+                {esIngles && (
+                  <p className={`mt-2 text-xs italic ${clases.descripcion}`}>
+                    {t.notaIdioma}
+                  </p>
+                )}
               </div>
 
-              <figcaption className={`mt-5 pt-4 border-t ${clases.separador}`}>
-                <p className={`font-semibold text-sm ${clases.nombre}`}>
-                  {t.nombre}
+              <figcaption
+                className={`mt-5 border-t pt-4 ${clases.separador}`}
+              >
+                <p className={`text-sm font-semibold ${clases.nombre}`}>
+                  {item.nombre}
                 </p>
-                {t.cargo && (
-                  <p className={`text-xs mt-0.5 ${clases.cargo}`}>{t.cargo}</p>
+                {item.cargo && (
+                  <p className={`mt-0.5 text-xs ${clases.cargo}`}>
+                    {item.cargo}
+                  </p>
                 )}
-                {t.proyecto && infoProyecto && (
+                {item.proyecto && infoProyecto && (
                   <Link
-                    href={`/projects/${t.proyecto}`}
-                    className={`inline-block text-xs mt-2 ${clases.enlace}`}
+                    href={rutaLocalizada(locale, `/projects/${item.proyecto}`)}
+                    className={`mt-2 inline-block text-xs ${clases.enlace}`}
                   >
-                    Ver proyecto: {infoProyecto.nombre} →
+                    {t.verProyecto} {infoProyecto.nombre} →
                   </Link>
+                )}
+                {item.proyecto && (
+                  <p className={`mt-2 text-[11px] ${clases.descripcion}`}>
+                    {t.autorizacion}
+                  </p>
                 )}
               </figcaption>
             </figure>
@@ -106,13 +125,13 @@ export default function Testimonios({
       </div>
 
       {proyecto && (
-        <p className={`text-xs mt-6 ${clases.descripcion}`}>
-          Testimonio publicado con autorización de su autor.{" "}
+        <p className={`mt-6 text-xs ${clases.descripcion}`}>
+          {t.autorizacion}{" "}
           <Link
             href={`/testimonios?proyecto=${proyecto}`}
             className={clases.enlace}
           >
-            Dejar un testimonio
+            {t.dejarTestimonio}
           </Link>
         </p>
       )}

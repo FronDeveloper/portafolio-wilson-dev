@@ -2,19 +2,24 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { FaCookieBite } from "react-icons/fa";
 import {
   getConsent,
   onOpenConsentSettings,
   setConsent,
 } from "@/lib/analytics/consent";
+import { localeDePathname, TEXTOS } from "@/lib/i18n";
 
 /**
  * Banner de cookies: analítica apagada por defecto.
  * "Solo necesarias" mantiene el sitio funcionando sin GA4/Meta.
+ * Se muestra en el idioma de la ruta actual.
  */
 export function ConsentBanner() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname() || "/";
+  const t = TEXTOS[localeDePathname(pathname)].cookies;
 
   useEffect(() => {
     // Se muestra solo si aún no hay una decisión guardada.
@@ -32,43 +37,39 @@ export function ConsentBanner() {
   return (
     <div
       role="dialog"
-      aria-label="Preferencias de cookies"
+      aria-label={t.aria}
       aria-live="polite"
-      className="fixed z-[65] bottom-24 left-4 right-4 sm:left-24 sm:right-24 md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-full md:max-w-xl"
+      className="fixed bottom-24 left-4 right-4 z-[65] sm:left-24 sm:right-24 md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-full md:max-w-xl"
     >
-      <div className="bg-superficie border border-acento/40 rounded-2xl shadow-2xl shadow-tinta/20 p-5">
+      <div className="rounded-2xl border border-acento/40 bg-superficie p-5 shadow-2xl shadow-tinta/20">
         <div className="flex items-start gap-3">
-          <FaCookieBite className="text-acento text-xl mt-0.5 shrink-0" />
+          <FaCookieBite className="mt-0.5 shrink-0 text-xl text-acento" />
           <div className="flex-1">
-            <p className="text-tinta text-sm font-semibold mb-1">
-              Cookies y analítica
-            </p>
-            <p className="text-tinta text-xs leading-relaxed">
-              Uso cookies propias para que el sitio funcione y, si me das
-              permiso, analítica (Google Analytics y Meta) para entender qué
-              contenido sirve. Puedes cambiar tu elección cuando quieras.{" "}
+            <p className="mb-1 text-sm font-semibold text-tinta">{t.titulo}</p>
+            <p className="text-xs leading-relaxed text-tinta">
+              {t.texto}{" "}
               <Link
                 href="/privacidad#cookies"
                 className="text-acento underline hover:text-acento-hover"
               >
-                Ver política
+                {t.politica}
               </Link>
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-2 mt-4">
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={() => decidir("granted")}
-                className="flex-1 bg-acento hover:bg-acento-hover text-white font-semibold text-xs py-2.5 px-4 rounded-lg transition"
+                className="flex-1 rounded-lg bg-acento px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-acento-hover"
               >
-                Aceptar analítica
+                {t.aceptar}
               </button>
               <button
                 type="button"
                 onClick={() => decidir("denied")}
-                className="flex-1 border border-borde hover:border-borde-fuerte text-tinta font-semibold text-xs py-2.5 px-4 rounded-lg transition"
+                className="flex-1 rounded-lg border border-borde px-4 py-2.5 text-xs font-semibold text-tinta transition hover:border-borde-fuerte"
               >
-                Solo necesarias
+                {t.necesarias}
               </button>
             </div>
           </div>

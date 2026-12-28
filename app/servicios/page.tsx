@@ -1,62 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import SpotlightCard from "@/components/SpotlightCard";
-import { SERVICIOS } from "@/lib/servicios";
+import SolucionesPage from "@/components/SolucionesPage";
+import { alternatesIdioma } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Servicios — Desarrollo web, e-commerce, SaaS y más",
+  title: "Soluciones para lanzar y hacer crecer tu negocio",
   description:
-    "Servicios de Indexxel: diseño y desarrollo web, tiendas online, plataformas SaaS, software a medida, automatización e inteligencia artificial y aplicaciones móviles. Cada servicio tiene su propia página.",
-  alternates: { canonical: "/servicios" },
+    "Página web, tienda online, sistemas de gestión, automatizaciones con IA y aplicaciones móviles, organizados según la etapa de tu negocio: iniciar tu presencia digital, vender online o automatizar un negocio que ya vende.",
+  alternates: alternatesIdioma("/servicios", "/en/services", "es"),
+  openGraph: {
+    url: "/servicios",
+    title: "Soluciones para lanzar y hacer crecer tu negocio",
+    description:
+      "Página web, tienda online, automatización con IA y sistemas a medida según la etapa de tu negocio. Sin tecnicismos.",
+  },
 };
 
 export default function ServiciosPage() {
-  return (
-    <main className="text-tinta min-h-screen">
-      <Navbar />
-
-      <section className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-20 max-w-[1480px] mx-auto">
-        <div className="text-center mb-14">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">
-            Servicios de{" "}
-            <span className="text-acento">Indexxel</span>
-          </h1>
-          <p className="text-tinta-suave max-w-2xl mx-auto">
-            Seis servicios con páginas propias: cada uno explica el problema que
-            resuelve, qué incluye, para qué tipo de negocio es adecuado y tiene
-            un caso de estudio relacionado.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {SERVICIOS.map((s) => (
-            <SpotlightCard
-              key={s.slug}
-              className="bg-superficie border border-borde rounded-2xl p-6 lg:p-7 hover:border-acento h-full flex flex-col"
-            >
-              <p className="text-2xl" aria-hidden="true">
-                {s.icono}
-              </p>
-              <h2 className="text-xl font-semibold mt-2 text-acento leading-snug">
-                {s.nombre}
-              </h2>
-              <p className="text-tinta-suave text-sm md:text-[15px] mt-2 leading-relaxed">
-                {s.tagline}
-              </p>
-              <Link
-                href={`/servicios/${s.slug}`}
-                className="inline-block mt-auto pt-4 text-sm font-semibold text-acento hover:underline"
-              >
-                Ver servicio →
-              </Link>
-            </SpotlightCard>
-          ))}
-        </div>
-      </section>
-
-      <Footer />
-    </main>
-  );
+  return <SolucionesPage locale="es" />;
 }

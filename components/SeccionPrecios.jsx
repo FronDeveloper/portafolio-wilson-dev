@@ -6,6 +6,9 @@
  * Los planes y precios vienen de lib/pricing.ts (fuente única).
  * Detecta Colombia por zona horaria y muestra COP; el visitante
  * puede cambiar a USD manualmente.
+ *
+ * Los nombres, descripciones e ítems visibles se localizan ES / EN
+ * con TEXTOS[locale].precios (mismos precios, distinto idioma).
  * ============================================================
  */
 
@@ -20,6 +23,7 @@ import {
   formatearCOP,
   formatearUSD,
 } from "@/lib/pricing";
+import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
 const esColombia = () => {
   try {
@@ -30,7 +34,7 @@ const esColombia = () => {
   }
 };
 
-export default function SeccionPrecios() {
+export default function SeccionPrecios({ locale = "es" }) {
   // El primer render (servidor y cliente) muestra USD para no romper la
   // hidratación; después de hidratar cambia a COP si está en Colombia.
   const [moneda, setMoneda] = useState("USD");
@@ -39,34 +43,37 @@ export default function SeccionPrecios() {
     if (esColombia()) setMoneda("COP");
   }, []);
 
+  const t = TEXTOS[locale].precios;
+  const contacto = rutaLocalizada(locale, "/contact");
+
   const precio = (plan) =>
     moneda === "COP"
       ? `${formatearCOP(plan.desde.cop)} COP`
       : `${formatearUSD(plan.desde.usd)} USD`;
 
+  // En español el CTA lleva al cotizador con el tipo preseleccionado;
+  // en inglés, al formulario de contacto (mismo pipeline de CRM).
+  const ctaPrincipal = (planId) =>
+    locale === "es" ? `/cotizar?tipo=${planId}` : `${contacto}?tipo=${planId}`;
+
   return (
     <section
       id="precios"
-      className="w-full px-6 md:px-10 lg:px-16 xl:px-20 py-16 max-w-[1480px] mx-auto"
+      className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-3xl font-semibold mb-3">
-            Inversión{" "}
-            <span className="bg-gradient-to-r from-acento to-acento bg-clip-text text-transparent">
-              transparente
-            </span>
+          <h2 className="mb-3 text-3xl font-semibold">
+            {t.titulo}{" "}
+            <span className="texto-gradiente-clara">{t.tituloAcento}</span>
           </h2>
-          <p className="text-tinta-suave text-sm max-w-xl">
-            Precios base orientativos. Cada proyecto se cotiza según
-            necesidades, sin letras pequeñas.
-          </p>
+          <p className="max-w-xl text-sm text-tinta-suave">{t.subtitulo}</p>
         </div>
 
         <div
-          className="inline-flex self-start sm:self-auto rounded-lg border border-borde overflow-hidden text-xs"
+          className="inline-flex self-start overflow-hidden rounded-lg border border-borde text-xs sm:self-auto"
           role="group"
-          aria-label="Moneda de los precios"
+          aria-label={t.monedaLabel}
         >
           {["COP", "USD"].map((m) => (
             <button
@@ -86,118 +93,51 @@ export default function SeccionPrecios() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-        {PLANES.map((plan) => (
-          <SpotlightCard
-            key={plan.id}
-            className={`rounded-xl p-6 border flex flex-col ${
-              plan.destacado
-                ? "bg-gradient-to-b from-acento-hover/10 to-acento-hover/5 border-acento/50 shadow-lg shadow-acento/20 relative"
-                : "bg-superficie border-borde hover:border-borde-fuerte"
-            }`}
-          >
-            {plan.destacado && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-acento-hover to-acento-hover text-white text-[10px] font-bold px-3 py-1 rounded-full">
-                RECOMENDADO
-              </span>
-            )}
-            <h3 className="font-bold text-tinta text-lg mb-1">{plan.nombre}</h3>
-            <p className="text-tinta-suave text-xs mb-4">{plan.sub}</p>
-            <p className="text-3xl font-extrabold mb-1">
-              <span
-                className={
-                  plan.destacado
-                    ? "bg-gradient-to-r from-acento to-acento bg-clip-text text-transparent"
-                    : "text-tinta"
-                }
-              >
-                desde {precio(plan)}
-              </span>
-            </p>
-            <p className="text-tinta-suave text-xs mb-5">
-              {plan.plazo} · soporte {plan.soporteMeses}{" "}
-              {plan.soporteMeses === 1 ? "mes" : "meses"}
-            </p>
-            <ul className="space-y-2 mb-6 flex-1">
-              {plan.incluye.map((f) => (
-                <li
-                  key={f}
-                  className="flex items-center gap-2 text-tinta text-xs"
-                >
-                  <span
-                    className={
-                      plan.destacado ? "text-acento" : "text-green-700"
-                    }
-                    aria-hidden="true"
-                  >
-                    ✓
-                  </span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Magnetic className="block">
-              <Link
-                href={`/cotizar?tipo=${plan.id}`}
-                className={`block text-center py-2.5 rounded-xl font-semibold text-sm transition ${
-                  plan.destacado
-                    ? "bg-gradient-to-r from-acento-hover to-acento-hover text-white hover:opacity-90"
-                    : "border border-borde hover:border-acento hover:text-acento"
-                }`}
-              >
-                Solicitar cotización
-              </Link>
-            </Magnetic>
-          </SpotlightCard>
-        ))}
-      </div>
-
-      {/* Mantenimiento: 3 planes mensuales aprobados */}
-      <div className="mt-12">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
-          <h3 className="text-xl font-semibold text-tinta">
-            Mantenimiento{" "}
-            <span className="text-acento">mensual</span>
-          </h3>
-          <p className="text-tinta-suave text-xs">
-            Hora adicional fuera de plan: {formatearCOP(HORA_EXTRA.cop)} COP /{" "}
-            {formatearUSD(HORA_EXTRA.usd)} USD
-          </p>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {PLANES_MANTENIMIENTO.map((plan) => (
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        {PLANES.map((plan) => {
+          const copy = t.planes[plan.id];
+          const plazo = t.plazos[plan.id];
+          return (
             <SpotlightCard
               key={plan.id}
-              className={`relative rounded-xl p-6 border flex flex-col ${
+              className={`relative flex flex-col rounded-xl border p-6 ${
                 plan.destacado
-                  ? "border-acento/50 bg-gradient-to-b from-acento/10 to-transparent shadow-lg shadow-acento/20"
-                  : "bg-superficie border-borde hover:border-borde-fuerte"
+                  ? "border-acento/50 bg-gradient-to-b from-acento-hover/10 to-acento-hover/5 shadow-lg shadow-acento/20"
+                  : "border-borde bg-superficie hover:border-borde-fuerte"
               }`}
             >
               {plan.destacado && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-acento text-white text-[10px] font-bold px-3 py-1 rounded-full">
-                  MÁS ELEGIDO
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-acento-hover to-acento-hover px-3 py-1 text-[10px] font-bold text-white">
+                  {t.recomendado}
                 </span>
               )}
-              <h4 className="font-bold text-tinta text-base mb-1">
-                {plan.nombre}
-              </h4>
-              <p className="text-tinta-suave text-xs mb-4">{plan.sub}</p>
-              <p className="text-2xl font-extrabold text-tinta mb-1">
-                {precio(plan)}
-                <span className="text-sm text-tinta-suave font-normal">/mes</span>
+              <h3 className="mb-1 text-lg font-bold text-tinta">
+                {copy.nombre}
+              </h3>
+              <p className="mb-4 text-xs text-tinta-suave">{copy.sub}</p>
+              <p className="mb-1 text-3xl font-extrabold">
+                <span
+                  className={
+                    plan.destacado ? "texto-gradiente-clara" : "text-tinta"
+                  }
+                >
+                  {t.desde} {precio(plan)}
+                </span>
               </p>
-              <p className="text-tinta-suave text-[11px] mb-4">
-                Incluye {plan.horas} h/mes · respuesta en {plan.respuesta}
+              <p className="mb-5 text-xs text-tinta-suave">
+                {plazo} · {t.soporte} {plan.soporteMeses}{" "}
+                {plan.soporteMeses === 1 ? t.mes : t.meses}
               </p>
-              <ul className="space-y-2 mb-6 flex-1">
-                {plan.incluye.map((f) => (
+              <ul className="mb-6 flex-1 space-y-2">
+                {copy.incluye.map((f) => (
                   <li
                     key={f}
-                    className="flex items-start gap-2 text-tinta text-xs"
+                    className="flex items-center gap-2 text-xs text-tinta"
                   >
                     <span
-                      className="text-acento mt-0.5"
+                      className={
+                        plan.destacado ? "text-acento" : "text-green-700"
+                      }
                       aria-hidden="true"
                     >
                       ✓
@@ -208,23 +148,92 @@ export default function SeccionPrecios() {
               </ul>
               <Magnetic className="block">
                 <Link
-                  href="/cotizar?tipo=mantenimiento"
-                  className="block text-center py-2.5 rounded-xl font-semibold text-sm border border-acento/50 text-acento hover:bg-acento/10 transition"
+                  href={ctaPrincipal(plan.id)}
+                  className={`block rounded-xl py-2.5 text-center text-sm font-semibold transition ${
+                    plan.destacado
+                      ? "bg-gradient-to-r from-acento-hover to-acento-hover text-white hover:opacity-90"
+                      : "border border-borde hover:border-acento hover:text-acento"
+                  }`}
                 >
-                  Consultar mantenimiento
+                  {t.cta}
                 </Link>
               </Magnetic>
             </SpotlightCard>
-          ))}
+          );
+        })}
+      </div>
+
+      {/* Acompañamiento mensual: 3 planes */}
+      <div className="mt-12">
+        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <h3 className="text-xl font-semibold text-tinta">
+            {t.mantenimientoTitulo}{" "}
+            <span className="text-acento">{t.mantenimientoAcento}</span>
+          </h3>
+          <p className="text-xs text-tinta-suave">
+            {t.horaExtra}: {formatearCOP(HORA_EXTRA.cop)} COP /{" "}
+            {formatearUSD(HORA_EXTRA.usd)} USD
+          </p>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {PLANES_MANTENIMIENTO.map((plan) => {
+            const copy = t.mantenimiento[plan.id];
+            return (
+              <SpotlightCard
+                key={plan.id}
+                className={`relative flex flex-col rounded-xl border p-6 ${
+                  plan.destacado
+                    ? "border-acento/50 bg-gradient-to-b from-acento/10 to-transparent shadow-lg shadow-acento/20"
+                    : "border-borde bg-superficie hover:border-borde-fuerte"
+                }`}
+              >
+                {plan.destacado && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-acento px-3 py-1 text-[10px] font-bold text-white">
+                    {t.masElegido}
+                  </span>
+                )}
+                <h4 className="mb-1 text-base font-bold text-tinta">
+                  {copy.nombre}
+                </h4>
+                <p className="mb-4 text-xs text-tinta-suave">{copy.sub}</p>
+                <p className="mb-1 text-2xl font-extrabold text-tinta">
+                  {precio(plan)}
+                  <span className="text-sm font-normal text-tinta-suave">
+                    {t.porMes}
+                  </span>
+                </p>
+                <p className="mb-4 text-[11px] text-tinta-suave">
+                  {t.incluyeHorasA} {plan.horas} {t.incluyeHorasB}{" "}
+                  {copy.respuesta}
+                </p>
+                <ul className="mb-6 flex-1 space-y-2">
+                  {copy.incluye.map((f) => (
+                    <li
+                      key={f}
+                      className="flex items-start gap-2 text-xs text-tinta"
+                    >
+                      <span className="mt-0.5 text-acento" aria-hidden="true">
+                        ✓
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Magnetic className="block">
+                  <Link
+                    href={`${contacto}?tipo=mantenimiento`}
+                    className="block rounded-xl border border-acento/50 py-2.5 text-center text-sm font-semibold text-acento transition hover:bg-acento/10"
+                  >
+                    {t.ctaMantenimiento}
+                  </Link>
+                </Magnetic>
+              </SpotlightCard>
+            );
+          })}
         </div>
       </div>
 
-      <p className="text-tinta-suave text-xs text-center mt-4">
-        * Precios en pesos colombianos (COP) y en dólares (USD) para clientes
-        internacionales. Plazos, complejidad e integraciones pueden modificar la
-        cotización. Si necesitas factura electrónica, los impuestos se
-        discriminan según corresponda.
-      </p>
+      <p className="mt-4 text-center text-xs text-tinta-suave">* {t.nota}</p>
     </section>
   );
 }

@@ -4,38 +4,42 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Wordmark from "./Wordmark";
+import LanguageSwitcher from "./LanguageSwitcher";
 import { BRAND } from "@/lib/brand";
-
-const ENLACES = [
-  { href: "/", label: "Inicio" },
-  { href: "/servicios", label: "Servicios" },
-  { href: "/projects", label: "Proyectos" },
-  { href: "/about", label: "Sobre Indexxel" },
-  { href: "/contact", label: "Contacto" },
-];
+import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
 /**
  * Navbar sobre ancla navy (vidrio oscuro). Combina con el hero navy de la
- * portada y funciona también sobre las páginas claras: header oscuro +
- * cuerpo claro, como en las portadas de redes.
+ * portada y funciona también sobre las páginas claras. Incluye el selector
+ * de idioma ES / EN.
  */
-export default function Navbar() {
+export default function Navbar({ locale = "es" }) {
   const [open, setOpen] = useState(false);
-  const ruta = usePathname();
+  const ruta = usePathname() || "/";
+  const t = TEXTOS[locale].nav;
+
+  const inicio = rutaLocalizada(locale, "/");
+  const enlaces = [
+    { href: inicio, label: t.inicio },
+    { href: rutaLocalizada(locale, "/servicios"), label: t.soluciones },
+    { href: rutaLocalizada(locale, "/projects"), label: t.proyectos },
+    { href: rutaLocalizada(locale, "/about"), label: t.sobre },
+  ];
+  const contacto = rutaLocalizada(locale, "/contact");
 
   const esActivo = (href) =>
-    href === "/" ? ruta === "/" : ruta.startsWith(href);
+    href === inicio ? ruta === inicio : ruta.startsWith(href);
 
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={t.navLabel}
       className="sticky top-0 z-50 border-b border-white/10 bg-navy-950/90 backdrop-blur"
     >
       <div className="relative flex items-center justify-between px-6 py-3 md:px-20 md:py-4">
         {/* LOGO */}
         <Link
-          href="/"
-          aria-label={`${BRAND.name} — inicio`}
+          href={inicio}
+          aria-label={`${BRAND.name} — ${t.inicio}`}
           className="absolute left-1/2 flex -translate-x-1/2 items-center md:static md:translate-x-0"
           onClick={() => setOpen(false)}
         >
@@ -46,8 +50,8 @@ export default function Navbar() {
         </Link>
 
         {/* MENÚ DESKTOP */}
-        <div className="ml-auto hidden items-center gap-7 text-sm md:flex">
-          {ENLACES.map((enlace) => {
+        <div className="ml-auto hidden items-center gap-6 text-sm md:flex lg:gap-7">
+          {enlaces.map((enlace) => {
             const activo = esActivo(enlace.href);
             return (
               <Link
@@ -64,25 +68,29 @@ export default function Navbar() {
               </Link>
             );
           })}
+          <LanguageSwitcher />
           <Link
-            href="/cotizar"
+            href={contacto}
             className="boton-gradiente rounded-full px-4 py-2 font-semibold transition hover:brightness-110"
           >
-            Cotizar
+            {t.cta}
           </Link>
         </div>
 
-        {/* BOTÓN MOBILE */}
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls="menu-movil"
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          className="ml-auto flex h-10 w-10 items-center justify-center rounded-lg text-2xl text-texto-claro transition-colors hover:bg-white/5 md:hidden"
-        >
-          <span aria-hidden="true">{open ? "✕" : "☰"}</span>
-        </button>
+        {/* SELECTOR + BOTÓN MOBILE */}
+        <div className="ml-auto flex items-center gap-2 md:hidden">
+          <LanguageSwitcher />
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="menu-movil"
+            aria-label={open ? t.cerrarMenu : t.abrirMenu}
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-2xl text-texto-claro transition-colors hover:bg-white/5"
+          >
+            <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+          </button>
+        </div>
       </div>
 
       {/* MENÚ MOBILE */}
@@ -91,25 +99,27 @@ export default function Navbar() {
           id="menu-movil"
           className="flex flex-col gap-1 border-t border-white/10 bg-navy-950 px-6 pb-6 pt-2 text-sm md:hidden"
         >
-          {ENLACES.map((enlace) => (
+          {enlaces.map((enlace) => (
             <Link
               key={enlace.href}
               href={enlace.href}
               onClick={() => setOpen(false)}
               aria-current={esActivo(enlace.href) ? "page" : undefined}
               className={`rounded-lg px-2 py-2.5 transition-colors hover:bg-white/5 ${
-                esActivo(enlace.href) ? "font-medium text-white" : "text-texto-claro-suave"
+                esActivo(enlace.href)
+                  ? "font-medium text-white"
+                  : "text-texto-claro-suave"
               }`}
             >
               {enlace.label}
             </Link>
           ))}
           <Link
-            href="/cotizar"
+            href={contacto}
             onClick={() => setOpen(false)}
             className="boton-gradiente mt-2 rounded-full px-4 py-2.5 text-center font-semibold transition hover:brightness-110"
           >
-            Cotizar mi proyecto
+            {t.cta}
           </Link>
         </div>
       )}

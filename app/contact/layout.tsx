@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
+import { alternatesIdioma } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Contacto — Hagamos realidad tu próximo proyecto digital",
+  title: "Contacto — Cuéntanos qué quieres lanzar o hacer crecer",
   description:
-    "Cuéntanos qué necesitas: páginas web, tiendas online, software a medida, SaaS, aplicaciones, chatbots y automatizaciones. Respuesta en menos de 24 horas hábiles.",
+    "Cuéntanos qué quieres lanzar o hacer crecer: página web, tienda online, asistente con IA o sistema de gestión. Sin tecnicismos y con respuesta en menos de 24 horas hábiles.",
   keywords: [
-    "contratar desarrollador web colombia",
-    "cotizar desarrollo de software colombia",
-    "indexxel desarrollo de software",
-    "desarrollo web a medida cotización",
+    "crear página web para mi negocio",
+    "tienda online para emprendedores",
+    "asesoría digital pymes colombia",
+    "indexxel contacto",
+    "lanzar mi negocio en internet",
   ],
   openGraph: {
     images: ["/og-indexxel.png"],
-    title: "Contacto — Hagamos realidad tu próximo proyecto digital",
+    title: "Contacto — Cuéntanos qué quieres lanzar o hacer crecer",
     description:
-      "Cuéntanos qué necesitas y recibe una respuesta en menos de 24 horas hábiles. Desarrollo web, software y automatizaciones para tu negocio.",
+      "Página web, tienda online, asistente con IA o sistema de gestión. Respuesta en menos de 24 horas hábiles, sin compromiso.",
     url: "/contact",
   },
-  alternates: {
-    canonical: "/contact",
-  },
+  alternates: alternatesIdioma("/contact", "/en/contact", "es"),
 };
 
 export default function ContactLayout({ children }: { children: React.ReactNode }) {

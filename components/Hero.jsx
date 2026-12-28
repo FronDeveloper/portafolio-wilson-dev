@@ -2,22 +2,21 @@
 
 import { useRef } from "react";
 import { motion } from "framer-motion";
-import { FaLinkedin, FaGithub } from "react-icons/fa";
+import { FaLinkedin, FaGithub, FaWhatsapp, FaCheck } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
-import { BRAND } from "@/lib/brand";
-import { CONTACT_EMAIL } from "@/lib/pricing";
-import { SERVICIOS } from "@/lib/servicios";
+import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
+import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 import Magnetic from "./MagneticButton";
 import GridWorm from "./GridWorm";
 
 /**
- * Hero sobre ancla navy: nueva dirección de posicionamiento. El titular
- * refleja la propuesta: el negocio tiene objetivos y nosotros desarrollamos
- * la tecnología para alcanzarlos.
+ * Hero sobre ancla navy. Habla en lenguaje de negocio:
+ * lanzar y hacer crecer el emprendimiento o pyme en 2027, sin tecnicismos.
  */
-export default function Hero() {
+export default function Hero({ locale = "es" }) {
   const heroRef = useRef(null);
+  const t = TEXTOS[locale].hero;
 
   // Foco de luz que sigue al cursor sobre la rejilla navy (solo ratón).
   const handleSpotMove = (e) => {
@@ -36,15 +35,20 @@ export default function Hero() {
     if (el) el.dataset.spot = "off";
   };
 
+  const contacto = rutaLocalizada(locale, "/contact");
+  const proyectos = rutaLocalizada(locale, "/projects");
+  const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+    t.whatsappMensaje
+  )}`;
+
   return (
     <section
       ref={heroRef}
       onPointerMove={handleSpotMove}
       onPointerLeave={handleSpotLeave}
       onPointerCancel={handleSpotLeave}
-      className="superficie-navy relative flex flex-col md:flex-row justify-between items-center px-8 md:px-20 min-h-screen pt-16 md:pt-24 lg:pt-20 xl:pt-0 overflow-hidden text-texto-claro"
+      className="superficie-navy relative overflow-hidden text-texto-claro"
     >
-
       {/* Rejilla tenue, como la de las portadas */}
       <div className="rejilla-navy pointer-events-none absolute inset-0" aria-hidden="true" />
 
@@ -56,149 +60,219 @@ export default function Hero() {
 
       {/* Halos flotantes extra (muy tenues, dan profundidad) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute left-1/3 top-1/4 h-96 w-96 rounded-full bg-[#4c9fff]/[0.07] blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/5 h-80 w-80 rounded-full bg-[#a78bfa]/[0.07] blur-3xl" />
+        <div className="absolute left-1/4 top-1/4 h-96 w-96 rounded-full bg-[#4c9fff]/[0.08] blur-3xl" />
+        <div className="absolute bottom-1/5 right-1/5 h-80 w-80 rounded-full bg-[#a78bfa]/[0.08] blur-3xl" />
       </div>
 
-      {/* IZQUIERDA */}
-      <div className="max-w-2xl z-10">
+      <div className="relative z-10 mx-auto grid max-w-[1480px] items-center gap-12 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:px-16 xl:px-20 xl:py-24">
+        {/* COLUMNA IZQUIERDA */}
+        <div className="max-w-3xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mb-5"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 backdrop-blur-sm">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              <span className="text-xs font-semibold text-emerald-300">
+                {t.badge}
+              </span>
+            </div>
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl xl:text-6xl"
+          >
+            {t.tituloAntes}{" "}
+            <span className="texto-gradiente">{t.tituloAcento}</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            className="mt-6 max-w-2xl text-lg leading-relaxed text-texto-claro-suave md:text-xl"
+          >
+            {t.subtitulo}
+          </motion.p>
+
+          {/* Botones */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.32, duration: 0.6 }}
+            className="mt-8 flex flex-wrap gap-3"
+          >
+            <Magnetic className="inline-block">
+              <Link
+                href={contacto}
+                className="boton-gradiente inline-block rounded-xl px-6 py-3.5 font-semibold shadow-lg shadow-[#6366f1]/25 transition hover:scale-105 transform"
+              >
+                {t.ctaPrimario}
+              </Link>
+            </Magnetic>
+            <Magnetic className="inline-block">
+              <Link
+                href={proyectos}
+                className="inline-block rounded-xl border border-white/20 px-6 py-3.5 font-semibold transition hover:scale-105 hover:border-white/50 hover:bg-white/5 transform"
+              >
+                {t.ctaSecundario}
+              </Link>
+            </Magnetic>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.45, duration: 0.6 }}
+            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
+          >
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[#7ee2a8] transition hover:text-white"
+            >
+              <FaWhatsapp aria-hidden="true" /> {t.whatsapp}
+            </a>
+          </motion.div>
+
+          {/* Chips de etapas */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.6 }}
+            className="mt-8 flex flex-wrap gap-2"
+          >
+            {t.chips.map((chip) => (
+              <Link
+                key={chip.href}
+                href={chip.href}
+                className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-texto-claro transition hover:border-white/40 hover:bg-white/10"
+              >
+                {chip.label}
+              </Link>
+            ))}
+          </motion.div>
+
+          {/* KPIs */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.58, duration: 0.6 }}
+            className="mt-9 grid max-w-2xl gap-4 sm:grid-cols-3"
+          >
+            {t.kpis.map((k) => (
+              <div key={k.label} className="border-l border-white/15 pl-4">
+                <p className="texto-gradiente text-xl font-bold md:text-2xl">
+                  {k.value}
+                </p>
+                <p className="mt-1 text-xs leading-snug text-texto-claro-suave">
+                  {k.label}
+                </p>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* Redes + marca */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.7, duration: 0.6 }}
+            className="mt-9 flex flex-wrap items-center justify-between gap-4"
+          >
+            <p className="text-xs text-texto-claro-suave">{t.marcaPie}</p>
+            <div className="flex items-center gap-4 text-lg text-texto-claro-suave">
+              <a
+                href="https://www.linkedin.com/in/wilson-valencia-939069408/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.linkedinAria}
+                className="transition hover:scale-110 hover:text-white transform"
+              >
+                <FaLinkedin aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/FronDeveloper"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.githubAria}
+                className="transition hover:scale-110 hover:text-white transform"
+              >
+                <FaGithub aria-hidden="true" />
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                aria-label={t.emailAria}
+                className="transition hover:scale-110 hover:text-white transform"
+              >
+                <MdEmail aria-hidden="true" />
+              </a>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* COLUMNA DERECHA: panel ilustrativo del lanzamiento */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-6 text-center md:text-left"
+          initial={{ opacity: 0, y: 40, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: 0.35, duration: 0.7 }}
+          className="relative mx-auto w-full max-w-xl lg:max-w-none"
         >
-          {/* Badge de disponibilidad (vidrio sobre navy) */}
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/15 px-3 py-1 rounded-full mb-4 backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-emerald-300 text-xs font-semibold">Disponible para nuevos proyectos</span>
+          <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-[#4c9fff]/15 via-transparent to-[#a78bfa]/15 blur-2xl" aria-hidden="true" />
+          <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/[0.06] p-5 shadow-2xl shadow-black/30 backdrop-blur-md md:p-7">
+            <div className="linea-gradiente absolute left-0 right-0 top-0 opacity-80" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-texto-claro-suave">
+                {t.panel.etiqueta}
+              </p>
+              <span className="flex gap-1.5" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
+              </span>
+            </div>
+            <p className="mt-2 text-xl font-bold text-texto-claro md:text-2xl">
+              {t.panel.titulo}
+            </p>
+
+            <div className="mt-6 space-y-3">
+              {t.panel.items.map((item) => (
+                <div
+                  key={item.numero}
+                  className="flex items-start gap-4 rounded-2xl border border-white/10 bg-navy-950/45 p-4 transition hover:border-white/25"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4c9fff]/25 to-[#a78bfa]/25 text-sm font-bold text-white">
+                    {item.numero}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-texto-claro">
+                        {item.titulo}
+                      </p>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <FaCheck aria-hidden="true" className="text-[8px]" />
+                        {item.estado}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-texto-claro-suave">
+                      {item.descripcion}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs text-texto-claro-suave">
+              {t.panel.pie}
+            </div>
           </div>
         </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl md:text-6xl font-bold leading-tight tracking-tight text-center md:text-left"
-        >
-          Tu negocio tiene objetivos. Nosotros desarrollamos la tecnología para
-          alcanzarlos.
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="mt-6 text-texto-claro-suave text-lg text-center md:text-left"
-        >
-          Desarrollamos soluciones adaptadas a tus necesidades, desde una página web hasta sistemas completos para gestionar y optimizar tu operación.
-        </motion.p>
-
-        {/* Chips de servicios */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="mt-8 flex flex-wrap gap-2 justify-center md:justify-start"
-        >
-          {SERVICIOS.map((s) => (
-            <Link
-              key={s.slug}
-              href={`/servicios/${s.slug}`}
-              className="text-xs px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-texto-claro hover:border-white/40 transition"
-            >
-              {s.icono} {s.nombre}
-            </Link>
-          ))}
-        </motion.div>
-
-        {/* KPIs */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.6 }}
-          className="mt-8 flex gap-8 text-sm justify-center md:justify-start"
-        >
-          {[
-            { value: "9", label: "Casos de estudio" },
-            { value: "6", label: "Servicios con página propia" },
-          ].map((k) => (
-            <div key={k.label}>
-              <p className="texto-gradiente text-2xl font-bold">{k.value}</p>
-              <p className="text-texto-claro-suave text-xs">{k.label}</p>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Botones */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="mt-8 flex gap-4 flex-wrap justify-center md:justify-start"
-        >
-          <Magnetic className="inline-block">
-            <Link
-              href="/cotizar"
-              className="boton-gradiente px-6 py-3 font-semibold rounded-xl transition hover:scale-105 transform shadow-lg shadow-[#6366f1]/25 inline-block"
-            >
-              Quiero desarrollar mi proyecto
-            </Link>
-          </Magnetic>
-          <Magnetic className="inline-block">
-            <Link
-              href="/projects"
-              className="px-6 py-3 border border-white/20 rounded-xl hover:border-white/50 hover:bg-white/5 transition hover:scale-105 transform inline-block"
-            >
-              Ver proyectos
-            </Link>
-          </Magnetic>
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6, duration: 0.6 }}
-          className="mt-8 text-xs text-texto-claro-suave text-center md:text-left"
-        >
-          {BRAND.name} · {BRAND.descriptor} · Colombia
-        </motion.p>
       </div>
-
-      {/* REDES */}
-      <motion.div
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-        className="flex md:flex-col gap-6 mt-10 md:mt-0 text-2xl md:items-end z-10 text-texto-claro-suave"
-      >
-        <a
-          href="https://www.linkedin.com/in/wilson-valencia-939069408/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Perfil de LinkedIn de Indexxel"
-          className="hover:text-white transition hover:scale-110 transform"
-        >
-          <FaLinkedin aria-hidden="true" />
-        </a>
-        <a
-          href="https://github.com/FronDeveloper"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Perfil de GitHub de Indexxel"
-          className="hover:text-white transition hover:scale-110 transform"
-        >
-          <FaGithub aria-hidden="true" />
-        </a>
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          aria-label="Escribir un correo a Indexxel"
-          className="hover:text-white transition hover:scale-110 transform"
-        >
-          <MdEmail aria-hidden="true" />
-        </a>
-      </motion.div>
-
     </section>
   );
 }

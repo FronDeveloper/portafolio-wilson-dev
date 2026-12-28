@@ -6,72 +6,85 @@ import Link from "next/link";
 import { FaCheckCircle, FaArrowRight } from "react-icons/fa";
 import SpotlightCard from "./SpotlightCard";
 
+/**
+ * Tarjeta de solución / caso de éxito.
+ * Sin etiquetas de tecnologías ni "Demo funcional": solo el resultado,
+ * lo que incluye y los enlaces para probarlo o conocer más.
+ */
 export default function ProjectCard({
   title,
   description,
-  problem,
-  solution,
-  tech,
+  facts = [],
   link,
   image,
-  status = null,
   liveUrl = null,
-  facts = [],
+  badge = null,
+  incluyeLabel = "Qué incluye",
+  liveLabel = "Probar demo",
+  detailLabel = "Ver detalles",
   headingLevel = "h3",
 }) {
   const CardTitle = headingLevel;
+
   return (
     <SpotlightCard className="h-full rounded-2xl" maxTilt={2}>
-      <motion.div
+      <motion.article
         variants={{
           hidden: { opacity: 0, y: 40 },
           visible: { opacity: 1, y: 0 },
         }}
         transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        className="h-full bg-superficie border border-borde rounded-2xl overflow-hidden hover:border-acento transition flex flex-col"
+        className="flex h-full flex-col overflow-hidden rounded-2xl border border-borde bg-superficie transition hover:border-acento"
       >
-        <Link href={link} className="block shrink-0">
-          <div className="relative w-full aspect-video overflow-hidden cursor-pointer">
+        <Link href={link} className="block shrink-0" tabIndex={-1} aria-hidden="true">
+          <div className="relative aspect-video w-full overflow-hidden">
             <Image
               src={image}
-              alt={title}
+              alt=""
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-transform duration-500 hover:scale-105"
             />
-            {status && (
-              <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                <span className="text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-amber-300/40">
-                  {status}
-                </span>
-              </div>
+            {badge && (
+              <span
+                className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur ${
+                  badge.tipo === "caso"
+                    ? "bg-emerald-500/95 text-white"
+                    : "bg-white/95 text-navy-950"
+                }`}
+              >
+                {badge.label}
+              </span>
             )}
-            <div className="absolute inset-0 bg-tinta/40 opacity-0 hover:opacity-100 transition flex items-center justify-center">
-              <span className="text-tinta text-sm">Ver caso de estudio</span>
-            </div>
           </div>
         </Link>
 
-        <div className="p-6 2xl:p-7 flex flex-col justify-between flex-1">
-        <div>
-          <CardTitle className="text-xl xl:text-2xl font-semibold text-acento leading-snug">
-            {title}
+        <div className="flex flex-1 flex-col p-6 2xl:p-7">
+          <CardTitle className="text-xl font-semibold leading-snug text-tinta">
+            <Link href={link} className="transition hover:text-acento">
+              {title}
+            </Link>
           </CardTitle>
 
-          <p className="text-tinta-suave mt-3 text-sm md:text-[15px] leading-relaxed">
+          <p className="mt-3 text-sm leading-relaxed text-tinta-suave md:text-[15px]">
             {description}
           </p>
 
-          {/* Hechos verificables (antes: métricas no verificadas) */}
           {facts.length > 0 && (
-            <div className="mt-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave mb-2">
-                Funcionalidades verificadas
+            <div className="mt-5">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave">
+                {incluyeLabel}
               </p>
               <ul className="space-y-2">
                 {facts.map((f, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm md:text-[15px] leading-snug text-tinta">
-                    <FaCheckCircle className="text-acento flex-shrink-0 mt-0.5" />
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2 text-sm leading-snug text-tinta"
+                  >
+                    <FaCheckCircle
+                      className="mt-0.5 flex-shrink-0 text-acento"
+                      aria-hidden="true"
+                    />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -79,42 +92,26 @@ export default function ProjectCard({
             </div>
           )}
 
-          <div className="mt-5 text-sm md:text-[15px] leading-relaxed text-tinta-suave">
-            <p>
-              <span className="text-tinta font-medium">Problema:</span> {problem}
-            </p>
-            <p className="mt-2">
-              <span className="text-tinta font-medium">Solución:</span> {solution}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-1 mt-4">
-            {tech.split(" / ").map((t, idx) => (
-              <span key={idx} className="text-xs text-tinta bg-fondo px-2 py-1 rounded">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-5 pt-4 border-t border-borde/70 flex flex-wrap items-center gap-x-5 gap-y-2">
-          {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-acento hover:underline inline-flex items-center gap-1"
-              onClick={(e) => e.stopPropagation()}
+          <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-borde/70 pt-4 text-sm">
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-acento hover:underline"
+              >
+                {liveLabel} <FaArrowRight className="text-[10px]" aria-hidden="true" />
+              </a>
+            )}
+            <Link
+              href={link}
+              className="inline-flex items-center gap-1 text-tinta underline transition hover:text-acento"
             >
-              Ver en vivo <FaArrowRight className="text-[10px]" />
-            </a>
-          )}
-          <Link href={link} className="text-sm text-tinta hover:text-acento underline inline-flex items-center gap-1">
-            Caso de estudio <FaArrowRight className="text-[10px]" />
-          </Link>
+              {detailLabel} <FaArrowRight className="text-[10px]" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-        </div>
-      </motion.div>
+      </motion.article>
     </SpotlightCard>
   );
 }

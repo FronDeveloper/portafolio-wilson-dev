@@ -1,67 +1,70 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/pricing";
 import { SLUGS_SERVICIO } from "@/lib/servicios";
+import { SLUGS_PROYECTO } from "@/lib/proyectos-contenido";
 
-const PROYECTOS = [
-  "flowbill",
-  "agenda-pro",
-  "fuzychat-ai",
-  "insightai-dashboard",
-  "minimo-studio",
-  "pisarte",
-  "saberly",
-  "rpg",
-  "faebo",
-];
+type Cambio = "weekly" | "monthly" | "yearly";
+
+/**
+ * Entradas bilingües (ES + EN) con hreflang es / en / x-default.
+ * Cada URL de idioma se lista por separado, como pide Google.
+ */
+function bilingue(
+  rutaEs: string,
+  rutaEn: string,
+  ahora: Date,
+  cambio: Cambio,
+  prioridad: number
+): MetadataRoute.Sitemap {
+  const languages = {
+    es: `${SITE_URL}${rutaEs}`,
+    en: `${SITE_URL}${rutaEn}`,
+    "x-default": `${SITE_URL}${rutaEs}`,
+  };
+  const base = {
+    lastModified: ahora,
+    changeFrequency: cambio,
+    priority: prioridad,
+    alternates: { languages },
+  };
+  if (rutaEs === rutaEn) {
+    return [{ url: `${SITE_URL}${rutaEs}`, ...base }];
+  }
+  return [
+    { url: `${SITE_URL}${rutaEs}`, ...base },
+    { url: `${SITE_URL}${rutaEn}`, ...base },
+  ];
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const ahora = new Date();
 
   const estaticas: MetadataRoute.Sitemap = [
-    {
-      url: `${SITE_URL}/`,
-      lastModified: ahora,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
+    ...bilingue("/", "/en", ahora, "weekly", 1),
+    ...bilingue("/servicios", "/en/services", ahora, "monthly", 0.9),
+    ...bilingue("/projects", "/en/projects", ahora, "weekly", 0.9),
+    ...bilingue("/about", "/en/about", ahora, "monthly", 0.8),
+    ...bilingue("/contact", "/en/contact", ahora, "monthly", 0.8),
     {
       url: `${SITE_URL}/cotizar`,
       lastModified: ahora,
       changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/projects`,
-      lastModified: ahora,
-      changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.8,
     },
     {
       url: `${SITE_URL}/fuzychat`,
       lastModified: ahora,
       changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/about`,
-      lastModified: ahora,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/contact`,
-      lastModified: ahora,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/servicios`,
-      lastModified: ahora,
-      changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.7,
     },
     {
       url: `${SITE_URL}/alianzas`,
+      lastModified: ahora,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${SITE_URL}/costo-tienda-online-colombia`,
       lastModified: ahora,
       changeFrequency: "monthly",
       priority: 0.6,
@@ -80,19 +83,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const proyectos: MetadataRoute.Sitemap = PROYECTOS.map((slug) => ({
-    url: `${SITE_URL}/projects/${slug}`,
-    lastModified: ahora,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
+  const proyectos: MetadataRoute.Sitemap = SLUGS_PROYECTO.flatMap((slug) =>
+    bilingue(
+      `/projects/${slug}`,
+      `/en/projects/${slug}`,
+      ahora,
+      "monthly",
+      0.7
+    )
+  );
 
-  const servicios: MetadataRoute.Sitemap = SLUGS_SERVICIO.map((slug) => ({
-    url: `${SITE_URL}/servicios/${slug}`,
-    lastModified: ahora,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
+  const servicios: MetadataRoute.Sitemap = SLUGS_SERVICIO.flatMap((slug) =>
+    bilingue(
+      `/servicios/${slug}`,
+      `/en/services/${slug}`,
+      ahora,
+      "monthly",
+      0.7
+    )
+  );
 
   return [...estaticas, ...proyectos, ...servicios];
 }

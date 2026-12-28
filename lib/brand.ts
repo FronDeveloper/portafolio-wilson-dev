@@ -6,7 +6,7 @@
 export const BRAND = {
   name: "Indexxel",
   /** Qué es, para debajo del nombre. */
-  descriptor: "Desarrollo de software a la medida para empresas y agencias",
+  descriptor: "Lanzamiento digital para emprendedores y pymes",
   /** La persona detrás del estudio (sigue visible en propuestas y contratos). */
   founder: "Wilson Valencia",
   founderRole: "Fundador y desarrollador de software",
