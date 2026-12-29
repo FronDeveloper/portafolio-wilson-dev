@@ -39,6 +39,24 @@ interface Pago {
   vence: string;
 }
 
+type TipoDocumento = "propuesta" | "contrato" | "acta" | "factura" | "otro";
+
+interface Documento {
+  id: string;
+  tipo: TipoDocumento;
+  nombre: string;
+  url: string;
+  fecha: string;
+}
+
+const TIPOS_DOCUMENTO: { id: TipoDocumento; label: string }[] = [
+  { id: "propuesta", label: "Propuesta" },
+  { id: "contrato", label: "Contrato" },
+  { id: "acta", label: "Acta de entrega" },
+  { id: "factura", label: "Factura electrónica" },
+  { id: "otro", label: "Otro documento" },
+];
+
 interface Proyecto {
   id: string;
   token: string;
@@ -55,6 +73,7 @@ interface Proyecto {
   creadoEn: string;
   hitos: Hito[];
   pagos: Pago[];
+  documentos: Documento[];
 }
 
 interface ConfigPagos {
@@ -830,7 +849,7 @@ function ProyectoCard({
         aria-expanded={abierto}
         className="text-tinta-suave hover:text-tinta text-xs mt-4 border border-borde hover:border-borde-fuerte rounded-lg px-3 py-1.5 transition"
       >
-        {abierto ? "Ocultar hitos y pagos" : "Gestionar hitos y pagos"}
+        {abierto ? "Ocultar hitos, pagos y documentos" : "Gestionar hitos, pagos y documentos"}
       </button>
 
       {abierto && (
@@ -841,6 +860,11 @@ function ProyectoCard({
             onToast={onToast}
           />
           <Pagos
+            proyecto={proyecto}
+            onRecargar={onRecargar}
+            onToast={onToast}
+          />
+          <Documentos
             proyecto={proyecto}
             onRecargar={onRecargar}
             onToast={onToast}
@@ -1225,6 +1249,184 @@ function Pagos({
         Crea el link de pago en tu panel de Wompi y pégalo aquí: el cliente lo
         verá como botón &quot;Pagar con Wompi&quot;. Los cobros no son automáticos;
         tú confirmas cada pago.
+      </p>
+    </div>
+  );
+}
+
+// ── Documentos del proyecto ──────────────────────────────────────────────────
+
+function Documentos({
+  proyecto,
+  onRecargar,
+  onToast,
+}: {
+  proyecto: Proyecto;
+  onRecargar: () => Promise<void>;
+  onToast: (msg: string) => void;
+}) {
+  const [form, setForm] = useState({
+    tipo: "propuesta" as TipoDocumento,
+    nombre: "",
+    url: "",
+    fecha: "",
+  });
+  const [creando, setCreando] = useState(false);
+
+  const crear = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (creando) return;
+    if (!form.nombre.trim()) {
+      onToast("Escribe un nombre para el documento.");
+      return;
+    }
+    if (!/^https?:\/\//i.test(form.url.trim())) {
+      onToast("El enlace debe empezar por http:// o https://");
+      return;
+    }
+    setCreando(true);
+    try {
+      const res = await fetch("/api/panel/proyectos/documentos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proyectoId: proyecto.id, ...form }),
+      });
+      if (res.ok) {
+        setForm({ tipo: "propuesta", nombre: "", url: "", fecha: "" });
+        await onRecargar();
+        onToast("📎 Documento agregado al portal");
+      } else {
+        const data = await res.json().catch(() => null);
+        onToast(data?.error || "No se pudo agregar el documento.");
+      }
+    } catch {
+      onToast("Error de conexión.");
+    } finally {
+      setCreando(false);
+    }
+  };
+
+  const borrar = async (d: Documento) => {
+    if (!window.confirm(`¿Quitar el documento "${d.nombre}" del portal?`)) return;
+    try {
+      const res = await fetch("/api/panel/proyectos/documentos", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proyectoId: proyecto.id, id: d.id }),
+      });
+      if (res.ok) {
+        await onRecargar();
+        onToast("🗑 Documento quitado");
+      } else {
+        const data = await res.json().catch(() => null);
+        onToast(data?.error || "No se pudo quitar el documento.");
+      }
+    } catch {
+      onToast("Error de conexión.");
+    }
+  };
+
+  const etiqueta = (tipo: TipoDocumento) =>
+    TIPOS_DOCUMENTO.find((t) => t.id === tipo)?.label || "Documento";
+  const docs = proyecto.documentos || [];
+
+  return (
+    <div>
+      <h3 className="text-tinta text-xs font-semibold mb-2">
+        Documentos del proyecto
+      </h3>
+
+      {docs.length === 0 ? (
+        <p className="text-tinta-suave text-xs mb-3">
+          Sin documentos todavía. Agrega los enlaces a la propuesta, el contrato
+          firmado, el acta de entrega o las facturas electrónicas (DIAN).
+        </p>
+      ) : (
+        <ul className="space-y-2 mb-3">
+          {docs.map((d) => (
+            <li
+              key={d.id}
+              className="flex flex-wrap items-center gap-2 bg-fondo border border-borde rounded-lg px-3 py-2"
+            >
+              <span className="text-tinta text-xs flex-1 min-w-[160px]">
+                <span className="text-acento font-semibold">
+                  {etiqueta(d.tipo)}
+                </span>{" "}
+                · {d.nombre}
+                {d.fecha ? (
+                  <span className="text-tinta-suave"> · {fechaCorta(d.fecha)}</span>
+                ) : null}
+              </span>
+              <a
+                href={d.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-tinta-suave hover:text-tinta text-[11px] border border-borde hover:border-borde-fuerte rounded-md px-2 py-1 transition"
+              >
+                Abrir ↗
+              </a>
+              <button
+                onClick={() => borrar(d)}
+                aria-label={`Quitar documento ${d.nombre}`}
+                className="text-tinta-suave hover:text-red-700 text-xs px-1.5"
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <form onSubmit={crear} className="grid sm:grid-cols-2 gap-2">
+        <select
+          value={form.tipo}
+          onChange={(e) =>
+            setForm({ ...form, tipo: e.target.value as TipoDocumento })
+          }
+          aria-label="Tipo de documento"
+          className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
+        >
+          {TIPOS_DOCUMENTO.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        <input
+          value={form.nombre}
+          onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+          maxLength={160}
+          placeholder="Nombre (ej: Contrato firmado)"
+          aria-label="Nombre del documento"
+          className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+        />
+        <input
+          value={form.url}
+          onChange={(e) => setForm({ ...form, url: e.target.value })}
+          maxLength={1000}
+          placeholder="Enlace https:// (Drive, Dropbox, PDF firmado…)"
+          aria-label="Enlace del documento"
+          className="sm:col-span-2 bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+        />
+        <input
+          type="date"
+          value={form.fecha}
+          onChange={(e) => setForm({ ...form, fecha: e.target.value })}
+          aria-label="Fecha del documento"
+          className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
+        />
+        <button
+          type="submit"
+          disabled={creando}
+          className="bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+        >
+          {creando ? "…" : "Agregar documento"}
+        </button>
+      </form>
+      <p className="text-tinta-suave text-[11px] mt-2">
+        El cliente verá estos enlaces en la sección «Documentos del proyecto» de
+        su portal privado. Asegúrate de que el enlace tenga permiso de lectura
+        para él.
       </p>
     </div>
   );

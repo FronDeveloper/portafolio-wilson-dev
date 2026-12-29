@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AprobarHito from "@/components/AprobarHito";
 import {
+  ETIQUETA_DOCUMENTO,
   ETIQUETA_HITO,
   ETIQUETA_PROYECTO,
   obtenerConfigPagos,
   obtenerProyectoPorToken,
   type EstadoHito,
   type EstadoProyecto,
+  type TipoDocumento,
 } from "@/lib/proyectos-db";
 import { CONTACT_EMAIL, SITE_HOST, WHATSAPP_PHONE } from "@/lib/pricing";
 
@@ -47,6 +49,14 @@ const COLOR_HITO: Record<EstadoHito, string> = {
   completado: "text-emerald-700 border-emerald-500/60 bg-emerald-500/10",
   en_curso: "text-acento border-acento/60 bg-acento/10",
   pendiente: "text-tinta-suave border-borde bg-fondo",
+};
+
+const ICONO_DOCUMENTO: Record<TipoDocumento, string> = {
+  propuesta: "📄",
+  contrato: "✍️",
+  acta: "✅",
+  factura: "🧾",
+  otro: "📎",
 };
 
 function dinero(monto: number, moneda: string): string {
@@ -437,6 +447,107 @@ export default async function ProyectoPage({
                 Enviar comprobante por WhatsApp
               </a>
             </div>
+          )}
+        </section>
+
+        {/* Documentos del proyecto */}
+        <section aria-labelledby="documentos-titulo" className="mb-8">
+          <h2 id="documentos-titulo" className="text-lg font-semibold mb-4">
+            Documentos del proyecto
+          </h2>
+
+          {proyecto.documentos.length === 0 ? (
+            <div className="bg-superficie border border-borde rounded-2xl p-6">
+              <p className="text-tinta-suave text-sm leading-relaxed">
+                Aquí encontrarás la propuesta, el contrato, las actas de entrega
+                y las facturas de tu proyecto a medida que las compartamos. Cada
+                pago se respalda con factura electrónica de venta (DIAN).
+              </p>
+              <p className="text-tinta-suave text-xs leading-relaxed mt-3">
+                Mientras tanto, puedes consultar nuestra{" "}
+                <Link
+                  href="/privacidad"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-acento underline hover:opacity-80"
+                >
+                  política de privacidad
+                </Link>{" "}
+                y nuestros{" "}
+                <Link
+                  href="/terminos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-acento underline hover:opacity-80"
+                >
+                  términos y condiciones
+                </Link>
+                .
+              </p>
+            </div>
+          ) : (
+            <>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {proyecto.documentos.map((doc) => (
+                  <li
+                    key={doc.id}
+                    className="bg-superficie border border-borde rounded-2xl p-4 sm:p-5 flex flex-col gap-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className="w-10 h-10 shrink-0 rounded-xl bg-acento/10 border border-acento/20 flex items-center justify-center text-lg"
+                        aria-hidden="true"
+                      >
+                        {ICONO_DOCUMENTO[doc.tipo]}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-acento bg-acento/10 rounded-full px-2 py-0.5">
+                          {ETIQUETA_DOCUMENTO[doc.tipo]}
+                        </span>
+                        <p className="text-tinta text-sm font-semibold mt-1 break-words">
+                          {doc.nombre}
+                        </p>
+                        {doc.fecha ? (
+                          <p className="text-tinta-suave text-[11px] mt-0.5">
+                            {fechaLegible(doc.fecha)}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                    <a
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 border border-acento/40 text-acento hover:bg-acento hover:text-white text-xs font-semibold px-3 py-2 rounded-lg transition"
+                    >
+                      Abrir documento ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-tinta-suave text-xs leading-relaxed mt-4">
+                Cada pago se respalda con factura electrónica de venta (DIAN).
+                Consulta también nuestra{" "}
+                <Link
+                  href="/privacidad"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-acento underline hover:opacity-80"
+                >
+                  política de privacidad
+                </Link>{" "}
+                y nuestros{" "}
+                <Link
+                  href="/terminos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-acento underline hover:opacity-80"
+                >
+                  términos y condiciones
+                </Link>
+                .
+              </p>
+            </>
           )}
         </section>
 

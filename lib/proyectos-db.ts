@@ -45,6 +45,23 @@ export const ETIQUETA_HITO: Record<EstadoHito, string> = {
 export const ESTADOS_PAGO = ["pendiente", "pagado"] as const;
 export type EstadoPago = (typeof ESTADOS_PAGO)[number];
 
+export const TIPOS_DOCUMENTO = [
+  "propuesta",
+  "contrato",
+  "acta",
+  "factura",
+  "otro",
+] as const;
+export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
+
+export const ETIQUETA_DOCUMENTO: Record<TipoDocumento, string> = {
+  propuesta: "Propuesta",
+  contrato: "Contrato",
+  acta: "Acta",
+  factura: "Factura",
+  otro: "Documento",
+};
+
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
 export interface Hito {
@@ -74,6 +91,14 @@ export interface Pago {
   orden: number;
 }
 
+export interface Documento {
+  id: string;
+  tipo: TipoDocumento;
+  nombre: string;
+  url: string;
+  fecha: string;
+}
+
 export interface Proyecto {
   id: string;
   token: string;
@@ -90,6 +115,7 @@ export interface Proyecto {
   creadoEn: string;
   hitos: Hito[];
   pagos: Pago[];
+  documentos: Documento[];
 }
 
 export interface ConfigPagos {
@@ -156,6 +182,7 @@ async function ensureSchema(pool: PgPool): Promise<void> {
       fecha_entrega TEXT NOT NULL DEFAULT '',
       valor_total BIGINT NOT NULL DEFAULT 0,
       moneda TEXT NOT NULL DEFAULT 'COP',
+      documentos JSONB NOT NULL DEFAULT '[]'::jsonb,
       creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
     );
 
@@ -203,6 +230,9 @@ async function ensureSchema(pool: PgPool): Promise<void> {
     -- Migración para bases creadas antes de la aprobación del cliente.
     ALTER TABLE hitos ADD COLUMN IF NOT EXISTS aprobado_por TEXT NOT NULL DEFAULT '';
     ALTER TABLE hitos ADD COLUMN IF NOT EXISTS aprobado_en TIMESTAMPTZ;
+
+    -- Migración para bases creadas antes de los documentos del proyecto.
+    ALTER TABLE proyectos ADD COLUMN IF NOT EXISTS documentos JSONB NOT NULL DEFAULT '[]'::jsonb;
   `);
   _schemaReady = true;
 }
@@ -247,6 +277,44 @@ function mapPago(r: Record<string, unknown>): Pago {
   };
 }
 
+function urlDocumento(v: unknown): string {
+  const s = typeof v === "string" ? v.trim().slice(0, 1000) : "";
+  return /^https?:\/\//i.test(s) ? s : "";
+}
+
+function mapDocumentos(raw: unknown): Documento[] {
+  let valor = raw;
+  if (typeof valor === "string") {
+    try {
+      valor = JSON.parse(valor);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(valor)) return [];
+  const docs: Documento[] = [];
+  for (const item of valor) {
+    if (!item || typeof item !== "object") continue;
+    const r = item as Record<string, unknown>;
+    const url = urlDocumento(r.url);
+    const nombre = String(r.nombre || "").trim().slice(0, 160);
+    if (!url || !nombre) continue;
+    const tipo = TIPOS_DOCUMENTO.includes(r.tipo as TipoDocumento)
+      ? (r.tipo as TipoDocumento)
+      : "otro";
+    docs.push({
+      id: String(r.id || "") || crypto.randomBytes(4).toString("hex"),
+      tipo,
+      nombre,
+      url,
+      fecha: /^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha || ""))
+        ? String(r.fecha)
+        : "",
+    });
+  }
+  return docs.slice(0, 80);
+}
+
 function mapProyecto(r: Record<string, unknown>): Proyecto {
   const estado = String(r.estado) as EstadoProyecto;
   return {
@@ -265,6 +333,7 @@ function mapProyecto(r: Record<string, unknown>): Proyecto {
     creadoEn: new Date(r.creado_en as string).toISOString(),
     hitos: [],
     pagos: [],
+    documentos: mapDocumentos(r.documentos),
   };
 }
 
@@ -356,7 +425,7 @@ export async function listarProyectos(): Promise<Proyecto[] | null> {
     await ensureSchema(pool);
     const { rows } = await pool.query(
       `SELECT id, token, cliente, email, nombre, descripcion, tipo, estado,
-              fecha_inicio, fecha_entrega, valor_total, moneda, creado_en
+              fecha_inicio, fecha_entrega, valor_total, moneda, documentos, creado_en
        FROM proyectos ORDER BY creado_en DESC`
     );
     return adjuntarHitosYPagos(pool, rows.map(mapProyecto));
@@ -376,7 +445,7 @@ export async function obtenerProyectoPorToken(
     await ensureSchema(pool);
     const { rows } = await pool.query(
       `SELECT id, token, cliente, email, nombre, descripcion, tipo, estado,
-              fecha_inicio, fecha_entrega, valor_total, moneda, creado_en
+              fecha_inicio, fecha_entrega, valor_total, moneda, documentos, creado_en
        FROM proyectos WHERE token = $1 LIMIT 1`,
       [token]
     );
@@ -436,6 +505,97 @@ export async function eliminarProyecto(id: number): Promise<boolean | null> {
     return (rowCount ?? 0) > 0;
   } catch (err) {
     console.error("[Proyectos] Error al eliminar:", err);
+    return false;
+  }
+}
+
+// ── Documentos del proyecto ──────────────────────────────────────────────────
+
+export interface DocumentoInput {
+  tipo?: string;
+  nombre: string;
+  url: string;
+  fecha?: string;
+}
+
+const MAX_DOCUMENTOS = 80;
+
+/**
+ * Agrega un documento (propuesta, contrato, acta, factura…) al portal del
+ * proyecto. Solo guarda enlaces http(s): el archivo vive en Drive, Dropbox
+ * o el repositorio documental del cliente, nunca en la base de datos.
+ */
+export async function agregarDocumento(
+  proyectoId: number,
+  data: DocumentoInput
+): Promise<Documento | "no_encontrado" | "limite" | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const url = urlDocumento(data.url);
+    const nombre = (data.nombre || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    if (!url || !nombre) return null;
+    const tipo = TIPOS_DOCUMENTO.includes(data.tipo as TipoDocumento)
+      ? (data.tipo as TipoDocumento)
+      : "otro";
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(data.fecha || "")
+      ? (data.fecha as string)
+      : "";
+
+    const { rows } = await pool.query(
+      `SELECT documentos FROM proyectos WHERE id=$1 LIMIT 1`,
+      [proyectoId]
+    );
+    if (rows.length === 0) return "no_encontrado";
+    const docs = mapDocumentos(rows[0].documentos);
+    if (docs.length >= MAX_DOCUMENTOS) return "limite";
+
+    const nuevo: Documento = {
+      id: crypto.randomBytes(6).toString("hex"),
+      tipo,
+      nombre,
+      url,
+      fecha,
+    };
+    const { rowCount } = await pool.query(
+      `UPDATE proyectos SET documentos=$2::jsonb WHERE id=$1`,
+      [proyectoId, JSON.stringify([...docs, nuevo])]
+    );
+    return (rowCount ?? 0) > 0 ? nuevo : "no_encontrado";
+  } catch (err) {
+    console.error("[Proyectos] Error al agregar documento:", err);
+    return null;
+  }
+}
+
+export async function eliminarDocumento(
+  proyectoId: number,
+  documentoId: string
+): Promise<boolean | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const id = (documentoId || "").trim().slice(0, 80);
+    if (!id) return false;
+
+    const { rows } = await pool.query(
+      `SELECT documentos FROM proyectos WHERE id=$1 LIMIT 1`,
+      [proyectoId]
+    );
+    if (rows.length === 0) return false;
+    const docs = mapDocumentos(rows[0].documentos);
+    const restantes = docs.filter((d) => d.id !== id);
+    if (restantes.length === docs.length) return false;
+
+    const { rowCount } = await pool.query(
+      `UPDATE proyectos SET documentos=$2::jsonb WHERE id=$1`,
+      [proyectoId, JSON.stringify(restantes)]
+    );
+    return (rowCount ?? 0) > 0;
+  } catch (err) {
+    console.error("[Proyectos] Error al eliminar documento:", err);
     return false;
   }
 }
