@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { clientIp, createRateLimiter } from "@/lib/proposal";
-import { panelAuthed } from "@/lib/panel-auth";
+import { obtenerIdentidad } from "@/lib/panel-auth";
 import {
   agregarDocumento,
   eliminarDocumento,
   hayBaseDeDatos,
+  tieneAccesoProyecto,
 } from "@/lib/proyectos-db";
 
 /**
@@ -35,7 +36,8 @@ function urlSegura(v: unknown): string {
 }
 
 export async function POST(request: Request) {
-  if (!panelAuthed(request)) {
+  const identidad = await obtenerIdentidad(request).catch(() => null);
+  if (!identidad) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   if (limited(clientIp(request))) {
@@ -71,8 +73,26 @@ export async function POST(request: Request) {
     );
   }
 
+  const tipo = texto(body.tipo, 30) || "otro";
+  if (identidad.rol === "colaborador" && (tipo === "contrato" || tipo === "factura")) {
+    return NextResponse.json(
+      { error: "Contratos y facturas solo los agrega Wilson." },
+      { status: 403 }
+    );
+  }
+  const acceso = await tieneAccesoProyecto(
+    proyectoId,
+    identidad.rol === "owner" ? null : identidad.usuarioId
+  ).catch(() => null);
+  if (acceso === null) {
+    return NextResponse.json({ error: "Base de datos no configurada" }, { status: 503 });
+  }
+  if (!acceso) {
+    return NextResponse.json({ error: "Este proyecto no está asignado a tu cuenta." }, { status: 403 });
+  }
+
   const documento = await agregarDocumento(proyectoId, {
-    tipo: texto(body.tipo, 30) || "otro",
+    tipo,
     nombre,
     url,
     fecha: fecha(body.fecha),
@@ -99,8 +119,12 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!panelAuthed(request)) {
+  const identidad = await obtenerIdentidad(request).catch(() => null);
+  if (!identidad) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+  if (identidad.rol !== "owner") {
+    return NextResponse.json({ error: "Solo Wilson (owner) puede quitar documentos." }, { status: 403 });
   }
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });

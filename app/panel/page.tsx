@@ -173,6 +173,8 @@ function toPlainText(md: string): string {
 export default function PanelPage() {
   const [session, setSession] = useState("checking"); // checking | out | in
   const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [rol, setRol] = useState<"owner" | "colaborador">("owner");
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -199,7 +201,10 @@ export default function PanelPage() {
   useEffect(() => {
     fetch("/api/panel/login")
       .then((r) => r.json())
-      .then((d) => setSession(d?.authed ? "in" : "out"))
+      .then((d) => {
+        setRol(d?.rol === "colaborador" ? "colaborador" : "owner");
+        setSession(d?.authed ? "in" : "out");
+      })
       .catch(() => setSession("out"));
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
@@ -223,11 +228,13 @@ export default function PanelPage() {
       const res = await fetch("/api/panel/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok) {
         setPassword("");
+        setEmail("");
+        setRol(data?.rol === "colaborador" ? "colaborador" : "owner");
         setSession("in");
       } else {
         setLoginError(data?.error || "No se pudo iniciar sesión.");
@@ -348,11 +355,21 @@ export default function PanelPage() {
           ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Correo (solo colaboradores)"
+                autoComplete="username"
+                autoFocus
+                aria-label="Correo del colaborador (vacío para Wilson)"
+                className="w-full bg-fondo border border-borde rounded-xl px-4 py-3 text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+              />
+              <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Contraseña del panel"
-                autoFocus
+                autoComplete="current-password"
                 aria-label="Contraseña del panel"
                 className="w-full bg-fondo border border-borde rounded-xl px-4 py-3 text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
               />
@@ -367,10 +384,42 @@ export default function PanelPage() {
                 {loggingIn ? "Entrando…" : "Entrar"}
               </button>
               <p className="text-tinta-suave text-[11px] text-center">
-                La contraseña se define en la variable de entorno PANEL_PASSWORD.
+                Wilson: correo vacío + tu contraseña. Colaborador: tu correo y
+                contraseña asignados.
               </p>
             </form>
           )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Colaborador: solo acceso a proyectos asignados ──────────────────────────
+  if (rol === "colaborador") {
+    return (
+      <div className="fixed inset-0 z-[100] overflow-y-auto bg-fondo flex items-center justify-center px-4">
+        <div className="w-full max-w-sm text-center">
+          <h1 className="text-tinta text-xl font-semibold mb-2">
+            Espacio de trabajo
+          </h1>
+          <p className="text-tinta-suave text-sm leading-relaxed mb-6">
+            Tu acceso es a los proyectos que Wilson te asignó: tablero, hitos
+            y documentos de esos clientes.
+          </p>
+          <Link
+            href="/panel/proyectos"
+            className="inline-block bg-acento hover:bg-acento-hover text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+          >
+            Ir a mis proyectos →
+          </Link>
+          <div className="mt-4">
+            <button
+              onClick={handleLogout}
+              className="text-tinta-suave hover:text-tinta text-xs transition"
+            >
+              Salir
+            </button>
+          </div>
         </div>
       </div>
     );

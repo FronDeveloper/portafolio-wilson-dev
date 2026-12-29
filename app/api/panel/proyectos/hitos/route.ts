@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { clientIp, createRateLimiter } from "@/lib/proposal";
-import { panelAuthed } from "@/lib/panel-auth";
+import { obtenerIdentidad, type IdentidadPanel } from "@/lib/panel-auth";
 import {
   ESTADOS_HITO,
   actualizarHito,
   crearHito,
   eliminarHito,
   hayBaseDeDatos,
+  obtenerProyectoDeHito,
+  obtenerUsuarioPorId,
+  tieneAccesoProyecto,
   type EstadoHito,
 } from "@/lib/proyectos-db";
 
@@ -34,13 +37,42 @@ function datos(body: Record<string, unknown>) {
       ? body.estado
       : "pendiente") as EstadoHito,
     fecha: fecha(body.fecha),
+    asignadoA: texto(body.asignadoA, 20),
   };
 }
 
-export async function POST(request: Request) {
-  if (!panelAuthed(request)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+async function accesoProyecto(
+  request: Request,
+  proyectoId: number
+): Promise<{ identidad: IdentidadPanel; respuesta: null } | { identidad: null; respuesta: NextResponse }> {
+  const identidad = await obtenerIdentidad(request).catch(() => null);
+  if (!identidad) {
+    return { identidad: null, respuesta: NextResponse.json({ error: "No autorizado" }, { status: 401 }) };
   }
+  const acceso = await tieneAccesoProyecto(
+    proyectoId,
+    identidad.rol === "owner" ? null : identidad.usuarioId
+  ).catch(() => null);
+  if (acceso === null) {
+    return { identidad: null, respuesta: NextResponse.json({ error: "Base de datos no configurada" }, { status: 503 }) };
+  }
+  if (!acceso) {
+    return { identidad: null, respuesta: NextResponse.json({ error: "Este proyecto no está asignado a tu cuenta." }, { status: 403 }) };
+  }
+  return { identidad, respuesta: null };
+}
+
+async function asignadoValido(
+  asignadoA: string,
+  identidad: IdentidadPanel
+): Promise<boolean> {
+  if (!asignadoA) return true;
+  if (identidad.rol === "colaborador") return asignadoA === identidad.usuarioId;
+  const usuario = await obtenerUsuarioPorId(asignadoA).catch(() => null);
+  return !!usuario?.activo;
+}
+
+export async function POST(request: Request) {
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }
@@ -63,6 +95,11 @@ export async function POST(request: Request) {
   if (!data.titulo) {
     return NextResponse.json({ error: "El título del hito es obligatorio." }, { status: 400 });
   }
+  const { identidad, respuesta } = await accesoProyecto(request, proyectoId);
+  if (respuesta) return respuesta;
+  if (!(await asignadoValido(data.asignadoA, identidad))) {
+    return NextResponse.json({ error: "Responsable inválido para este proyecto." }, { status: 400 });
+  }
 
   const id = await crearHito(proyectoId, data);
   if (!id) {
@@ -72,9 +109,6 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!panelAuthed(request)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }
@@ -97,6 +131,15 @@ export async function PATCH(request: Request) {
   if (!data.titulo) {
     return NextResponse.json({ error: "El título del hito es obligatorio." }, { status: 400 });
   }
+  const proyectoIdStr = await obtenerProyectoDeHito(id).catch(() => null);
+  if (!proyectoIdStr) {
+    return NextResponse.json({ error: "No se encontró el hito." }, { status: 404 });
+  }
+  const { identidad, respuesta } = await accesoProyecto(request, Number(proyectoIdStr));
+  if (respuesta) return respuesta;
+  if (!(await asignadoValido(data.asignadoA, identidad))) {
+    return NextResponse.json({ error: "Responsable inválido para este proyecto." }, { status: 400 });
+  }
 
   const ok = await actualizarHito(id, data);
   if (ok === null) {
@@ -109,8 +152,12 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!panelAuthed(request)) {
+  const identidad = await obtenerIdentidad(request).catch(() => null);
+  if (!identidad) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+  if (identidad.rol !== "owner") {
+    return NextResponse.json({ error: "Solo Wilson (owner) puede borrar hitos." }, { status: 403 });
   }
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });

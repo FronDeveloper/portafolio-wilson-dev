@@ -42,12 +42,14 @@ const COLOR_ESTADO: Record<EstadoProyecto, string> = {
 const ICONO_HITO: Record<EstadoHito, string> = {
   completado: "✓",
   en_curso: "◐",
+  en_revision: "◔",
   pendiente: "○",
 };
 
 const COLOR_HITO: Record<EstadoHito, string> = {
   completado: "text-emerald-700 border-emerald-500/60 bg-emerald-500/10",
   en_curso: "text-acento border-acento/60 bg-acento/10",
+  en_revision: "text-blue-500 border-blue-500/50 bg-blue-500/10",
   pendiente: "text-tinta-suave border-borde bg-fondo",
 };
 

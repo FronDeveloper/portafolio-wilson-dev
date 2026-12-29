@@ -33,12 +33,18 @@ export const ETIQUETA_PROYECTO: Record<EstadoProyecto, string> = {
   entregado: "Entregado ✅",
 };
 
-export const ESTADOS_HITO = ["pendiente", "en_curso", "completado"] as const;
+export const ESTADOS_HITO = [
+  "pendiente",
+  "en_curso",
+  "en_revision",
+  "completado",
+] as const;
 export type EstadoHito = (typeof ESTADOS_HITO)[number];
 
 export const ETIQUETA_HITO: Record<EstadoHito, string> = {
   pendiente: "Pendiente",
   en_curso: "En curso",
+  en_revision: "En revisión",
   completado: "Completado",
 };
 
@@ -74,6 +80,10 @@ export interface Hito {
   /** Nombre que dejó el cliente al aprobar la etapa (vacío = sin aprobar). */
   aprobadoPor: string;
   aprobadoEn: string;
+  /** Usuario colaborador responsable (vacío = Wilson / sin asignar). */
+  asignadoA: string;
+  /** Nombre visible del responsable (solo panel interno, no portal cliente). */
+  asignadoNombre?: string;
   orden: number;
 }
 
@@ -116,6 +126,23 @@ export interface Proyecto {
   hitos: Hito[];
   pagos: Pago[];
   documentos: Documento[];
+  /** Ids de colaboradores con acceso a este proyecto (panel interno). */
+  miembroIds: string[];
+}
+
+export type RolPanel = "owner" | "colaborador";
+
+export interface UsuarioPanel {
+  id: string;
+  email: string;
+  nombre: string;
+  rol: RolPanel;
+  activo: boolean;
+  creadoEn: string;
+}
+
+interface UsuarioConHash extends UsuarioPanel {
+  passwordHash: string;
 }
 
 export interface ConfigPagos {
@@ -227,18 +254,56 @@ async function ensureSchema(pool: PgPool): Promise<void> {
     CREATE INDEX IF NOT EXISTS hitos_proyecto_idx ON hitos (proyecto_id, orden);
     CREATE INDEX IF NOT EXISTS pagos_proyecto_idx ON pagos (proyecto_id, orden);
 
+    -- Usuarios del panel (owner = Wilson por PANEL_PASSWORD; colaboradores con cuenta propia).
+    CREATE TABLE IF NOT EXISTS usuarios_panel (
+      id BIGSERIAL PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      nombre TEXT NOT NULL DEFAULT '',
+      password_hash TEXT NOT NULL DEFAULT '',
+      rol TEXT NOT NULL DEFAULT 'colaborador',
+      activo BOOLEAN NOT NULL DEFAULT true,
+      creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    -- Colaboradores asignados a cada proyecto (el owner siempre tiene acceso total).
+    CREATE TABLE IF NOT EXISTS miembros_proyecto (
+      proyecto_id BIGINT NOT NULL REFERENCES proyectos(id) ON DELETE CASCADE,
+      usuario_id BIGINT NOT NULL REFERENCES usuarios_panel(id) ON DELETE CASCADE,
+      asignado_en TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (proyecto_id, usuario_id)
+    );
+    CREATE INDEX IF NOT EXISTS miembros_usuario_idx ON miembros_proyecto (usuario_id);
+
     -- Migración para bases creadas antes de la aprobación del cliente.
     ALTER TABLE hitos ADD COLUMN IF NOT EXISTS aprobado_por TEXT NOT NULL DEFAULT '';
     ALTER TABLE hitos ADD COLUMN IF NOT EXISTS aprobado_en TIMESTAMPTZ;
 
     -- Migración para bases creadas antes de los documentos del proyecto.
     ALTER TABLE proyectos ADD COLUMN IF NOT EXISTS documentos JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+    -- Migración para bases creadas antes de asignar responsables a los hitos.
+    ALTER TABLE hitos ADD COLUMN IF NOT EXISTS asignado_a BIGINT REFERENCES usuarios_panel(id) ON DELETE SET NULL;
   `);
   _schemaReady = true;
 }
 
 function nuevoToken(): string {
   return crypto.randomBytes(18).toString("base64url");
+}
+
+function idsMiembros(ids?: string[] | null): string[] {
+  if (!Array.isArray(ids)) return [];
+  const vistos = new Set<string>();
+  for (const raw of ids) {
+    const s = String(raw || "").trim();
+    if (/^\d+$/.test(s)) vistos.add(s);
+  }
+  return [...vistos];
+}
+
+function asignadoId(v?: string | null): number | null {
+  const s = String(v || "").trim();
+  return /^\d+$/.test(s) ? Number(s) : null;
 }
 
 // ── Mapeadores ───────────────────────────────────────────────────────────────
@@ -256,6 +321,8 @@ function mapHito(r: Record<string, unknown>): Hito {
     aprobadoEn: r.aprobado_en
       ? new Date(r.aprobado_en as string).toISOString()
       : "",
+    asignadoA: r.asignado_a ? String(r.asignado_a) : "",
+    asignadoNombre: r.asignado_nombre ? String(r.asignado_nombre) : undefined,
     orden: Number(r.orden) || 0,
   };
 }
@@ -334,6 +401,7 @@ function mapProyecto(r: Record<string, unknown>): Proyecto {
     hitos: [],
     pagos: [],
     documentos: mapDocumentos(r.documentos),
+    miembroIds: [],
   };
 }
 
@@ -350,6 +418,8 @@ export interface ProyectoInput {
   fechaEntrega?: string;
   valorTotal?: number;
   moneda?: string;
+  /** Colaboradores asignados (solo panel; en PATCH reemplaza el conjunto si viene). */
+  miembroIds?: string[];
 }
 
 export async function crearProyecto(
@@ -381,7 +451,15 @@ export async function crearProyecto(
         (data.moneda || "COP").slice(0, 3).toUpperCase(),
       ]
     );
-    return { id: String(rows[0].id), token: String(rows[0].token) };
+    const id = String(rows[0].id);
+    for (const uid of idsMiembros(data.miembroIds)) {
+      await pool.query(
+        `INSERT INTO miembros_proyecto (proyecto_id, usuario_id) VALUES ($1,$2)
+         ON CONFLICT DO NOTHING`,
+        [id, uid]
+      );
+    }
+    return { id, token: String(rows[0].token) };
   } catch (err) {
     console.error("[Proyectos] Error al crear proyecto:", err);
     return null;
@@ -394,11 +472,13 @@ async function adjuntarHitosYPagos(
 ): Promise<Proyecto[]> {
   if (proyectos.length === 0) return proyectos;
   const ids = proyectos.map((p) => Number(p.id));
-  const [hitosRes, pagosRes] = await Promise.all([
+  const [hitosRes, pagosRes, miembrosRes] = await Promise.all([
     pool.query(
-      `SELECT id, proyecto_id, titulo, descripcion, estado, fecha,
-              aprobado_por, aprobado_en, orden
-       FROM hitos WHERE proyecto_id = ANY($1::bigint[]) ORDER BY orden, id`,
+      `SELECT h.id, h.proyecto_id, h.titulo, h.descripcion, h.estado, h.fecha,
+              h.aprobado_por, h.aprobado_en, h.asignado_a, u.nombre AS asignado_nombre, h.orden
+       FROM hitos h
+       LEFT JOIN usuarios_panel u ON u.id = h.asignado_a
+       WHERE h.proyecto_id = ANY($1::bigint[]) ORDER BY h.orden, h.id`,
       [ids]
     ),
     pool.query(
@@ -407,27 +487,47 @@ async function adjuntarHitosYPagos(
        FROM pagos WHERE proyecto_id = ANY($1::bigint[]) ORDER BY orden, id`,
       [ids]
     ),
+    pool.query(
+      `SELECT proyecto_id, usuario_id FROM miembros_proyecto
+       WHERE proyecto_id = ANY($1::bigint[])`,
+      [ids]
+    ),
   ]);
   const hitos = hitosRes.rows.map(mapHito);
   const pagos = pagosRes.rows.map(mapPago);
   for (const p of proyectos) {
     p.hitos = hitos.filter((h) => h.proyectoId === p.id);
     p.pagos = pagos.filter((x) => x.proyectoId === p.id);
+    p.miembroIds = miembrosRes.rows
+      .filter((r) => String(r.proyecto_id) === p.id)
+      .map((r) => String(r.usuario_id));
   }
   return proyectos;
 }
 
-/** Lista todos los proyectos (panel). null = sin BD o error. */
-export async function listarProyectos(): Promise<Proyecto[] | null> {
+/** Lista proyectos del panel. Con usuarioId (colaborador) solo los asignados. */
+export async function listarProyectos(
+  usuarioId?: string | null
+): Promise<Proyecto[] | null> {
   try {
     const pool = await getPool();
     if (!pool) return null;
     await ensureSchema(pool);
-    const { rows } = await pool.query(
-      `SELECT id, token, cliente, email, nombre, descripcion, tipo, estado,
-              fecha_inicio, fecha_entrega, valor_total, moneda, documentos, creado_en
-       FROM proyectos ORDER BY creado_en DESC`
-    );
+    const { rows } = usuarioId
+      ? await pool.query(
+          `SELECT p.id, p.token, p.cliente, p.email, p.nombre, p.descripcion, p.tipo, p.estado,
+                  p.fecha_inicio, p.fecha_entrega, p.valor_total, p.moneda, p.documentos, p.creado_en
+           FROM proyectos p
+           JOIN miembros_proyecto m
+             ON m.proyecto_id = p.id AND m.usuario_id = $1
+           ORDER BY p.creado_en DESC`,
+          [usuarioId]
+        )
+      : await pool.query(
+          `SELECT id, token, cliente, email, nombre, descripcion, tipo, estado,
+                  fecha_inicio, fecha_entrega, valor_total, moneda, documentos, creado_en
+           FROM proyectos ORDER BY creado_en DESC`
+        );
     return adjuntarHitosYPagos(pool, rows.map(mapProyecto));
   } catch (err) {
     console.error("[Proyectos] Error al listar:", err);
@@ -450,7 +550,14 @@ export async function obtenerProyectoPorToken(
       [token]
     );
     if (rows.length === 0) return null;
-    return (await adjuntarHitosYPagos(pool, [mapProyecto(rows[0])]))[0];
+    const proyecto = (await adjuntarHitosYPagos(pool, [mapProyecto(rows[0])]))[0];
+    // El portal del cliente no expone equipo interno ni responsables.
+    proyecto.miembroIds = [];
+    for (const h of proyecto.hitos) {
+      h.asignadoA = "";
+      h.asignadoNombre = undefined;
+    }
+    return proyecto;
   } catch (err) {
     console.error("[Proyectos] Error al buscar por token:", err);
     return null;
@@ -486,6 +593,19 @@ export async function actualizarProyecto(
         (data.moneda || "COP").slice(0, 3).toUpperCase(),
       ]
     );
+    if ((rowCount ?? 0) > 0 && data.miembroIds !== undefined) {
+      await pool.query(
+        `DELETE FROM miembros_proyecto WHERE proyecto_id=$1`,
+        [id]
+      );
+      for (const uid of idsMiembros(data.miembroIds)) {
+        await pool.query(
+          `INSERT INTO miembros_proyecto (proyecto_id, usuario_id) VALUES ($1,$2)
+           ON CONFLICT DO NOTHING`,
+          [id, uid]
+        );
+      }
+    }
     return (rowCount ?? 0) > 0;
   } catch (err) {
     console.error("[Proyectos] Error al actualizar:", err);
@@ -607,6 +727,8 @@ export interface HitoInput {
   descripcion?: string;
   estado?: EstadoHito;
   fecha?: string;
+  /** Colaborador responsable (vacío = Wilson / sin asignar). */
+  asignadoA?: string;
 }
 
 export async function crearHito(
@@ -618,9 +740,9 @@ export async function crearHito(
     if (!pool) return null;
     await ensureSchema(pool);
     const { rows } = await pool.query(
-      `INSERT INTO hitos (proyecto_id, titulo, descripcion, estado, fecha, orden)
+      `INSERT INTO hitos (proyecto_id, titulo, descripcion, estado, fecha, orden, asignado_a)
        VALUES ($1,$2,$3,$4,$5,
-         COALESCE((SELECT MAX(orden)+1 FROM hitos WHERE proyecto_id=$1), 0))
+         COALESCE((SELECT MAX(orden)+1 FROM hitos WHERE proyecto_id=$1), 0), $6)
        RETURNING id`,
       [
         proyectoId,
@@ -630,6 +752,7 @@ export async function crearHito(
           ? data.estado
           : "pendiente",
         (data.fecha || "").slice(0, 10),
+        asignadoId(data.asignadoA),
       ]
     );
     return String(rows[0].id);
@@ -654,7 +777,8 @@ export async function actualizarHito(
       // Si la etapa deja de estar completada, la aprobación del cliente ya no aplica.
       `UPDATE hitos SET titulo=$2, descripcion=$3, estado=$4, fecha=$5,
          aprobado_por = CASE WHEN $4 = 'completado' THEN aprobado_por ELSE '' END,
-         aprobado_en = CASE WHEN $4 = 'completado' THEN aprobado_en ELSE NULL END
+         aprobado_en = CASE WHEN $4 = 'completado' THEN aprobado_en ELSE NULL END,
+         asignado_a = $6
        WHERE id=$1`,
       [
         id,
@@ -662,6 +786,7 @@ export async function actualizarHito(
         (data.descripcion || "").slice(0, 1000),
         estado,
         (data.fecha || "").slice(0, 10),
+        asignadoId(data.asignadoA),
       ]
     );
     return (rowCount ?? 0) > 0;
@@ -910,5 +1035,202 @@ export async function guardarConfigPagos(
   } catch (err) {
     console.error("[Proyectos] Error al guardar config de pagos:", err);
     return false;
+  }
+}
+
+// ── Usuarios del panel y acceso por proyecto ────────────────────────────────
+// El owner (Wilson) entra con PANEL_PASSWORD y no necesita fila en la tabla.
+// Los colaboradores tienen cuenta propia (scrypt, sin dependencias nuevas).
+
+function mapUsuario(r: Record<string, unknown>): UsuarioPanel {
+  return {
+    id: String(r.id),
+    email: String(r.email || ""),
+    nombre: String(r.nombre || ""),
+    rol: r.rol === "owner" ? "owner" : "colaborador",
+    activo: r.activo !== false,
+    creadoEn: r.creado_en ? new Date(r.creado_en as string).toISOString() : "",
+  };
+}
+
+function hashearPassword(password: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16).toString("hex");
+    crypto.scrypt(password, salt, 64, (err, derived) => {
+      if (err) reject(err);
+      else resolve(`scrypt$${salt}$${derived.toString("hex")}`);
+    });
+  });
+}
+
+export function verificarPasswordUsuario(
+  stored: string,
+  password: string
+): boolean {
+  const partes = String(stored || "").split("$");
+  if (partes.length !== 3 || partes[0] !== "scrypt") return false;
+  const esperado = Buffer.from(partes[2], "hex");
+  let candidato: Buffer;
+  try {
+    candidato = crypto.scryptSync(password, partes[1], 64);
+  } catch {
+    return false;
+  }
+  return (
+    esperado.length === candidato.length &&
+    crypto.timingSafeEqual(esperado, candidato)
+  );
+}
+
+export async function obtenerUsuarioPorEmail(
+  email: string
+): Promise<(UsuarioPanel & { passwordHash: string }) | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT id, email, nombre, password_hash, rol, activo, creado_en
+       FROM usuarios_panel WHERE lower(email) = lower($1) LIMIT 1`,
+      [email.trim()]
+    );
+    if (!rows.length) return null;
+    return {
+      ...mapUsuario(rows[0]),
+      passwordHash: String(rows[0].password_hash || ""),
+    };
+  } catch (err) {
+    console.error("[Proyectos] Error al buscar usuario:", err);
+    return null;
+  }
+}
+
+export async function obtenerUsuarioPorId(
+  id: string
+): Promise<UsuarioPanel | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT id, email, nombre, password_hash, rol, activo, creado_en
+       FROM usuarios_panel WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    return rows.length ? mapUsuario(rows[0]) : null;
+  } catch (err) {
+    console.error("[Proyectos] Error al buscar usuario por id:", err);
+    return null;
+  }
+}
+
+export async function listarUsuarios(): Promise<UsuarioPanel[] | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT id, email, nombre, password_hash, rol, activo, creado_en
+       FROM usuarios_panel ORDER BY nombre, creado_en`
+    );
+    return rows.map(mapUsuario);
+  } catch (err) {
+    console.error("[Proyectos] Error al listar usuarios:", err);
+    return null;
+  }
+}
+
+export async function crearUsuarioColaborador(data: {
+  nombre: string;
+  email: string;
+  password: string;
+}): Promise<UsuarioPanel | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const hash = await hashearPassword(data.password);
+    const { rows } = await pool.query(
+      `INSERT INTO usuarios_panel (email, nombre, password_hash, rol, activo)
+       VALUES ($1,$2,$3,'colaborador',true)
+       RETURNING id, email, nombre, password_hash, rol, activo, creado_en`,
+      [
+        data.email.trim().toLowerCase().slice(0, 160),
+        data.nombre.trim().slice(0, 120),
+        hash,
+      ]
+    );
+    return rows.length ? mapUsuario(rows[0]) : null;
+  } catch (err) {
+    console.error("[Proyectos] Error al crear usuario:", err);
+    return null;
+  }
+}
+
+export async function fijarActivoUsuario(
+  id: string,
+  activo: boolean
+): Promise<boolean | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rowCount } = await pool.query(
+      `UPDATE usuarios_panel SET activo=$2 WHERE id=$1`,
+      [id, activo]
+    );
+    return (rowCount ?? 0) > 0;
+  } catch (err) {
+    console.error("[Proyectos] Error al actualizar usuario:", err);
+    return false;
+  }
+}
+
+/**
+ * ¿Puede esta identidad acceder al proyecto? usuarioId null = owner (tiene
+ * acceso a todo si el proyecto existe). Devuelve null si no hay BD/error.
+ */
+export async function tieneAccesoProyecto(
+  proyectoId: number,
+  usuarioId: string | null
+): Promise<boolean | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    if (!usuarioId) {
+      const { rows } = await pool.query(
+        `SELECT id FROM proyectos WHERE id=$1 LIMIT 1`,
+        [proyectoId]
+      );
+      return rows.length > 0;
+    }
+    const { rows } = await pool.query(
+      `SELECT 1 FROM miembros_proyecto WHERE proyecto_id=$1 AND usuario_id=$2 LIMIT 1`,
+      [proyectoId, usuarioId]
+    );
+    return rows.length > 0;
+  } catch (err) {
+    console.error("[Proyectos] Error al verificar acceso:", err);
+    return null;
+  }
+}
+
+/** Proyecto dueño de un hito (para autorizar PATCH/DELETE por hito). */
+export async function obtenerProyectoDeHito(
+  hitoId: number
+): Promise<string | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT proyecto_id FROM hitos WHERE id=$1 LIMIT 1`,
+      [hitoId]
+    );
+    return rows.length ? String(rows[0].proyecto_id) : null;
+  } catch (err) {
+    console.error("[Proyectos] Error al buscar proyecto del hito:", err);
+    return null;
   }
 }

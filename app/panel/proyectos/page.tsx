@@ -15,7 +15,7 @@ import Link from "next/link";
 // ── Tipos (espejo de lib/proyectos-db.ts, sin importar código servidor) ─────
 
 type EstadoProyecto = "en_progreso" | "en_revision" | "pausado" | "entregado";
-type EstadoHito = "pendiente" | "en_curso" | "completado";
+type EstadoHito = "pendiente" | "en_curso" | "en_revision" | "completado";
 type EstadoPago = "pendiente" | "pagado";
 
 interface Hito {
@@ -26,6 +26,16 @@ interface Hito {
   fecha: string;
   aprobadoPor?: string;
   aprobadoEn?: string;
+  asignadoA?: string;
+  asignadoNombre?: string;
+}
+
+interface UsuarioPanel {
+  id: string;
+  email: string;
+  nombre: string;
+  rol: "owner" | "colaborador";
+  activo: boolean;
 }
 
 interface Pago {
@@ -74,6 +84,7 @@ interface Proyecto {
   hitos: Hito[];
   pagos: Pago[];
   documentos: Documento[];
+  miembroIds: string[];
 }
 
 interface ConfigPagos {
@@ -96,6 +107,7 @@ const ESTADOS_PROYECTO: { id: EstadoProyecto; label: string }[] = [
 const ESTADOS_HITO: { id: EstadoHito; label: string }[] = [
   { id: "pendiente", label: "Pendiente" },
   { id: "en_curso", label: "En curso" },
+  { id: "en_revision", label: "En revisión" },
   { id: "completado", label: "Completado" },
 ];
 
@@ -145,10 +157,17 @@ function fechaCorta(v: string): string {
 export default function PanelProyectosPage() {
   const [session, setSession] = useState("checking"); // checking | out | in
   const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
+  const [rol, setRol] = useState<"owner" | "colaborador">("owner");
+  const [yo, setYo] = useState<UsuarioPanel | null>(null);
+  const [usuarios, setUsuarios] = useState<UsuarioPanel[]>([]);
 
-  const [tab, setTab] = useState<"proyectos" | "cobros">("proyectos");
+  const esOwner = rol === "owner";
+  const miId = yo?.id || "";
+
+  const [tab, setTab] = useState<"proyectos" | "tablero" | "cobros">("proyectos");
   const [configured, setConfigured] = useState(true);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
@@ -173,6 +192,9 @@ export default function PanelProyectosPage() {
       if (res.ok && data) {
         setConfigured(!!data.configured);
         setProyectos(data.proyectos || []);
+        setRol(data.rol === "colaborador" ? "colaborador" : "owner");
+        setYo(data.yo || null);
+        setUsuarios(Array.isArray(data.usuarios) ? data.usuarios : []);
       } else {
         setErrorCarga(data?.error || "No se pudieron cargar los proyectos.");
       }
@@ -203,11 +225,12 @@ export default function PanelProyectosPage() {
       const res = await fetch("/api/panel/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok) {
         setPassword("");
+        setEmail("");
         setSession("in");
       } else {
         setLoginError(data?.error || "No se pudo iniciar sesión.");
@@ -232,6 +255,61 @@ export default function PanelProyectosPage() {
     } catch {
       window.prompt("Copia el enlace para tu cliente:", url);
     }
+  };
+
+  const moverHitoTablero = async (
+    proyectoId: string,
+    hitoId: string,
+    estado: EstadoHito
+  ) => {
+    const proyecto = proyectos.find((p) => p.id === proyectoId);
+    const hito = proyecto?.hitos.find((h) => h.id === hitoId);
+    if (!proyecto || !hito || hito.estado === estado) return;
+    setProyectos((prev) =>
+      prev.map((p) =>
+        p.id !== proyectoId
+          ? p
+          : {
+              ...p,
+              hitos: p.hitos.map((h) =>
+                h.id === hitoId ? { ...h, estado } : h
+              ),
+            }
+      )
+    );
+    try {
+      const res = await fetch("/api/panel/proyectos/hitos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: hito.id,
+          titulo: hito.titulo,
+          descripcion: hito.descripcion,
+          estado,
+          fecha: hito.fecha,
+          asignadoA: hito.asignadoA || "",
+        }),
+      });
+      if (res.ok) {
+        showToast("💾 Hito movido");
+      } else {
+        const data = await res.json().catch(() => null);
+        showToast(data?.error || "No se pudo mover el hito.");
+        await cargar();
+      }
+    } catch {
+      showToast("Error de conexión.");
+      await cargar();
+    }
+  };
+
+  const abrirProyecto = (id: string) => {
+    setTab("proyectos");
+    window.setTimeout(() => {
+      document
+        .getElementById(`proyecto-${id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   };
 
   const guardarProyecto = async (p: Proyecto, estado: EstadoProyecto) => {
@@ -310,11 +388,20 @@ export default function PanelProyectosPage() {
           ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Correo (solo colaboradores)"
+                autoComplete="username"
+                aria-label="Correo del colaborador (vacío para Wilson)"
+                className="w-full bg-fondo border border-borde rounded-xl px-4 py-3 text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+              />
+              <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Contraseña del panel"
-                autoFocus
+                autoComplete="current-password"
                 aria-label="Contraseña del panel"
                 className="w-full bg-fondo border border-borde rounded-xl px-4 py-3 text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
               />
@@ -327,7 +414,8 @@ export default function PanelProyectosPage() {
                 {loggingIn ? "Entrando…" : "Entrar"}
               </button>
               <p className="text-tinta-suave text-[11px] text-center">
-                Misma contraseña de /panel y /panel/leads.
+                Wilson: deja el correo vacío y usa tu contraseña. Colaborador:
+                escribe tu correo y tu contraseña.
               </p>
             </form>
           )}
@@ -351,27 +439,32 @@ export default function PanelProyectosPage() {
               {configured
                 ? `${proyectos.length} proyecto${proyectos.length === 1 ? "" : "s"}`
                 : "Base de datos sin configurar"}
+              {esOwner ? "" : ` · ${yo?.nombre || "Colaborador"}`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/panel/crm"
-              className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
-            >
-              🧭 CRM
-            </Link>
-            <Link
-              href="/panel"
-              className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
-            >
-              ✍️ Propuestas
-            </Link>
-            <Link
-              href="/panel/leads"
-              className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
-            >
-              📊 Leads
-            </Link>
+            {esOwner && (
+              <>
+                <Link
+                  href="/panel/crm"
+                  className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
+                >
+                  🧭 CRM
+                </Link>
+                <Link
+                  href="/panel"
+                  className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
+                >
+                  ✍️ Propuestas
+                </Link>
+                <Link
+                  href="/panel/leads"
+                  className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
+                >
+                  📊 Leads
+                </Link>
+              </>
+            )}
             <button
               onClick={handleLogout}
               className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-3 py-2 transition"
@@ -386,7 +479,10 @@ export default function PanelProyectosPage() {
           {(
             [
               { id: "proyectos" as const, label: "🗂 Proyectos" },
-              { id: "cobros" as const, label: "🏦 Datos de cobro" },
+              { id: "tablero" as const, label: "📋 Tablero" },
+              ...(esOwner
+                ? [{ id: "cobros" as const, label: "🏦 Datos de cobro" }]
+                : []),
             ]
           ).map((t) => (
             <button
@@ -420,19 +516,36 @@ export default function PanelProyectosPage() {
         )}
 
         {configured && tab === "proyectos" && (
-          <Proyectos
+          <>
+            {esOwner && <Equipo usuarios={usuarios} onCambio={cargar} onToast={showToast} />}
+            <Proyectos
+              proyectos={proyectos}
+              cargando={cargando}
+              errorCarga={errorCarga}
+              esOwner={esOwner}
+              miId={miId}
+              usuarios={usuarios}
+              onRecargar={cargar}
+              onCopiar={copiarEnlace}
+              onEstado={guardarProyecto}
+              onEliminar={eliminarProyecto}
+              onToast={showToast}
+            />
+          </>
+        )}
+
+        {configured && tab === "tablero" && (
+          <Tablero
             proyectos={proyectos}
+            esOwner={esOwner}
+            miId={miId}
             cargando={cargando}
-            errorCarga={errorCarga}
-            onRecargar={cargar}
-            onCopiar={copiarEnlace}
-            onEstado={guardarProyecto}
-            onEliminar={eliminarProyecto}
-            onToast={showToast}
+            onMover={moverHitoTablero}
+            onAbrir={abrirProyecto}
           />
         )}
 
-        {configured && tab === "cobros" && (
+        {configured && esOwner && tab === "cobros" && (
           <ConfigCobros onToast={showToast} />
         )}
 
@@ -456,6 +569,9 @@ function Proyectos({
   proyectos,
   cargando,
   errorCarga,
+  esOwner,
+  miId,
+  usuarios,
   onRecargar,
   onCopiar,
   onEstado,
@@ -465,6 +581,9 @@ function Proyectos({
   proyectos: Proyecto[];
   cargando: boolean;
   errorCarga: string;
+  esOwner: boolean;
+  miId: string;
+  usuarios: UsuarioPanel[];
   onRecargar: () => Promise<void>;
   onCopiar: (p: Proyecto) => Promise<void>;
   onEstado: (p: Proyecto, estado: EstadoProyecto) => Promise<void>;
@@ -477,15 +596,18 @@ function Proyectos({
     <div>
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="text-tinta-suave text-xs">
-          Comparte el enlace de cada proyecto con tu cliente: ve avances, hitos,
-          pagos y aprueba las etapas completadas sin crear cuenta.
+          {esOwner
+            ? "Comparte el enlace de cada proyecto con tu cliente: ve avances, hitos, pagos y aprueba las etapas completadas sin crear cuenta."
+            : "Proyectos asignados a ti por Wilson. Mueve los hitos en la pestaña Tablero."}
         </p>
-        <button
-          onClick={() => setCreando((v) => !v)}
-          className="shrink-0 bg-acento hover:bg-[#d4c493] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition"
-        >
-          {creando ? "Cancelar" : "＋ Nuevo proyecto"}
-        </button>
+        {esOwner && (
+          <button
+            onClick={() => setCreando((v) => !v)}
+            className="shrink-0 bg-acento hover:bg-[#d4c493] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition"
+          >
+            {creando ? "Cancelar" : "＋ Nuevo proyecto"}
+          </button>
+        )}
       </div>
 
       {creando && (
@@ -516,8 +638,9 @@ function Proyectos({
       {!cargando && !errorCarga && proyectos.length === 0 && (
         <div className="text-center py-16">
           <p className="text-tinta-suave text-sm">
-            Aún no hay proyectos. Crea el primero y comparte el enlace con tu
-            cliente.
+            {esOwner
+              ? "Aún no hay proyectos. Crea el primero y comparte el enlace con tu cliente."
+              : "Aún no tienes proyectos asignados. Wilson te asignará los proyectos desde aquí."}
           </p>
         </div>
       )}
@@ -527,6 +650,9 @@ function Proyectos({
           <ProyectoCard
             key={p.id}
             proyecto={p}
+            esOwner={esOwner}
+            miId={miId}
+            usuarios={usuarios}
             onCopiar={onCopiar}
             onEstado={onEstado}
             onEliminar={onEliminar}
@@ -731,6 +857,9 @@ function NuevoProyecto({
 
 function ProyectoCard({
   proyecto,
+  esOwner,
+  miId,
+  usuarios,
   onCopiar,
   onEstado,
   onEliminar,
@@ -738,6 +867,9 @@ function ProyectoCard({
   onToast,
 }: {
   proyecto: Proyecto;
+  esOwner: boolean;
+  miId: string;
+  usuarios: UsuarioPanel[];
   onCopiar: (p: Proyecto) => Promise<void>;
   onEstado: (p: Proyecto, estado: EstadoProyecto) => Promise<void>;
   onEliminar: (p: Proyecto) => Promise<void>;
@@ -768,7 +900,7 @@ function ProyectoCard({
   };
 
   return (
-    <div className="bg-superficie border border-borde rounded-2xl p-5">
+    <div id={`proyecto-${proyecto.id}`} className="bg-superficie border border-borde rounded-2xl p-5 scroll-mt-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-tinta font-semibold text-sm">{proyecto.nombre}</p>
@@ -784,7 +916,7 @@ function ProyectoCard({
           <select
             value={proyecto.estado}
             onChange={(e) => cambiarEstado(e.target.value as EstadoProyecto)}
-            disabled={cambiando}
+            disabled={cambiando || !esOwner}
             aria-label={`Estado del proyecto ${proyecto.nombre}`}
             className="bg-fondo border border-borde rounded-lg px-2.5 py-1.5 text-xs text-tinta focus:outline-none focus:border-acento/60 disabled:opacity-50"
           >
@@ -808,13 +940,15 @@ function ProyectoCard({
           >
             Abrir ↗
           </a>
-          <button
-            onClick={() => onEliminar(proyecto)}
-            aria-label={`Eliminar ${proyecto.nombre}`}
-            className="text-tinta-suave hover:text-red-700 border border-borde hover:border-red-500/50 rounded-lg px-3 py-1.5 text-xs transition"
-          >
-            🗑
-          </button>
+          {esOwner && (
+            <button
+              onClick={() => onEliminar(proyecto)}
+              aria-label={`Eliminar ${proyecto.nombre}`}
+              className="text-tinta-suave hover:text-red-700 border border-borde hover:border-red-500/50 rounded-lg px-3 py-1.5 text-xs transition"
+            >
+              🗑
+            </button>
+          )}
         </div>
       </div>
 
@@ -830,18 +964,37 @@ function ProyectoCard({
             />
           </div>
         </div>
-        <div>
-          <p className="text-tinta-suave">Pagado</p>
-          <p className="text-emerald-700 font-semibold">
-            {dinero(pagado, proyecto.moneda)}
-          </p>
-        </div>
-        <div>
-          <p className="text-tinta-suave">Pendiente</p>
-          <p className="text-acento font-semibold">
-            {dinero(pendiente, proyecto.moneda)}
-          </p>
-        </div>
+        {esOwner ? (
+          <>
+            <div>
+              <p className="text-tinta-suave">Pagado</p>
+              <p className="text-emerald-700 font-semibold">
+                {dinero(pagado, proyecto.moneda)}
+              </p>
+            </div>
+            <div>
+              <p className="text-tinta-suave">Pendiente</p>
+              <p className="text-acento font-semibold">
+                {dinero(pendiente, proyecto.moneda)}
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <p className="text-tinta-suave">Documentos</p>
+              <p className="text-tinta font-semibold">
+                {(proyecto.documentos || []).length}
+              </p>
+            </div>
+            <div>
+              <p className="text-tinta-suave">Hitos</p>
+              <p className="text-tinta font-semibold">
+                {completados}/{proyecto.hitos.length}
+              </p>
+            </div>
+          </>
+        )}
       </div>
 
       <button
@@ -849,26 +1002,138 @@ function ProyectoCard({
         aria-expanded={abierto}
         className="text-tinta-suave hover:text-tinta text-xs mt-4 border border-borde hover:border-borde-fuerte rounded-lg px-3 py-1.5 transition"
       >
-        {abierto ? "Ocultar hitos, pagos y documentos" : "Gestionar hitos, pagos y documentos"}
+        {abierto
+          ? esOwner
+            ? "Ocultar equipo, hitos, pagos y documentos"
+            : "Ocultar hitos y documentos"
+          : esOwner
+            ? "Gestionar equipo, hitos, pagos y documentos"
+            : "Ver hitos y documentos"}
       </button>
 
       {abierto && (
         <div className="mt-5 space-y-6 border-t border-borde pt-5">
+          {esOwner && (
+            <EquipoProyecto
+              proyecto={proyecto}
+              usuarios={usuarios}
+              onRecargar={onRecargar}
+              onToast={onToast}
+            />
+          )}
           <Hitos
             proyecto={proyecto}
+            esOwner={esOwner}
+            miId={miId}
+            usuarios={usuarios}
             onRecargar={onRecargar}
             onToast={onToast}
           />
-          <Pagos
-            proyecto={proyecto}
-            onRecargar={onRecargar}
-            onToast={onToast}
-          />
+          {esOwner && (
+            <Pagos
+              proyecto={proyecto}
+              onRecargar={onRecargar}
+              onToast={onToast}
+            />
+          )}
           <Documentos
             proyecto={proyecto}
+            esOwner={esOwner}
             onRecargar={onRecargar}
             onToast={onToast}
           />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Equipo asignado al proyecto (solo owner) ────────────────────────────────
+
+function EquipoProyecto({
+  proyecto,
+  usuarios,
+  onRecargar,
+  onToast,
+}: {
+  proyecto: Proyecto;
+  usuarios: UsuarioPanel[];
+  onRecargar: () => Promise<void>;
+  onToast: (msg: string) => void;
+}) {
+  const colaboradores = usuarios.filter((u) => u.rol === "colaborador" && u.activo);
+  const [ids, setIds] = useState<string[]>(proyecto.miembroIds || []);
+  const [guardando, setGuardando] = useState(false);
+
+  const guardar = async () => {
+    if (guardando) return;
+    setGuardando(true);
+    try {
+      const res = await fetch("/api/panel/proyectos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: proyecto.id,
+          cliente: proyecto.cliente,
+          email: proyecto.email,
+          nombre: proyecto.nombre,
+          descripcion: proyecto.descripcion,
+          tipo: proyecto.tipo,
+          estado: proyecto.estado,
+          fechaInicio: proyecto.fechaInicio,
+          fechaEntrega: proyecto.fechaEntrega,
+          valorTotal: proyecto.valorTotal,
+          moneda: proyecto.moneda,
+          miembroIds: ids,
+        }),
+      });
+      if (res.ok) {
+        await onRecargar();
+        onToast("👥 Equipo actualizado");
+      } else {
+        const data = await res.json().catch(() => null);
+        onToast(data?.error || "No se pudo guardar el equipo.");
+      }
+    } catch {
+      onToast("Error de conexión.");
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <div>
+      <h3 className="text-tinta text-xs font-semibold mb-2">Equipo asignado</h3>
+      {colaboradores.length === 0 ? (
+        <p className="text-tinta-suave text-xs">
+          Aún no hay colaboradores. Créalos en la sección «Equipo» arriba.
+        </p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          {colaboradores.map((u) => (
+            <label key={u.id} className="flex items-center gap-1.5 text-xs text-tinta">
+              <input
+                type="checkbox"
+                checked={ids.includes(u.id)}
+                onChange={(e) =>
+                  setIds((prev) =>
+                    e.target.checked
+                      ? [...prev, u.id]
+                      : prev.filter((x) => x !== u.id)
+                  )
+                }
+                className="accent-[#b7a06a]"
+              />
+              {u.nombre || u.email}
+            </label>
+          ))}
+          <button
+            onClick={guardar}
+            disabled={guardando}
+            className="bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+          >
+            {guardando ? "Guardando…" : "Guardar equipo"}
+          </button>
         </div>
       )}
     </div>
@@ -879,16 +1144,42 @@ function ProyectoCard({
 
 function Hitos({
   proyecto,
+  esOwner,
+  miId,
+  usuarios,
   onRecargar,
   onToast,
 }: {
   proyecto: Proyecto;
+  esOwner: boolean;
+  miId: string;
+  usuarios: UsuarioPanel[];
   onRecargar: () => Promise<void>;
   onToast: (msg: string) => void;
 }) {
   const [titulo, setTitulo] = useState("");
   const [fecha, setFecha] = useState("");
+  const [asignadoNuevo, setAsignadoNuevo] = useState("");
   const [creando, setCreando] = useState(false);
+
+  const opcionesAsignado = (actual: string) => {
+    const base = esOwner
+      ? [
+          { value: "", label: "Sin asignar (Wilson)" },
+          ...usuarios
+            .filter((u) => u.rol === "colaborador")
+            .map((u) => ({ value: u.id, label: u.nombre || u.email })),
+        ]
+      : [
+          { value: "", label: "Sin asignar" },
+          ...(miId ? [{ value: miId, label: "Yo" }] : []),
+        ];
+    if (actual && !base.some((o) => o.value === actual)) {
+      const u = usuarios.find((x) => x.id === actual);
+      base.push({ value: actual, label: u?.nombre || u?.email || "Asignado" });
+    }
+    return base;
+  };
 
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -898,11 +1189,17 @@ function Hitos({
       const res = await fetch("/api/panel/proyectos/hitos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proyectoId: proyecto.id, titulo, fecha }),
+        body: JSON.stringify({
+          proyectoId: proyecto.id,
+          titulo,
+          fecha,
+          asignadoA: esOwner ? asignadoNuevo : miId || "",
+        }),
       });
       if (res.ok) {
         setTitulo("");
         setFecha("");
+        setAsignadoNuevo("");
         await onRecargar();
         onToast("✅ Hito agregado");
       } else {
@@ -916,7 +1213,7 @@ function Hitos({
     }
   };
 
-  const cambiar = async (h: Hito, estado: EstadoHito) => {
+  const cambiar = async (h: Hito, estado: EstadoHito, asignadoA = h.asignadoA || "") => {
     try {
       const res = await fetch("/api/panel/proyectos/hitos", {
         method: "PATCH",
@@ -927,6 +1224,7 @@ function Hitos({
           descripcion: h.descripcion,
           estado,
           fecha: h.fecha,
+          asignadoA,
         }),
       });
       if (res.ok) {
@@ -981,6 +1279,9 @@ function Hitos({
                 {h.fecha ? (
                   <span className="text-tinta-suave"> · {fechaCorta(h.fecha)}</span>
                 ) : null}
+                <span className="block text-[10px] text-tinta-suave mt-0.5">
+                  Responsable: {h.asignadoNombre || "Sin asignar"}
+                </span>
                 {h.aprobadoEn ? (
                   <span className="block text-[10px] text-emerald-700 mt-0.5">
                     ✓ Aprobado por {h.aprobadoPor || "el cliente"} ·{" "}
@@ -988,6 +1289,20 @@ function Hitos({
                   </span>
                 ) : null}
               </span>
+              <select
+                value={h.asignadoA || ""}
+                onChange={(e) =>
+                  cambiar(h, h.estado, e.target.value)
+                }
+                aria-label={`Responsable del hito ${h.titulo}`}
+                className="bg-fondo border border-borde rounded-md px-2 py-1 text-[11px] text-tinta focus:outline-none focus:border-acento/60"
+              >
+                {opcionesAsignado(h.asignadoA || "").map((o) => (
+                  <option key={o.value || "sin-asignar"} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
               <select
                 value={h.estado}
                 onChange={(e) => cambiar(h, e.target.value as EstadoHito)}
@@ -1000,13 +1315,15 @@ function Hitos({
                   </option>
                 ))}
               </select>
-              <button
-                onClick={() => borrar(h)}
-                aria-label={`Eliminar hito ${h.titulo}`}
-                className="text-tinta-suave hover:text-red-700 text-xs px-1.5"
-              >
-                ✕
-              </button>
+              {esOwner && (
+                <button
+                  onClick={() => borrar(h)}
+                  aria-label={`Eliminar hito ${h.titulo}`}
+                  className="text-tinta-suave hover:text-red-700 text-xs px-1.5"
+                >
+                  ✕
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -1028,6 +1345,24 @@ function Hitos({
           aria-label="Fecha del nuevo hito"
           className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
         />
+        {esOwner ? (
+          <select
+            value={asignadoNuevo}
+            onChange={(e) => setAsignadoNuevo(e.target.value)}
+            aria-label="Responsable del nuevo hito"
+            className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
+          >
+            {opcionesAsignado("").map((o) => (
+              <option key={o.value || "sin-asignar"} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="text-tinta-suave text-[11px] self-center">
+            Responsable: tú
+          </span>
+        )}
         <button
           type="submit"
           disabled={creando || !titulo.trim()}
@@ -1258,10 +1593,12 @@ function Pagos({
 
 function Documentos({
   proyecto,
+  esOwner,
   onRecargar,
   onToast,
 }: {
   proyecto: Proyecto;
+  esOwner: boolean;
   onRecargar: () => Promise<void>;
   onToast: (msg: string) => void;
 }) {
@@ -1365,13 +1702,15 @@ function Documentos({
               >
                 Abrir ↗
               </a>
-              <button
-                onClick={() => borrar(d)}
-                aria-label={`Quitar documento ${d.nombre}`}
-                className="text-tinta-suave hover:text-red-700 text-xs px-1.5"
-              >
-                ✕
-              </button>
+              {esOwner && (
+                <button
+                  onClick={() => borrar(d)}
+                  aria-label={`Quitar documento ${d.nombre}`}
+                  className="text-tinta-suave hover:text-red-700 text-xs px-1.5"
+                >
+                  ✕
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -1386,7 +1725,9 @@ function Documentos({
           aria-label="Tipo de documento"
           className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
         >
-          {TIPOS_DOCUMENTO.map((t) => (
+          {TIPOS_DOCUMENTO.filter(
+            (t) => esOwner || (t.id !== "contrato" && t.id !== "factura")
+          ).map((t) => (
             <option key={t.id} value={t.id}>
               {t.label}
             </option>
@@ -1429,6 +1770,341 @@ function Documentos({
         para él.
       </p>
     </div>
+  );
+}
+
+// ── Tablero de trabajo ───────────────────────────────────────────────────────
+
+function Tablero({
+  proyectos,
+  esOwner,
+  miId,
+  cargando,
+  onMover,
+  onAbrir,
+}: {
+  proyectos: Proyecto[];
+  esOwner: boolean;
+  miId: string;
+  cargando: boolean;
+  onMover: (proyectoId: string, hitoId: string, estado: EstadoHito) => Promise<void>;
+  onAbrir: (id: string) => void;
+}) {
+  const [texto, setTexto] = useState("");
+  const [alcance, setAlcance] = useState(esOwner ? "todos" : "mios");
+  const [soloAtrasados, setSoloAtrasados] = useState(false);
+  const hoy = new Date().toLocaleDateString("en-CA");
+
+  const todas = proyectos.flatMap((p) =>
+    p.hitos.map((h) => ({ proyecto: p, hito: h }))
+  );
+  const atrasado = (h: Hito) =>
+    !!h.fecha && h.fecha < hoy && h.estado !== "completado";
+
+  const filtradas = todas.filter(({ proyecto: p, hito: h }) => {
+    if (alcance === "mios" && h.asignadoA !== miId) return false;
+    if (alcance === "sin_asignar" && h.asignadoA) return false;
+    if (soloAtrasados && !atrasado(h)) return false;
+    const q = texto.trim().toLowerCase();
+    if (q && !`${h.titulo} ${p.nombre} ${p.cliente}`.toLowerCase().includes(q))
+      return false;
+    return true;
+  });
+
+  const totalAtrasados = todas.filter((t) => atrasado(t.hito)).length;
+  const totalSinAsignar = todas.filter((t) => !t.hito.asignadoA).length;
+
+  const soltar = (e: React.DragEvent, estado: EstadoHito) => {
+    e.preventDefault();
+    const crudo = e.dataTransfer.getData("text/plain");
+    const [proyectoId, hitoId] = crudo.split(":");
+    if (proyectoId && hitoId) void onMover(proyectoId, hitoId, estado);
+  };
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <input
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Buscar hito, proyecto o cliente…"
+          aria-label="Buscar en el tablero"
+          className="flex-1 min-w-[180px] bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+        />
+        <select
+          value={alcance}
+          onChange={(e) => setAlcance(e.target.value)}
+          aria-label="Alcance del tablero"
+          className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
+        >
+          {esOwner ? (
+            <>
+              <option value="todos">Todos los proyectos</option>
+              <option value="sin_asignar">Sin asignar</option>
+            </>
+          ) : (
+            <>
+              <option value="mios">Mis tareas</option>
+              <option value="todos">Todos mis proyectos</option>
+              <option value="sin_asignar">Sin asignar</option>
+            </>
+          )}
+        </select>
+        <label className="flex items-center gap-1.5 text-xs text-tinta-suave">
+          <input
+            type="checkbox"
+            checked={soloAtrasados}
+            onChange={(e) => setSoloAtrasados(e.target.checked)}
+            className="accent-[#b7a06a]"
+          />
+          Solo atrasados
+        </label>
+      </div>
+
+      <p className="text-tinta-suave text-xs mb-4">
+        {totalAtrasados} atrasado{totalAtrasados === 1 ? "" : "s"} ·{" "}
+        {totalSinAsignar} sin asignar · Arrastra las tarjetas para cambiar el
+        estado (en móvil usa el selector de cada tarjeta).
+      </p>
+
+      {cargando ? (
+        <p className="text-tinta-suave text-sm">Cargando tablero…</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {ESTADOS_HITO.map((col) => {
+            const tarjetas = filtradas.filter((t) => t.hito.estado === col.id);
+            return (
+              <section
+                key={col.id}
+                aria-label={col.label}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => soltar(e, col.id)}
+                className="bg-superficie border border-borde rounded-2xl p-3 min-h-[140px]"
+              >
+                <h3 className="text-tinta text-xs font-semibold mb-3">
+                  {col.label}{" "}
+                  <span className="text-tinta-suave font-normal">
+                    ({tarjetas.length})
+                  </span>
+                </h3>
+                <div className="space-y-2">
+                  {tarjetas.map(({ proyecto: p, hito: h }) => (
+                    <article
+                      key={`${p.id}-${h.id}`}
+                      draggable
+                      onDragStart={(e) =>
+                        e.dataTransfer.setData("text/plain", `${p.id}:${h.id}`)
+                      }
+                      className="bg-fondo border border-borde rounded-xl p-3 cursor-grab active:cursor-grabbing"
+                    >
+                      <p className="text-tinta text-xs font-semibold leading-snug">
+                        {h.titulo}
+                      </p>
+                      <p className="text-tinta-suave text-[11px] mt-1">
+                        {p.nombre} · {p.cliente}
+                      </p>
+                      <p className="text-[11px] mt-1.5 flex flex-wrap gap-x-2 gap-y-1">
+                        <span className="text-tinta-suave">
+                          👤 {h.asignadoNombre || "Sin asignar"}
+                        </span>
+                        {h.fecha && (
+                          <span className={atrasado(h) ? "text-red-700 font-semibold" : "text-tinta-suave"}>
+                            📅 {fechaCorta(h.fecha)}
+                            {atrasado(h) ? " · atrasado" : ""}
+                          </span>
+                        )}
+                        <span className="text-tinta-suave">
+                          📎 {(p.documentos || []).length}
+                        </span>
+                        {p.pagos.some((pg) => pg.estado === "pendiente") && (
+                          <span className="text-acento">Pago pendiente</span>
+                        )}
+                      </p>
+                      {h.aprobadoEn && (
+                        <p className="text-[11px] text-emerald-700 mt-1">
+                          ✓ Aprobado por {h.aprobadoPor || "el cliente"}
+                        </p>
+                      )}
+                      <div className="flex items-center gap-2 mt-2.5">
+                        <select
+                          value={h.estado}
+                          onChange={(e) =>
+                            void onMover(p.id, h.id, e.target.value as EstadoHito)
+                          }
+                          aria-label={`Mover ${h.titulo}`}
+                          className="bg-fondo border border-borde rounded-md px-2 py-1 text-[11px] text-tinta focus:outline-none focus:border-acento/60"
+                        >
+                          {ESTADOS_HITO.map((e) => (
+                            <option key={e.id} value={e.id}>
+                              {e.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={() => onAbrir(p.id)}
+                          className="text-acento text-[11px] hover:underline"
+                        >
+                          Abrir proyecto ↗
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                  {tarjetas.length === 0 && (
+                    <p className="text-tinta-suave text-[11px] py-4 text-center">
+                      Sin tarjetas
+                    </p>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Equipo (cuentas de colaboradores, solo owner) ───────────────────────────
+
+function Equipo({
+  usuarios,
+  onCambio,
+  onToast,
+}: {
+  usuarios: UsuarioPanel[];
+  onCambio: () => Promise<void>;
+  onToast: (msg: string) => void;
+}) {
+  const [form, setForm] = useState({ nombre: "", email: "", password: "" });
+  const [creando, setCreando] = useState(false);
+
+  const crear = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (creando) return;
+    setCreando(true);
+    try {
+      const res = await fetch("/api/panel/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        setForm({ nombre: "", email: "", password: "" });
+        await onCambio();
+        onToast("✅ Colaborador creado");
+      } else {
+        onToast(data?.error || "No se pudo crear el colaborador.");
+      }
+    } catch {
+      onToast("Error de conexión.");
+    } finally {
+      setCreando(false);
+    }
+  };
+
+  const alternar = async (u: UsuarioPanel) => {
+    try {
+      const res = await fetch("/api/panel/usuarios", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: u.id, activo: !u.activo }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        await onCambio();
+        onToast(u.activo ? "🚫 Colaborador desactivado" : "✅ Colaborador activado");
+      } else {
+        onToast(data?.error || "No se pudo actualizar.");
+      }
+    } catch {
+      onToast("Error de conexión.");
+    }
+  };
+
+  const colaboradores = usuarios.filter((u) => u.rol === "colaborador");
+
+  return (
+    <section className="bg-superficie border border-borde rounded-2xl p-5 mb-6">
+      <h2 className="text-tinta text-xs font-semibold mb-1">👥 Equipo</h2>
+      <p className="text-tinta-suave text-[11px] leading-relaxed mb-3">
+        Cada colaborador entra con su propio correo y contraseña, y solo ve los
+        proyectos que le asignes. Entrega la contraseña temporal por un canal
+        privado; desactivar la cuenta corta su acceso de inmediato.
+      </p>
+
+      {colaboradores.length > 0 ? (
+        <ul className="space-y-2 mb-4">
+          {colaboradores.map((u) => (
+            <li
+              key={u.id}
+              className="flex flex-wrap items-center gap-2 bg-fondo border border-borde rounded-lg px-3 py-2"
+            >
+              <span className="text-tinta text-xs flex-1 min-w-[160px]">
+                {u.nombre || u.email}
+                <span className="text-tinta-suave"> · {u.email}</span>
+              </span>
+              <span
+                className={`text-[11px] font-semibold ${
+                  u.activo ? "text-emerald-700" : "text-red-700"
+                }`}
+              >
+                {u.activo ? "Activo" : "Desactivado"}
+              </span>
+              <button
+                onClick={() => alternar(u)}
+                className="text-tinta-suave hover:text-tinta text-[11px] border border-borde hover:border-borde-fuerte rounded-md px-2 py-1 transition"
+              >
+                {u.activo ? "Desactivar" : "Activar"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-tinta-suave text-xs mb-4">
+          Sin colaboradores todavía. Crea la cuenta de tu amigo aquí.
+        </p>
+      )}
+
+      <form onSubmit={crear} className="grid sm:grid-cols-3 gap-2">
+        <input
+          required
+          maxLength={120}
+          value={form.nombre}
+          onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+          placeholder="Nombre (ej: Carlos Pérez)"
+          aria-label="Nombre del colaborador"
+          className={inputClass}
+        />
+        <input
+          required
+          type="email"
+          maxLength={160}
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          placeholder="Correo de acceso"
+          aria-label="Correo del colaborador"
+          className={inputClass}
+        />
+        <input
+          required
+          type="password"
+          minLength={10}
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          placeholder="Contraseña temporal (mín. 10)"
+          aria-label="Contraseña temporal"
+          className={inputClass}
+        />
+        <button
+          type="submit"
+          disabled={creando}
+          className="sm:col-span-3 justify-self-start bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+        >
+          {creando ? "Creando…" : "Crear colaborador"}
+        </button>
+      </form>
+    </section>
   );
 }
 

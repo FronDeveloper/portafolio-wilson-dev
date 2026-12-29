@@ -8,12 +8,23 @@ import {
   expectedPanelToken,
   isValidPanelToken,
 } from "@/lib/proposal";
+import {
+  firmarTokenColaborador,
+  obtenerIdentidad,
+  readPanelCookie,
+} from "@/lib/panel-auth";
+import {
+  hayBaseDeDatos,
+  obtenerUsuarioPorEmail,
+  verificarPasswordUsuario,
+} from "@/lib/proyectos-db";
 
 /**
  * Autenticación del panel privado /panel
- *   POST    { password }  → valida contra PANEL_PASSWORD y deja cookie 7 días
- *   GET                   → { authed, configured } para la pantalla de login
- *   DELETE                → cierra sesión (borra la cookie)
+ *   POST    { password }          → owner (Wilson, PANEL_PASSWORD)
+ *   POST    { email, password }   → colaborador con cuenta propia
+ *   GET                         → { authed, configured, rol, usuario }
+ *   DELETE                      → cierra sesión (borra la cookie)
  */
 
 export const runtime = "nodejs";
@@ -30,10 +41,32 @@ function readCookie(request: Request): string | null {
   return null;
 }
 
+function cookieSesion(res: NextResponse, token: string) {
+  res.cookies.set(PANEL_COOKIE, token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: PANEL_MAX_AGE,
+  });
+  return res;
+}
+
 export async function GET(request: Request) {
+  if (isValidPanelToken(readCookie(request))) {
+    return NextResponse.json({
+      authed: true,
+      configured: !!process.env.PANEL_PASSWORD,
+      rol: "owner",
+      usuario: null,
+    });
+  }
+  const identidad = await obtenerIdentidad(request).catch(() => null);
   return NextResponse.json({
-    authed: isValidPanelToken(readCookie(request)),
+    authed: !!identidad,
     configured: !!process.env.PANEL_PASSWORD,
+    rol: identidad?.rol || null,
+    usuario: identidad?.usuario || null,
   });
 }
 
@@ -55,7 +88,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { password?: unknown };
+  let body: { password?: unknown; email?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -63,8 +96,31 @@ export async function POST(request: Request) {
   }
 
   const password = typeof body.password === "string" ? body.password : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
   if (!password) {
     return NextResponse.json({ error: "Escribe la contraseña" }, { status: 400 });
+  }
+
+  // Cuenta de colaborador (solo proyectos asignados).
+  if (email && hayBaseDeDatos()) {
+    const usuario = await obtenerUsuarioPorEmail(email).catch(() => null);
+    if (
+      usuario?.activo &&
+      usuario.rol === "colaborador" &&
+      verificarPasswordUsuario(usuario.passwordHash, password)
+    ) {
+      const tokenColab = firmarTokenColaborador(usuario.id);
+      if (tokenColab) {
+        return cookieSesion(
+          NextResponse.json({ ok: true, rol: "colaborador" }),
+          tokenColab
+        );
+      }
+    }
+    return NextResponse.json(
+      { error: "Correo o contraseña incorrectos" },
+      { status: 401 }
+    );
   }
 
   const token = expectedPanelToken();
@@ -74,15 +130,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Contraseña incorrecta" }, { status: 401 });
   }
 
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(PANEL_COOKIE, token!, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: PANEL_MAX_AGE,
-  });
-  return res;
+  const res = NextResponse.json({ ok: true, rol: "owner" });
+  return cookieSesion(res, token!);
 }
 
 export async function DELETE() {

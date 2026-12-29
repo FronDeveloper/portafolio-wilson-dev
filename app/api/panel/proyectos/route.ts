@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientIp, createRateLimiter } from "@/lib/proposal";
-import { panelAuthed } from "@/lib/panel-auth";
+import { obtenerIdentidad } from "@/lib/panel-auth";
 import {
   ESTADOS_PROYECTO,
   actualizarProyecto,
@@ -8,7 +8,9 @@ import {
   eliminarProyecto,
   hayBaseDeDatos,
   listarProyectos,
+  listarUsuarios,
   type EstadoProyecto,
+  type Proyecto,
 } from "@/lib/proyectos-db";
 
 /**
@@ -52,6 +54,11 @@ function moneda(v: unknown): string {
 type Cuerpo = Record<string, unknown>;
 
 function datosProyecto(body: Cuerpo) {
+  const miembroIds = Array.isArray(body.miembroIds)
+    ? body.miembroIds
+        .map((v) => String(v || "").trim())
+        .filter((v) => /^\d+$/.test(v))
+    : undefined;
   return {
     cliente: texto(body.cliente, 120),
     email: texto(body.email, 160),
@@ -65,33 +72,75 @@ function datosProyecto(body: Cuerpo) {
     fechaEntrega: fecha(body.fechaEntrega),
     valorTotal: numero(body.valorTotal),
     moneda: moneda(body.moneda),
+    miembroIds,
   };
 }
 
+/** Al colaborador no se le entregan datos de cobro (link/método de pago). */
+function sinDatosDeCobro(proyecto: Proyecto): Proyecto {
+  return {
+    ...proyecto,
+    pagos: proyecto.pagos.map((p) => ({ ...p, linkPago: "", metodo: "" })),
+  };
+}
+
+async function gateOwner(request: Request) {
+  const identidad = await obtenerIdentidad(request).catch(() => null);
+  if (!identidad) return { identidad: null, respuesta: NextResponse.json({ error: "No autorizado" }, { status: 401 }) };
+  if (identidad.rol !== "owner") {
+    return {
+      identidad,
+      respuesta: NextResponse.json(
+        { error: "Solo Wilson (owner) puede hacer esto." },
+        { status: 403 }
+      ),
+    };
+  }
+  return { identidad, respuesta: null as NextResponse | null };
+}
+
 export async function GET(request: Request) {
-  if (!panelAuthed(request)) {
+  const identidad = await obtenerIdentidad(request).catch(() => null);
+  if (!identidad) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }
   if (!hayBaseDeDatos()) {
-    return NextResponse.json({ configured: false, proyectos: [] });
+    return NextResponse.json({
+      configured: false,
+      proyectos: [],
+      rol: identidad.rol,
+      yo: identidad.usuario,
+      usuarios: identidad.usuario ? [identidad.usuario] : [],
+    });
   }
-  const proyectos = await listarProyectos();
-  if (proyectos === null) {
+  const esOwner = identidad.rol === "owner";
+  const lista = await listarProyectos(esOwner ? null : identidad.usuarioId);
+  if (lista === null) {
     return NextResponse.json(
       { error: "No se pudo leer la base de datos. Revisa DATABASE_URL." },
       { status: 503 }
     );
   }
-  return NextResponse.json({ configured: true, proyectos });
+  const usuarios = esOwner
+    ? (await listarUsuarios().catch(() => null)) || []
+    : identidad.usuario
+      ? [identidad.usuario]
+      : [];
+  return NextResponse.json({
+    configured: true,
+    proyectos: esOwner ? lista : lista.map(sinDatosDeCobro),
+    rol: identidad.rol,
+    yo: identidad.usuario,
+    usuarios,
+  });
 }
 
 export async function POST(request: Request) {
-  if (!panelAuthed(request)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
+  const { respuesta } = await gateOwner(request);
+  if (respuesta) return respuesta;
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }
@@ -125,9 +174,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!panelAuthed(request)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
+  const { respuesta } = await gateOwner(request);
+  if (respuesta) return respuesta;
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }
@@ -166,9 +214,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!panelAuthed(request)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
+  const { respuesta } = await gateOwner(request);
+  if (respuesta) return respuesta;
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
   }
