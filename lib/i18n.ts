@@ -131,6 +131,7 @@ const es = {
     privacidad: "Política de privacidad",
     cookies: "Cookies",
     terminos: "Términos y condiciones",
+    comoContratamos: "Cómo contratamos",
     derechos: "Todos los derechos reservados.",
     nota: "Precios base orientativos. La cotización final depende del alcance.",
     idiomaLabel: "Elegir idioma",
@@ -397,7 +398,7 @@ const es = {
     incluyeHorasB: "h/mes · respuesta en",
     ctaMantenimiento: "Consultar mantenimiento",
     masElegido: "MÁS ELEGIDO",
-    nota: "Precios en pesos colombianos (COP) y en dólares (USD) para clientes internacionales. Los plazos, la complejidad y las integraciones pueden modificar la cotización. Si necesitas factura electrónica, los impuestos se discriminan según corresponda.",
+    nota: "Precios en pesos colombianos (COP) y en dólares (USD) para clientes internacionales. Los plazos, la complejidad y las integraciones pueden modificar la cotización. Emitimos factura electrónica de venta (DIAN) y los impuestos se discriminan según corresponda.",
     plazos: {
       landing: "5-7 días",
       ecommerce: "3-4 semanas",
@@ -573,6 +574,54 @@ const es = {
       "Agenda una llamada de 15 minutos: revisamos qué necesitas, si te podemos ayudar y qué sigue. Sin compromiso.",
     llamadaBoton: "Agendar llamada de 15 min",
     directo: "También puedes escribirnos directamente:",
+    contratacion: {
+      etiqueta: "Cómo contratamos",
+      titulo: "Un proceso claro y documentos en cada etapa",
+      intro:
+        "Desde la primera propuesta hasta la entrega final, todo queda por escrito y a tu disposición. Así trabajamos:",
+      pasos: [
+        {
+          titulo: "Propuesta y cotización",
+          texto:
+            "Te enviamos una propuesta escrita con alcance, entregables, cronograma, valor y forma de pago. Tiene una vigencia de 15 días calendario.",
+        },
+        {
+          titulo: "Contrato de prestación de servicios",
+          texto:
+            "Firmamos por medios digitales un contrato que define alcance, plazos, pagos, confidencialidad, tratamiento de datos y propiedad intelectual.",
+        },
+        {
+          titulo: "Anticipo y factura electrónica",
+          texto:
+            "Con el anticipo acordado iniciamos el trabajo. Cada pago se respalda con factura electrónica de venta emitida ante la DIAN.",
+        },
+        {
+          titulo: "Avances y aprobaciones",
+          texto:
+            "Seguimos cada etapa en un portal privado donde ves el progreso, los entregables y el estado de tus pagos, y apruebas lo que esté listo.",
+        },
+        {
+          titulo: "Acta de entrega",
+          texto:
+            "Al cerrar el proyecto firmamos un acta con los entregables y accesos. Con ella empieza el periodo de soporte y garantía incluido.",
+        },
+        {
+          titulo: "Documentos siempre disponibles",
+          texto:
+            "La propuesta, el contrato, las actas y las facturas quedan organizadas en tu portal de proyecto, junto con nuestras políticas de privacidad y términos.",
+        },
+      ],
+      sellos: [
+        "Factura electrónica de venta (DIAN)",
+        "Contrato y confidencialidad por escrito",
+        "Propiedad intelectual a tu nombre con el pago total",
+        "Documentos y avances en tu portal privado",
+      ],
+      legalesAntes: "Revisa también nuestra",
+      privacidad: "política de privacidad",
+      legalesUnion: "y nuestros",
+      terminos: "términos y condiciones",
+    },
     whatsappLabel: "WhatsApp",
     whatsappMensaje:
       "Hola, acabo de enviar mi solicitud desde la página de contacto de Indexxel",
@@ -685,6 +734,7 @@ const en: Diccionario = {
     privacidad: "Privacy policy",
     cookies: "Cookies",
     terminos: "Terms & conditions",
+    comoContratamos: "How we work together",
     derechos: "All rights reserved.",
     nota: "Indicative base prices. The final quote depends on scope.",
     idiomaLabel: "Choose language",
@@ -950,7 +1000,7 @@ const en: Diccionario = {
     incluyeHorasB: "h/month · response within",
     ctaMantenimiento: "Ask about care plans",
     masElegido: "MOST CHOSEN",
-    nota: "Prices in Colombian pesos (COP) and US dollars (USD) for international clients. Timelines, complexity and integrations may change the quote. If you need an electronic invoice, taxes are itemized as applicable.",
+    nota: "Prices in Colombian pesos (COP) and US dollars (USD) for international clients. Timelines, complexity and integrations may change the quote. We issue electronic sales invoices (DIAN) and taxes are itemized as applicable.",
     plazos: {
       landing: "5–7 days",
       ecommerce: "3–4 weeks",
@@ -1125,6 +1175,54 @@ const en: Diccionario = {
       "Book a 15-minute call: we'll review what you need, whether we can help and what comes next. No obligation.",
     llamadaBoton: "Book a 15-min call",
     directo: "You can also reach us directly:",
+    contratacion: {
+      etiqueta: "How we work together",
+      titulo: "A clear process, with documents at every stage",
+      intro:
+        "From the first proposal to final delivery, everything is in writing and available to you. Here is how we work:",
+      pasos: [
+        {
+          titulo: "Proposal and quote",
+          texto:
+            "We send you a written proposal with scope, deliverables, timeline, price and payment terms. It is valid for 15 calendar days.",
+        },
+        {
+          titulo: "Service agreement",
+          texto:
+            "We sign a contract digitally that covers scope, deadlines, payments, confidentiality, data processing and intellectual property.",
+        },
+        {
+          titulo: "Deposit and electronic invoice",
+          texto:
+            "Work starts once the agreed deposit is paid. Every payment is backed by an electronic sales invoice issued with the DIAN.",
+        },
+        {
+          titulo: "Progress and approvals",
+          texto:
+            "You follow each stage in a private portal where you see progress, deliverables and payment status, and approve what is ready.",
+        },
+        {
+          titulo: "Handover certificate",
+          texto:
+            "When the project closes, we sign a handover certificate listing deliverables and access details. Your support and warranty period starts then.",
+        },
+        {
+          titulo: "Documents always available",
+          texto:
+            "The proposal, contract, certificates and invoices stay organized in your project portal, together with our privacy policy and terms.",
+        },
+      ],
+      sellos: [
+        "Electronic sales invoice (DIAN)",
+        "Written contract and confidentiality",
+        "Intellectual property yours upon full payment",
+        "Documents and progress in your private portal",
+      ],
+      legalesAntes: "You can also read our",
+      privacidad: "privacy policy",
+      legalesUnion: "and our",
+      terminos: "terms & conditions",
+    },
     whatsappLabel: "WhatsApp",
     whatsappMensaje:
       "Hi, I just sent my request from the Indexxel contact page",

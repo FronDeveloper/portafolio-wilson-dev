@@ -116,6 +116,12 @@ export default function Footer({ locale = "es" }) {
           <div className="flex flex-wrap justify-center md:justify-between items-center gap-x-6 gap-y-3 text-xs text-texto-claro-suave/80">
             <p>{t.nota}</p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <Link
+                href={`${rutaLocalizada(locale, "/contact")}#contratacion`}
+                className="hover:text-white transition"
+              >
+                {t.comoContratamos}
+              </Link>
               <Link href="/privacidad" className="hover:text-white transition">
                 {t.privacidad}
                 {!es ? " (ES)" : ""}

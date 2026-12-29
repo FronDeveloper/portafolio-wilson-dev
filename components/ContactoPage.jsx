@@ -13,6 +13,7 @@ import {
 import { TIPOS_PROYECTO, ETAPAS_FORMULARIO } from "@/lib/contacto-opciones";
 import { CONTACT_EMAIL, WHATSAPP_PHONE } from "@/lib/pricing";
 import { TEXTOS } from "@/lib/i18n";
+import { LineaAcento, Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 
 /**
  * /contact (ES) y /en/contact (EN) — mismo pipeline que el chat y
@@ -553,6 +554,88 @@ export default function ContactoPage({ locale = "es" }) {
             </a>
           </p>
         </div>
+      </section>
+
+      {/* Cómo contratamos y qué documentos recibe el cliente */}
+      <section
+        id="contratacion"
+        aria-labelledby="contratacion-titulo"
+        className="mx-auto max-w-5xl scroll-mt-28 px-6 pb-16 md:px-10 md:pb-20"
+      >
+        <Reveal variant="blur" className="max-w-2xl">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-acento">
+            {t.contratacion.etiqueta}
+          </p>
+          <h2
+            id="contratacion-titulo"
+            className="text-3xl font-bold leading-tight md:text-4xl"
+          >
+            {t.contratacion.titulo}
+          </h2>
+          <LineaAcento className="mt-4" />
+          <p className="mt-4 text-base leading-relaxed text-tinta-suave">
+            {t.contratacion.intro}
+          </p>
+        </Reveal>
+
+        <Stagger
+          step={0.1}
+          className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {t.contratacion.pasos.map((paso, i) => (
+            <StaggerItem
+              key={paso.titulo}
+              variant="card"
+              className="h-full rounded-2xl border border-borde bg-superficie p-5"
+            >
+              <span className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-acento/10 text-sm font-bold text-acento">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mb-1.5 text-base font-semibold text-tinta">
+                {paso.titulo}
+              </h3>
+              <p className="text-sm leading-relaxed text-tinta-suave">
+                {paso.texto}
+              </p>
+            </StaggerItem>
+          ))}
+        </Stagger>
+
+        <Reveal
+          delay={0.1}
+          className="mt-8 rounded-2xl border border-acento/30 bg-gradient-to-r from-acento/10 via-superficie to-acento/5 p-6"
+        >
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {t.contratacion.sellos.map((sello) => (
+              <li
+                key={sello}
+                className="flex items-start gap-2 text-sm font-medium text-tinta"
+              >
+                <span className="mt-0.5 text-acento" aria-hidden="true">
+                  ✓
+                </span>
+                {sello}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 border-t border-borde pt-4 text-xs text-tinta-suave">
+            {t.contratacion.legalesAntes}{" "}
+            <Link
+              href="/privacidad"
+              className="text-acento underline hover:opacity-80"
+            >
+              {t.contratacion.privacidad}
+            </Link>{" "}
+            {t.contratacion.legalesUnion}{" "}
+            <Link
+              href="/terminos"
+              className="text-acento underline hover:opacity-80"
+            >
+              {t.contratacion.terminos}
+            </Link>
+            .
+          </p>
+        </Reveal>
       </section>
 
       <Footer locale={locale} />
