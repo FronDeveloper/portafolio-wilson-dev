@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { useMovimientoPermitido } from "@/lib/motion";
 
 /**
  * Barra fina de progreso de lectura en el borde inferior del navbar.
@@ -8,7 +9,7 @@ import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
  * Decorativa y desactivada si el visitante pidió reduced motion.
  */
 export default function ScrollProgress() {
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
   const { scrollYProgress } = useScroll();
   const escala = useSpring(scrollYProgress, {
     stiffness: 140,

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { FaLinkedin, FaGithub, FaWhatsapp, FaCheck } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 import Magnetic from "./MagneticButton";
 import GridWorm from "./GridWorm";
 import { EASE } from "./Reveal";
+import { movimientoPermitido, useMovimientoPermitido } from "@/lib/motion";
 
 /**
  * Hero sobre ancla navy. Habla en lenguaje de negocio:
@@ -17,7 +18,7 @@ import { EASE } from "./Reveal";
  */
 export default function Hero({ locale = "es" }) {
   const heroRef = useRef(null);
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
   const t = TEXTOS[locale].hero;
   const palabrasAntes = t.tituloAntes.split(" ");
   const palabrasAcento = t.tituloAcento.split(" ");
@@ -27,7 +28,7 @@ export default function Hero({ locale = "es" }) {
     if (e.pointerType !== "mouse") return;
     const el = heroRef.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!movimientoPermitido()) return;
     const rect = el.getBoundingClientRect();
     el.style.setProperty("--spot-x", `${(e.clientX - rect.left).toFixed(0)}px`);
     el.style.setProperty("--spot-y", `${(e.clientY - rect.top).toFixed(0)}px`);

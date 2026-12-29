@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { movimientoPermitido } from "@/lib/motion";
 
 /**
  * Envoltorio magnético: acerca levemente el botón al cursor.
@@ -18,7 +19,7 @@ export default function Magnetic({
     if (e.pointerType !== "mouse") return;
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!movimientoPermitido()) return;
     const rect = el.getBoundingClientRect();
     const clamp = (v) => Math.max(-max, Math.min(max, v));
     const dx = clamp((e.clientX - (rect.left + rect.width / 2)) * strength);

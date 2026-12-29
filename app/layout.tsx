@@ -94,11 +94,19 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <body
         className={`${inter.className} relative flex min-h-full flex-col bg-fondo text-tinta`}
       >
+        {/* Antes de pintar: recupera el opt-in explícito de animaciones. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(localStorage.getItem("indexxel-motion")==="on")document.documentElement.dataset.motion="on"}catch(e){}',
+          }}
+        />
         <SaltarContenido />
 
         <div id="contenido" className="relative z-10 flex min-h-screen flex-col">

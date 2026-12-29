@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { movimientoPermitido } from "@/lib/motion";
 
 /**
  * Tarjeta con anillo de luz que sigue al cursor e inclinación 3D muy suave.
@@ -27,9 +28,7 @@ export default function SpotlightCard({
     el.style.setProperty("--mx", `${x.toFixed(0)}px`);
     el.style.setProperty("--my", `${y.toFixed(0)}px`);
 
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = !movimientoPermitido();
     if (!reduce && maxTilt > 0) {
       const rx = (y / rect.height - 0.5) * -2 * maxTilt;
       const ry = (x / rect.width - 0.5) * 2 * maxTilt;

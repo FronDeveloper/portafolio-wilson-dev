@@ -6,6 +6,7 @@ import Marquee from "./Marquee";
 import Projects from "./Projects";
 import HowIWork from "./HowIWork";
 import SeccionPrecios from "./SeccionPrecios";
+import ComoContratamos from "./ComoContratamos";
 import Faq from "./Faq";
 import Testimonios from "./Testimonios";
 import Footer from "./Footer";
@@ -56,6 +57,11 @@ export default function HomePage({ locale = "es" }) {
 
       {/* INVERSIÓN — moneda automática: Colombia ve COP, resto del mundo USD */}
       <SeccionPrecios locale={locale} />
+
+      {/* CÓMO CONTRATAMOS — proceso, DIAN, contrato y documentos */}
+      <section className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 lg:px-16 xl:px-20">
+        <ComoContratamos locale={locale} className="mx-auto max-w-6xl" />
+      </section>
 
       {/* DETRÁS DE INDEXXEL — equipo, método y capacidad */}
       <section className="mx-auto w-full max-w-[1480px] px-6 py-20 md:px-10 lg:px-16 xl:px-20">

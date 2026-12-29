@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { movimientoPermitido } from "@/lib/motion";
 
 /**
  * Superficie con un destello tenue que sigue al cursor.
@@ -20,7 +21,7 @@ export default function GlowSurface({
     if (e.pointerType !== "mouse") return;
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!movimientoPermitido()) return;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     el.style.setProperty("--gx", `${(e.clientX - rect.left).toFixed(0)}px`);

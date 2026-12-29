@@ -2,6 +2,7 @@ import Link from "next/link";
 import Wordmark from "./Wordmark";
 import GlowSurface from "./GlowSurface";
 import LanguageSwitcher from "./LanguageSwitcher";
+import MotionToggle from "./MotionToggle";
 import { BRAND, lineaTitularidad } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/lib/pricing";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
@@ -117,7 +118,7 @@ export default function Footer({ locale = "es" }) {
             <p>{t.nota}</p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link
-                href={`${rutaLocalizada(locale, "/contact")}#contratacion`}
+                href={`${rutaLocalizada(locale, "/")}#contratacion`}
                 className="hover:text-white transition"
               >
                 {t.comoContratamos}
@@ -136,6 +137,7 @@ export default function Footer({ locale = "es" }) {
                 {t.terminos}
                 {!es ? " (ES)" : ""}
               </Link>
+              <MotionToggle locale={locale} />
               <LanguageSwitcher />
             </div>
           </div>

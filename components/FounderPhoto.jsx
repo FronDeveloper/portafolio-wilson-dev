@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useMovimientoPermitido } from "@/lib/motion";
 
 /**
  * Foto del bloque "Detrás de Indexxel": el marco aparece con un barrido
@@ -12,7 +13,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
  */
 export default function FounderPhoto({ src, alt }) {
   const ref = useRef(null);
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],

@@ -134,6 +134,8 @@ const es = {
     comoContratamos: "Cómo contratamos",
     derechos: "Todos los derechos reservados.",
     nota: "Precios base orientativos. La cotización final depende del alcance.",
+    activarAnimaciones: "Activar animaciones",
+    reducirMovimiento: "Reducir movimiento",
     idiomaLabel: "Elegir idioma",
   },
   cookies: {
@@ -399,6 +401,7 @@ const es = {
     ctaMantenimiento: "Consultar mantenimiento",
     masElegido: "MÁS ELEGIDO",
     nota: "Precios en pesos colombianos (COP) y en dólares (USD) para clientes internacionales. Los plazos, la complejidad y las integraciones pueden modificar la cotización. Emitimos factura electrónica de venta (DIAN) y los impuestos se discriminan según corresponda.",
+    verContratacion: "Ver cómo contratamos: pasos, factura DIAN, contrato y documentos",
     plazos: {
       landing: "5-7 días",
       ecommerce: "3-4 semanas",
@@ -737,6 +740,8 @@ const en: Diccionario = {
     comoContratamos: "How we work together",
     derechos: "All rights reserved.",
     nota: "Indicative base prices. The final quote depends on scope.",
+    activarAnimaciones: "Turn on animations",
+    reducirMovimiento: "Reduce motion",
     idiomaLabel: "Choose language",
   },
   cookies: {
@@ -1001,6 +1006,7 @@ const en: Diccionario = {
     ctaMantenimiento: "Ask about care plans",
     masElegido: "MOST CHOSEN",
     nota: "Prices in Colombian pesos (COP) and US dollars (USD) for international clients. Timelines, complexity and integrations may change the quote. We issue electronic sales invoices (DIAN) and taxes are itemized as applicable.",
+    verContratacion: "See how we work together: steps, DIAN invoice, contract and documents",
     plazos: {
       landing: "5–7 days",
       ecommerce: "3–4 weeks",

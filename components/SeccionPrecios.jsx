@@ -258,6 +258,15 @@ export default function SeccionPrecios({ locale = "es" }) {
       <Reveal as="p" variant="fade" delay={0.1} className="mt-4 text-center text-xs text-tinta-suave">
         * {t.nota}
       </Reveal>
+      <Reveal variant="fade" delay={0.15} className="mt-5 text-center">
+        <Link
+          href="#contratacion"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-acento underline decoration-acento/40 underline-offset-4 transition hover:decoration-acento"
+        >
+          {t.verContratacion}
+          <span aria-hidden="true">↓</span>
+        </Link>
+      </Reveal>
     </section>
   );
 }

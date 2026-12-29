@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useMovimientoPermitido } from "@/lib/motion";
 
 /**
  * Animaciones de entrada al hacer scroll (reutilizables en server y client
@@ -70,7 +71,7 @@ export function Reveal({
   className = "",
   ...rest
 }) {
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
   const MotionTag = TAGS[as] || motion.div;
 
   return (
@@ -98,7 +99,7 @@ export function Stagger({
   className = "",
   ...rest
 }) {
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
   const MotionTag = TAGS[as] || motion.div;
 
   return (
@@ -128,7 +129,7 @@ export function StaggerItem({
   className = "",
   ...rest
 }) {
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
   const MotionTag = TAGS[as] || motion.div;
 
   return (
@@ -154,7 +155,7 @@ export function LineaAcento({
   duration = 0.85,
   oscuro = false,
 }) {
-  const reduce = useReducedMotion();
+  const reduce = !useMovimientoPermitido();
 
   return (
     <motion.span

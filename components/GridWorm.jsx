@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { EVENTO_MOVIMIENTO, movimientoPermitido } from "@/lib/motion";
 
 /**
  * GridWorm — detalle interactivo del hero: un "gusano" que recorre la rejilla
@@ -25,7 +26,7 @@ export default function GridWorm() {
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const canRun = () => !motionQuery.matches && pointerQuery.matches;
+    const canRun = () => movimientoPermitido() && pointerQuery.matches;
 
     let width = 0;
     let height = 0;
@@ -167,6 +168,7 @@ export default function GridWorm() {
     hero.addEventListener("pointerleave", onLeave);
     motionQuery.addEventListener("change", onPrefs);
     pointerQuery.addEventListener("change", onPrefs);
+    window.addEventListener(EVENTO_MOVIMIENTO, onPrefs);
     document.addEventListener("visibilitychange", onVisibility);
     start();
 
@@ -178,6 +180,7 @@ export default function GridWorm() {
       hero.removeEventListener("pointerleave", onLeave);
       motionQuery.removeEventListener("change", onPrefs);
       pointerQuery.removeEventListener("change", onPrefs);
+      window.removeEventListener(EVENTO_MOVIMIENTO, onPrefs);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
