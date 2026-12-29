@@ -2,7 +2,7 @@ import Link from "next/link";
 import Wordmark from "./Wordmark";
 import GlowSurface from "./GlowSurface";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { BRAND } from "@/lib/brand";
+import { BRAND, lineaTitularidad } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/lib/pricing";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 
@@ -109,7 +109,11 @@ export default function Footer({ locale = "es" }) {
             </nav>
           </div>
 
-          <div className="flex flex-wrap justify-center md:justify-between items-center gap-x-6 gap-y-3 text-xs text-texto-claro-suave/80 border-t border-white/10 pt-4">
+          <p className="border-t border-white/10 pt-4 text-center text-[11px] leading-relaxed text-texto-claro-suave/80 md:text-left">
+            {lineaTitularidad(es ? "es" : "en")}
+          </p>
+
+          <div className="flex flex-wrap justify-center md:justify-between items-center gap-x-6 gap-y-3 text-xs text-texto-claro-suave/80">
             <p>{t.nota}</p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/privacidad" className="hover:text-white transition">

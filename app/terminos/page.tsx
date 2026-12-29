@@ -1,23 +1,31 @@
 import LegalLayout from "@/components/LegalLayout";
+import { LEGAL } from "@/lib/brand";
 import { CONTACT_EMAIL, SITE_HOST } from "@/lib/pricing";
 
 export const metadata = {
   title: "Términos y condiciones del servicio",
   description:
-    "Condiciones de cotización, contratación, pagos, entregas, soporte y propiedad intelectual de los servicios de desarrollo de Indexxel.",
+    `Condiciones de cotización, contratación, pagos, entregas, soporte y propiedad intelectual de los servicios de Indexxel, marca comercial operada por ${LEGAL.name} (NIT ${LEGAL.nit}).`,
   alternates: { canonical: "/terminos" },
 };
 
 export default function TerminosPage() {
   return (
-    <LegalLayout title="Términos y condiciones" updated="26 de octubre de 2026">
+    <LegalLayout title="Términos y condiciones" updated="28 de diciembre de 2026">
       <section>
         <h2>1. Quién presta el servicio</h2>
         <p>
-          Indexxel, operado por Wilson Valencia, desarrollador de software con
-          domicilio en Medellín, Colombia. Correo:{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-          WhatsApp: +57 3236723179.
+          Los servicios se prestan bajo la marca comercial Indexxel, operada por{" "}
+          <strong>{LEGAL.name}</strong>, persona natural, identificado con{" "}
+          <strong>NIT {LEGAL.nit}</strong>, con domicilio en {LEGAL.city}.
+        </p>
+        <p>
+          {LEGAL.name} (NIT {LEGAL.nit}) es también el responsable del
+          tratamiento de los datos personales que se recojan para cotizar o
+          prestar el servicio, conforme a la Ley 1581 de 2012. El canal oficial
+          para peticiones, quejas o reclamos sobre esos datos es{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. WhatsApp: +57
+          323 672 3179.
         </p>
         <p>
           Estos términos aplican a las cotizaciones, propuestas y servicios de

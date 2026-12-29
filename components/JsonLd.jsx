@@ -3,8 +3,8 @@
  * ============================================================
  * Server component. Se monta una vez en app/layout.tsx.
  * Precios y servicios salen de lib/pricing.ts / lib/servicios.ts.
- * El nombre del fundador solo vive aquí, en legales y en documentos
- * internos (nunca en el copy público).
+ * El nombre público del fundador también aparece en /about.
+ * El nombre legal y el NIT viven aquí, en el pie y en las páginas legales.
  * ============================================================
  */
 
@@ -18,7 +18,7 @@ import {
   formatearUSD,
 } from "@/lib/pricing";
 import { SERVICIOS } from "@/lib/servicios";
-import { BRAND } from "@/lib/brand";
+import { BRAND, LEGAL } from "@/lib/brand";
 import { TEXTOS } from "@/lib/i18n";
 
 const DESCRIPCIONES = {
@@ -57,10 +57,17 @@ export default function JsonLd() {
       {
         "@type": "Person",
         "@id": `${SITE_URL}/#persona`,
-        name: "Wilson Valencia",
+        name: LEGAL.name,
+        taxID: LEGAL.nit,
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/profile.jpg`,
-        jobTitle: "Fundador y desarrollador de software",
+        jobTitle: "Fundador y director de proyectos",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Itagüí",
+          addressRegion: "Antioquia",
+          addressCountry: "CO",
+        },
         description:
           "Fundador y desarrollador de software de Indexxel. Ayuda a emprendedores y pymes a lanzar y hacer crecer su negocio en internet: páginas web, tiendas online, asistentes con IA, sistemas de gestión y aplicaciones móviles.",
         email: `mailto:${CONTACT_EMAIL}`,
@@ -103,7 +110,13 @@ export default function JsonLd() {
           { "@type": "Country", name: "Colombia" },
           { "@type": "Place", name: "Clientes internacionales (remoto)" },
         ],
-        address: { "@type": "PostalAddress", addressCountry: "CO" },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Itagüí",
+          addressRegion: "Antioquia",
+          addressCountry: "CO",
+        },
+        taxID: LEGAL.nit,
         availableLanguage: ["es", "en"],
         founder: { "@id": `${SITE_URL}/#persona` },
         contactPoint: {

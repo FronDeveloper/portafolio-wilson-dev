@@ -1,24 +1,31 @@
 import LegalLayout from "@/components/LegalLayout";
 import { ConsentReset } from "@/components/ConsentReset";
+import { LEGAL } from "@/lib/brand";
 import { CONTACT_EMAIL, SITE_HOST } from "@/lib/pricing";
 
 export const metadata = {
   title: "Política de privacidad y tratamiento de datos",
   description:
-    "Cómo Indexxel (Wilson Valencia) recolecta, usa y protege tus datos personales, y cómo ejercer tus derechos conforme a la Ley 1581 de 2012 de Colombia.",
+    `Cómo Indexxel, operado por ${LEGAL.name} (NIT ${LEGAL.nit}), recolecta, usa y protege tus datos personales, y cómo ejercer tus derechos conforme a la Ley 1581 de 2012 de Colombia.`,
   alternates: { canonical: "/privacidad" },
 };
 
 export default function PrivacidadPage() {
   return (
-    <LegalLayout title="Política de privacidad" updated="26 de octubre de 2026">
+    <LegalLayout title="Política de privacidad" updated="28 de diciembre de 2026">
       <section>
         <h2>1. Responsable del tratamiento</h2>
         <p>
-          Indexxel, operado por Wilson Valencia, desarrollador de software con
-          domicilio en Medellín, Colombia. Correo:{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-          WhatsApp: +57 3236723179.
+          El responsable del tratamiento de los datos personales, conforme a la
+          Ley 1581 de 2012, es <strong>{LEGAL.name}</strong>, persona natural,
+          identificado con <strong>NIT {LEGAL.nit}</strong>, con domicilio en{" "}
+          {LEGAL.city}. Opera este sitio bajo la marca comercial Indexxel.
+        </p>
+        <p>
+          El canal oficial para peticiones, quejas o reclamos (PQR) sobre datos
+          personales es{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. También puedes
+          escribir por WhatsApp al +57 323 672 3179.
         </p>
         <p>
           Esta política aplica al sitio {SITE_HOST}, al
@@ -61,7 +68,7 @@ export default function PrivacidadPage() {
         <h2>3. Para qué los usamos</h2>
         <ul>
           <li>Responder tu solicitud y preparar una propuesta comercial.</li>
-          <li>Comunicarme contigo por correo o WhatsApp sobre el proyecto.</li>
+          <li>Comunicarnos contigo por correo o WhatsApp sobre el proyecto.</li>
           <li>Ejecutar, facturar y dar soporte a los servicios contratados.</li>
           <li>Mejorar el contenido y la experiencia del sitio.</li>
           <li>Prevenir abuso, spam y accesos no autorizados.</li>
@@ -163,10 +170,12 @@ export default function PrivacidadPage() {
           ante la Superintendencia de Industria y Comercio (SIC).
         </p>
         <p>
-          Para ejercerlos escríbenos a{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{" "}
-          con el asunto “Derechos de datos”, indicando tu nombre y el derecho que
-          deseas ejercer. Responderemos en los términos legales aplicables.
+          Para ejercerlos, o para presentar una petición, queja o reclamo sobre
+          el tratamiento de tus datos, escribe al canal oficial{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> con el asunto
+          “Derechos de datos” o “PQR datos”, indicando tu nombre y la solicitud.
+          El responsable es {LEGAL.name} (NIT {LEGAL.nit}). Responderemos en los
+          términos de la Ley 1581 de 2012.
         </p>
       </section>
 
