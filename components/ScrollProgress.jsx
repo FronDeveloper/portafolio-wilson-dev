@@ -16,13 +16,16 @@ export default function ScrollProgress() {
     mass: 0.3,
   });
 
-  if (reduce) return null;
-
+  // No desmontar la barra según prefers-reduced-motion: el servidor no conoce
+  // esa preferencia y el HTML hidratado debe coincidir. Con movimiento
+  // reducido se oculta por estilo.
   return (
     <motion.div
       aria-hidden="true"
-      style={{ scaleX: escala }}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-[#4c9fff] via-[#818cf8] to-[#a78bfa]"
+      style={{ scaleX: reduce ? 0 : escala }}
+      className={`pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-[#4c9fff] via-[#818cf8] to-[#a78bfa] ${
+        reduce ? "opacity-0" : ""
+      }`}
     />
   );
 }

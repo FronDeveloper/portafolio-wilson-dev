@@ -160,10 +160,12 @@ export function LineaAcento({
     <motion.span
       aria-hidden="true"
       data-reveal=""
-      initial={reduce ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+      initial={{ scaleX: 0, opacity: 0 }}
       whileInView={{ scaleX: 1, opacity: 1 }}
       viewport={{ once: true, amount: 0.8 }}
-      transition={reduce ? { duration: 0 } : { duration, delay, ease: EASE }}
+      transition={
+        reduce ? { duration: 0 } : { duration, delay, ease: EASE }
+      }
       style={{ originX: 0 }}
       className={`block h-1 w-16 origin-left rounded-full bg-gradient-to-r ${
         oscuro
