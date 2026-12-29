@@ -283,6 +283,10 @@ async function ensureSchema(pool: PgPool): Promise<void> {
 
     -- Migración para bases creadas antes de asignar responsables a los hitos.
     ALTER TABLE hitos ADD COLUMN IF NOT EXISTS asignado_a BIGINT REFERENCES usuarios_panel(id) ON DELETE SET NULL;
+
+    -- Invitación por correo: token hasheado para activar la cuenta (72 h).
+    ALTER TABLE usuarios_panel ADD COLUMN IF NOT EXISTS setup_token_hash TEXT NOT NULL DEFAULT '';
+    ALTER TABLE usuarios_panel ADD COLUMN IF NOT EXISTS setup_expira TIMESTAMPTZ;
   `);
   _schemaReady = true;
 }
@@ -1140,30 +1144,99 @@ export async function listarUsuarios(): Promise<UsuarioPanel[] | null> {
   }
 }
 
+function hashTokenSetup(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
 export async function crearUsuarioColaborador(data: {
   nombre: string;
   email: string;
-  password: string;
-}): Promise<UsuarioPanel | null> {
+  password?: string;
+}): Promise<(UsuarioPanel & { setupToken: string }) | null> {
   try {
     const pool = await getPool();
     if (!pool) return null;
     await ensureSchema(pool);
-    const hash = await hashearPassword(data.password);
+    // La contraseña la pone el colaborador desde el enlace de invitación;
+    // mientras tanto se guarda el hash de una clave aleatoria inutilizable.
+    const hash = await hashearPassword(
+      data.password && data.password.length >= 10
+        ? data.password
+        : crypto.randomBytes(32).toString("hex")
+    );
+    const setupToken = crypto.randomBytes(32).toString("base64url");
     const { rows } = await pool.query(
-      `INSERT INTO usuarios_panel (email, nombre, password_hash, rol, activo)
-       VALUES ($1,$2,$3,'colaborador',true)
+      `INSERT INTO usuarios_panel (email, nombre, password_hash, rol, activo, setup_token_hash, setup_expira)
+       VALUES ($1,$2,$3,'colaborador',true,$4, now() + interval '72 hours')
        RETURNING id, email, nombre, password_hash, rol, activo, creado_en`,
       [
         data.email.trim().toLowerCase().slice(0, 160),
         data.nombre.trim().slice(0, 120),
         hash,
+        hashTokenSetup(setupToken),
       ]
     );
-    return rows.length ? mapUsuario(rows[0]) : null;
+    return rows.length
+      ? { ...mapUsuario(rows[0]), setupToken }
+      : null;
   } catch (err) {
     console.error("[Proyectos] Error al crear usuario:", err);
     return null;
+  }
+}
+
+/** Genera un enlace de activación nuevo (reenvío de invitación). */
+export async function generarInvitacion(
+  usuarioId: string
+): Promise<string | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const setupToken = crypto.randomBytes(32).toString("base64url");
+    const { rowCount } = await pool.query(
+      `UPDATE usuarios_panel
+       SET setup_token_hash=$2, setup_expira = now() + interval '72 hours'
+       WHERE id=$1 AND activo=true`,
+      [usuarioId, hashTokenSetup(setupToken)]
+    );
+    return (rowCount ?? 0) > 0 ? setupToken : null;
+  } catch (err) {
+    console.error("[Proyectos] Error al generar invitación:", err);
+    return null;
+  }
+}
+
+/** Activa la cuenta con el token del correo y fija la contraseña elegida. */
+export async function activarCuentaConToken(
+  token: string,
+  password: string
+): Promise<boolean | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const hash = hashTokenSetup(String(token || "").trim());
+    if (!hash) return false;
+    const { rows } = await pool.query(
+      `SELECT id FROM usuarios_panel
+       WHERE setup_token_hash=$1 AND setup_token_hash <> ''
+         AND setup_expira > now() AND activo=true
+       LIMIT 1`,
+      [hash]
+    );
+    if (!rows.length) return false;
+    const passwordHash = await hashearPassword(password);
+    const { rowCount } = await pool.query(
+      `UPDATE usuarios_panel
+       SET password_hash=$2, setup_token_hash='', setup_expira=NULL
+       WHERE id=$1`,
+      [rows[0].id, passwordHash]
+    );
+    return (rowCount ?? 0) > 0;
+  } catch (err) {
+    console.error("[Proyectos] Error al activar cuenta:", err);
+    return false;
   }
 }
 

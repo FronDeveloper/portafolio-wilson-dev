@@ -1975,7 +1975,7 @@ function Equipo({
   onCambio: () => Promise<void>;
   onToast: (msg: string) => void;
 }) {
-  const [form, setForm] = useState({ nombre: "", email: "", password: "" });
+  const [form, setForm] = useState({ nombre: "", email: "" });
   const [creando, setCreando] = useState(false);
 
   const crear = async (e: React.FormEvent) => {
@@ -1990,9 +1990,12 @@ function Equipo({
       });
       const data = await res.json().catch(() => null);
       if (res.ok) {
-        setForm({ nombre: "", email: "", password: "" });
+        setForm({ nombre: "", email: "" });
         await onCambio();
-        onToast("✅ Colaborador creado");
+        onToast(
+          data?.aviso ||
+            "✅ Colaborador creado · invitación enviada a su correo"
+        );
       } else {
         onToast(data?.error || "No se pudo crear el colaborador.");
       }
@@ -2000,6 +2003,26 @@ function Equipo({
       onToast("Error de conexión.");
     } finally {
       setCreando(false);
+    }
+  };
+
+  const reenviar = async (u: UsuarioPanel) => {
+    try {
+      const res = await fetch("/api/panel/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion: "reenviar", id: u.id }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        onToast(
+          data?.aviso || "📧 Invitación reenviada a su correo"
+        );
+      } else {
+        onToast(data?.error || "No se pudo reenviar la invitación.");
+      }
+    } catch {
+      onToast("Error de conexión.");
     }
   };
 
@@ -2028,9 +2051,10 @@ function Equipo({
     <section className="bg-superficie border border-borde rounded-2xl p-5 mb-6">
       <h2 className="text-tinta text-xs font-semibold mb-1">👥 Equipo</h2>
       <p className="text-tinta-suave text-[11px] leading-relaxed mb-3">
-        Cada colaborador entra con su propio correo y contraseña, y solo ve los
-        proyectos que le asignes. Entrega la contraseña temporal por un canal
-        privado; desactivar la cuenta corta su acceso de inmediato.
+        Cada colaborador entra con su propio correo y solo ve los proyectos que
+        le asignes. Al crearlo recibe un correo con un enlace (válido 72
+        horas) para crear su contraseña; si no lo activa, usa «Reenviar
+        invitación». Desactivar la cuenta corta su acceso de inmediato.
       </p>
 
       {colaboradores.length > 0 ? (
@@ -2052,6 +2076,12 @@ function Equipo({
                 {u.activo ? "Activo" : "Desactivado"}
               </span>
               <button
+                onClick={() => reenviar(u)}
+                className="text-tinta-suave hover:text-tinta text-[11px] border border-borde hover:border-borde-fuerte rounded-md px-2 py-1 transition"
+              >
+                📧 Reenviar invitación
+              </button>
+              <button
                 onClick={() => alternar(u)}
                 className="text-tinta-suave hover:text-tinta text-[11px] border border-borde hover:border-borde-fuerte rounded-md px-2 py-1 transition"
               >
@@ -2066,7 +2096,7 @@ function Equipo({
         </p>
       )}
 
-      <form onSubmit={crear} className="grid sm:grid-cols-3 gap-2">
+      <form onSubmit={crear} className="grid sm:grid-cols-2 gap-2">
         <input
           required
           maxLength={120}
@@ -2086,22 +2116,12 @@ function Equipo({
           aria-label="Correo del colaborador"
           className={inputClass}
         />
-        <input
-          required
-          type="password"
-          minLength={10}
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          placeholder="Contraseña temporal (mín. 10)"
-          aria-label="Contraseña temporal"
-          className={inputClass}
-        />
         <button
           type="submit"
           disabled={creando}
-          className="sm:col-span-3 justify-self-start bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+          className="sm:col-span-2 justify-self-start bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
         >
-          {creando ? "Creando…" : "Crear colaborador"}
+          {creando ? "Creando…" : "Crear colaborador e invitar"}
         </button>
       </form>
     </section>

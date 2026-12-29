@@ -93,3 +93,57 @@ export async function enviarEmail(opts: EnvioEmail): Promise<{
 
   return { data: null, error: ultimoError };
 }
+
+function escaparHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Invitación para que un colaborador active su cuenta en el panel de
+ * proyectos de Indexxel. El enlace lleva un token de un solo uso (72 h);
+ * la contraseña la elige el colaborador, nunca viaja por correo.
+ */
+export async function enviarInvitacionColaborador(opts: {
+  to: string;
+  nombre: string;
+  urlActivacion: string;
+}) {
+  const nombre = escaparHtml(opts.nombre || "colaborador");
+  const url = escaparHtml(opts.urlActivacion);
+  return enviarEmail({
+    nombreRemitente: "Indexxel",
+    to: opts.to,
+    subject: "Te invitaron a trabajar en Indexxel · activa tu acceso",
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#26364C">
+        <p style="font-size:12px;letter-spacing:2px;color:#4D94F0;font-weight:bold;margin:0">INDEXXEL</p>
+        <h1 style="font-size:22px;color:#0F294E;margin:8px 0 12px">Hola, ${nombre}</h1>
+        <p style="font-size:15px;line-height:1.6">
+          Wilson te dio acceso al espacio de trabajo de proyectos de Indexxel.
+          Desde ahí verás tus tareas asignadas, el tablero de avance y los
+          documentos de cada cliente.
+        </p>
+        <p style="font-size:15px;line-height:1.6">
+          Activa tu cuenta creando tu contraseña:
+        </p>
+        <p style="margin:24px 0">
+          <a href="${url}" style="background:#0F294E;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px;display:inline-block">
+            Activar mi acceso
+          </a>
+        </p>
+        <p style="font-size:13px;line-height:1.6;color:#52657E">
+          Este enlace es personal y vence en 72 horas. Si no esperabas este
+          correo, ignóralo: nadie podrá entrar sin activarlo.
+        </p>
+        <p style="font-size:13px;color:#52657E;margin-top:24px">
+          Indexxel · Tecnología que impulsa tus ideas.<br>
+          contacto@indexxel.com
+        </p>
+      </div>
+    `,
+  });
+}
