@@ -58,7 +58,15 @@ export default function CrmPage() {
   useEffect(() => {
     fetch("/api/panel/login")
       .then((r) => r.json())
-      .then((d) => setSession(d?.authed ? "in" : "out"))
+      .then((d) => {
+        // El CRM y los leads son solo del owner: un colaborador se redirige a
+        // sus proyectos con un aviso, en lugar de ver el formulario de login.
+        if (d?.authed && d.rol === "colaborador") {
+          window.location.replace("/panel/proyectos?aviso=sin-acceso-crm");
+          return;
+        }
+        setSession(d?.authed ? "in" : "out");
+      })
       .catch(() => setSession("out"));
   }, []);
 

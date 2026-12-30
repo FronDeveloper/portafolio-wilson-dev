@@ -174,7 +174,8 @@ export default function PanelPage() {
   const [session, setSession] = useState("checking"); // checking | out | in
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
-  const [rol, setRol] = useState<"owner" | "colaborador">("owner");
+  // Rol desconocido hasta confirmar: por defecto se niega el acceso de owner.
+  const [rol, setRol] = useState<"owner" | "colaborador" | null>(null);
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -202,7 +203,7 @@ export default function PanelPage() {
     fetch("/api/panel/login")
       .then((r) => r.json())
       .then((d) => {
-        setRol(d?.rol === "colaborador" ? "colaborador" : "owner");
+        setRol(d?.rol === "owner" ? "owner" : "colaborador");
         setSession(d?.authed ? "in" : "out");
       })
       .catch(() => setSession("out"));
@@ -234,7 +235,7 @@ export default function PanelPage() {
       if (res.ok) {
         setPassword("");
         setEmail("");
-        setRol(data?.rol === "colaborador" ? "colaborador" : "owner");
+        setRol(data?.rol === "owner" ? "owner" : "colaborador");
         setSession("in");
       } else {
         setLoginError(data?.error || "No se pudo iniciar sesión.");
@@ -395,7 +396,7 @@ export default function PanelPage() {
   }
 
   // ── Colaborador: solo acceso a proyectos asignados ──────────────────────────
-  if (rol === "colaborador") {
+  if (rol !== "owner") {
     return (
       <div className="fixed inset-0 z-[100] overflow-y-auto bg-fondo flex items-center justify-center px-4">
         <div className="w-full max-w-sm text-center">

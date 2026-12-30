@@ -1307,3 +1307,22 @@ export async function obtenerProyectoDeHito(
     return null;
   }
 }
+
+/** Estado actual de un hito: impide que un colaborador revierta el QA del owner. */
+export async function obtenerEstadoHito(
+  hitoId: number
+): Promise<EstadoHito | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT estado FROM hitos WHERE id=$1 LIMIT 1`,
+      [hitoId]
+    );
+    return rows.length ? (rows[0].estado as EstadoHito) : null;
+  } catch (err) {
+    console.error("[Proyectos] Error al leer estado del hito:", err);
+    return null;
+  }
+}

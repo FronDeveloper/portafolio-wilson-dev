@@ -160,7 +160,8 @@ export default function PanelProyectosPage() {
   const [email, setEmail] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
-  const [rol, setRol] = useState<"owner" | "colaborador">("owner");
+  // Rol desconocido hasta que la API lo confirma: nunca se asume "owner".
+  const [rol, setRol] = useState<"owner" | "colaborador" | null>(null);
   const [yo, setYo] = useState<UsuarioPanel | null>(null);
   const [usuarios, setUsuarios] = useState<UsuarioPanel[]>([]);
 
@@ -192,7 +193,7 @@ export default function PanelProyectosPage() {
       if (res.ok && data) {
         setConfigured(!!data.configured);
         setProyectos(data.proyectos || []);
-        setRol(data.rol === "colaborador" ? "colaborador" : "owner");
+        setRol(data.rol === "owner" ? "owner" : "colaborador");
         setYo(data.yo || null);
         setUsuarios(Array.isArray(data.usuarios) ? data.usuarios : []);
       } else {
@@ -211,6 +212,17 @@ export default function PanelProyectosPage() {
       .then((d) => setSession(d?.authed ? "in" : "out"))
       .catch(() => setSession("out"));
   }, []);
+
+  // Aviso cuando un colaborador es redirigido desde /panel/crm o /panel/leads.
+  useEffect(() => {
+    if (
+      new URLSearchParams(window.location.search).get("aviso") ===
+      "sin-acceso-crm"
+    ) {
+      showToast("El CRM y los leads son de uso exclusivo de Wilson.");
+      window.history.replaceState(null, "", "/panel/proyectos");
+    }
+  }, [showToast]);
 
   useEffect(() => {
     if (session === "in") cargar();
@@ -425,6 +437,36 @@ export default function PanelProyectosPage() {
   }
 
   // ── Panel ──────────────────────────────────────────────────────────────────
+
+  // Hasta que la API confirme el rol no se muestra ningún control: así un
+  // colaborador nunca ve interfaz de owner mientras carga (o si la red falla).
+  if (rol === null) {
+    return (
+      <main className="min-h-screen bg-fondo flex items-center justify-center px-4">
+        <div className="text-center space-y-3">
+          <p className="text-tinta-suave text-sm">
+            {errorCarga || "Verificando acceso…"}
+          </p>
+          {errorCarga ? (
+            <button
+              onClick={() => void cargar()}
+              className="bg-acento hover:bg-acento-hover text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+            >
+              Reintentar
+            </button>
+          ) : null}
+          <div>
+            <button
+              onClick={() => void handleLogout()}
+              className="text-tinta-suave hover:text-tinta text-xs transition"
+            >
+              Salir
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-fondo">
@@ -926,20 +968,24 @@ function ProyectoCard({
               </option>
             ))}
           </select>
-          <button
-            onClick={() => onCopiar(proyecto)}
-            className="text-acento border border-acento/40 hover:border-acento rounded-lg px-3 py-1.5 text-xs transition"
-          >
-            🔗 Copiar enlace
-          </button>
-          <a
-            href={`/proyecto/${proyecto.token}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-tinta-suave border border-borde hover:border-borde-fuerte rounded-lg px-3 py-1.5 text-xs transition"
-          >
-            Abrir ↗
-          </a>
+          {esOwner && (
+            <>
+              <button
+                onClick={() => onCopiar(proyecto)}
+                className="text-acento border border-acento/40 hover:border-acento rounded-lg px-3 py-1.5 text-xs transition"
+              >
+                🔗 Copiar enlace
+              </button>
+              <a
+                href={`/proyecto/${proyecto.token}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-tinta-suave border border-borde hover:border-borde-fuerte rounded-lg px-3 py-1.5 text-xs transition"
+              >
+                Abrir ↗
+              </a>
+            </>
+          )}
           {esOwner && (
             <button
               onClick={() => onEliminar(proyecto)}
@@ -1309,7 +1355,9 @@ function Hitos({
                 aria-label={`Estado del hito ${h.titulo}`}
                 className="bg-fondo border border-borde rounded-md px-2 py-1 text-[11px] text-tinta focus:outline-none focus:border-acento/60"
               >
-                {ESTADOS_HITO.map((e) => (
+                {ESTADOS_HITO.filter(
+                  (e) => esOwner || e.id !== "completado" || h.estado === "completado"
+                ).map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.label}
                   </option>
@@ -1877,8 +1925,13 @@ function Tablero({
               <section
                 key={col.id}
                 aria-label={col.label}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => soltar(e, col.id)}
+                onDragOver={(e) => {
+                  // El colaborador no puede soltar tarjetas en «Completado».
+                  if (esOwner || col.id !== "completado") e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  if (esOwner || col.id !== "completado") soltar(e, col.id);
+                }}
                 className="bg-superficie border border-borde rounded-2xl p-3 min-h-[140px]"
               >
                 <h3 className="text-tinta text-xs font-semibold mb-3">
@@ -1934,7 +1987,9 @@ function Tablero({
                           aria-label={`Mover ${h.titulo}`}
                           className="bg-fondo border border-borde rounded-md px-2 py-1 text-[11px] text-tinta focus:outline-none focus:border-acento/60"
                         >
-                          {ESTADOS_HITO.map((e) => (
+                          {ESTADOS_HITO.filter(
+                            (e) => esOwner || e.id !== "completado" || h.estado === "completado"
+                          ).map((e) => (
                             <option key={e.id} value={e.id}>
                               {e.label}
                             </option>

@@ -76,11 +76,21 @@ function datosProyecto(body: Cuerpo) {
   };
 }
 
-/** Al colaborador no se le entregan datos de cobro (link/método de pago). */
-function sinDatosDeCobro(proyecto: Proyecto): Proyecto {
+/**
+ * Al colaborador no se le entregan datos comerciales ni financieros:
+ * montos y estados de pago, links y métodos de cobro, documentos de
+ * contrato y factura, ni el valor total del proyecto.
+ */
+function sinDatosComerciales(proyecto: Proyecto): Proyecto {
   return {
     ...proyecto,
-    pagos: proyecto.pagos.map((p) => ({ ...p, linkPago: "", metodo: "" })),
+    // Sin token del portal: solo el cliente aprueba, y el enlace lo comparte Wilson.
+    token: "",
+    valorTotal: 0,
+    pagos: [],
+    documentos: proyecto.documentos.filter(
+      (d) => d.tipo !== "contrato" && d.tipo !== "factura"
+    ),
   };
 }
 
@@ -131,7 +141,7 @@ export async function GET(request: Request) {
       : [];
   return NextResponse.json({
     configured: true,
-    proyectos: esOwner ? lista : lista.map(sinDatosDeCobro),
+    proyectos: esOwner ? lista : lista.map(sinDatosComerciales),
     rol: identidad.rol,
     yo: identidad.usuario,
     usuarios,

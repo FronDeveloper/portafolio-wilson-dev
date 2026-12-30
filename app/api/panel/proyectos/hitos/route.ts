@@ -7,6 +7,7 @@ import {
   crearHito,
   eliminarHito,
   hayBaseDeDatos,
+  obtenerEstadoHito,
   obtenerProyectoDeHito,
   obtenerUsuarioPorId,
   tieneAccesoProyecto,
@@ -100,6 +101,13 @@ export async function POST(request: Request) {
   if (!(await asignadoValido(data.asignadoA, identidad))) {
     return NextResponse.json({ error: "Responsable inválido para este proyecto." }, { status: 400 });
   }
+  // Nadie se autoaprueba: solo el owner marca un hito como completado.
+  if (identidad.rol === "colaborador" && data.estado === "completado") {
+    return NextResponse.json(
+      { error: "Solo Wilson (owner) puede marcar un hito como completado. Deja el hito en «En revisión»." },
+      { status: 403 }
+    );
+  }
 
   const id = await crearHito(proyectoId, data);
   if (!id) {
@@ -139,6 +147,29 @@ export async function PATCH(request: Request) {
   if (respuesta) return respuesta;
   if (!(await asignadoValido(data.asignadoA, identidad))) {
     return NextResponse.json({ error: "Responsable inválido para este proyecto." }, { status: 400 });
+  }
+  if (identidad.rol === "colaborador") {
+    // Nadie se autoaprueba: solo el owner marca un hito como completado.
+    if (data.estado === "completado") {
+      return NextResponse.json(
+        { error: "Solo Wilson (owner) puede marcar un hito como completado. Deja el hito en «En revisión»." },
+        { status: 403 }
+      );
+    }
+    // Y tampoco revierte el QA del owner sobre un hito ya completado.
+    const estadoActual = await obtenerEstadoHito(id).catch(() => null);
+    if (estadoActual === null) {
+      return NextResponse.json(
+        { error: "No se pudo verificar el estado actual del hito. Intenta de nuevo." },
+        { status: 503 }
+      );
+    }
+    if (estadoActual === "completado") {
+      return NextResponse.json(
+        { error: "Este hito ya fue completado por Wilson. Solo él puede moverlo de nuevo." },
+        { status: 403 }
+      );
+    }
   }
 
   const ok = await actualizarHito(id, data);
