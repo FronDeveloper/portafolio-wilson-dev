@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { TableroColaborador } from "@/components/tablero/TableroColaborador";
+import { VistaSeguimiento } from "@/components/tablero/VistaSeguimiento";
 
 /**
  * /panel/proyectos — administración del portal de clientes.
@@ -175,7 +177,12 @@ export default function PanelProyectosPage() {
   const esOwner = rol === "owner";
   const miId = yo?.id || "";
 
-  const [tab, setTab] = useState<"proyectos" | "tablero" | "cobros">("proyectos");
+  const [tab, setTab] = useState<
+    "proyectos" | "tablero" | "mi-tablero" | "seguimiento" | "cobros"
+  >("proyectos");
+  // Mientras el usuario no elija pestaña, al colaborador se le lleva a
+  // "Mi tablero" en cuanto la API confirma su rol.
+  const tabTocadaRef = useRef(false);
   const [configured, setConfigured] = useState(true);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
@@ -200,9 +207,13 @@ export default function PanelProyectosPage() {
       if (res.ok && data) {
         setConfigured(!!data.configured);
         setProyectos(data.proyectos || []);
-        setRol(data.rol === "owner" ? "owner" : "colaborador");
+        const rolNuevo = data.rol === "owner" ? "owner" : "colaborador";
+        setRol(rolNuevo);
         setYo(data.yo || null);
         setUsuarios(Array.isArray(data.usuarios) ? data.usuarios : []);
+        if (rolNuevo === "colaborador" && !tabTocadaRef.current) {
+          setTab((actual) => (actual === "proyectos" ? "mi-tablero" : actual));
+        }
       } else {
         setErrorCarga(data?.error || "No se pudieron cargar los proyectos.");
       }
@@ -358,6 +369,7 @@ export default function PanelProyectosPage() {
   };
 
   const abrirProyecto = (id: string) => {
+    tabTocadaRef.current = true;
     setTab("proyectos");
     window.setTimeout(() => {
       document
@@ -514,7 +526,9 @@ export default function PanelProyectosPage() {
     <main className="min-h-screen bg-fondo">
       <div
         className={`mx-auto px-4 py-8 sm:py-10 ${
-          tab === "tablero" ? "max-w-[1600px]" : "max-w-5xl"
+          tab === "tablero" || tab === "mi-tablero" || tab === "seguimiento"
+            ? "max-w-[1600px]"
+            : "max-w-5xl"
         }`}
       >
         {/* Header */}
@@ -563,21 +577,31 @@ export default function PanelProyectosPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6" role="tablist" aria-label="Secciones del portal">
+        <div
+          className="flex flex-wrap gap-2 mb-6"
+          role="tablist"
+          aria-label="Secciones del portal"
+        >
           {(
             [
               { id: "proyectos" as const, label: "🗂 Proyectos" },
-              { id: "tablero" as const, label: "📋 Tablero" },
+              { id: "tablero" as const, label: "📋 Tablero (hitos)" },
               ...(esOwner
-                ? [{ id: "cobros" as const, label: "🏦 Datos de cobro" }]
-                : []),
+                ? [
+                    { id: "seguimiento" as const, label: "👁 Seguimiento" },
+                    { id: "cobros" as const, label: "🏦 Datos de cobro" },
+                  ]
+                : [{ id: "mi-tablero" as const, label: "🧩 Mi tablero" }]),
             ]
           ).map((t) => (
             <button
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                tabTocadaRef.current = true;
+                setTab(t.id);
+              }}
               className={`text-xs px-4 py-2 rounded-lg border transition ${
                 tab === t.id
                   ? "bg-acento text-white border-acento font-semibold"
@@ -633,6 +657,19 @@ export default function PanelProyectosPage() {
             onCrear={crearHitoTablero}
             onAbrir={abrirProyecto}
           />
+        )}
+
+        {configured && !esOwner && tab === "mi-tablero" && (
+          <TableroColaborador
+            proyectos={proyectos}
+            usuario={yo}
+            usuarios={usuarios}
+            onToast={showToast}
+          />
+        )}
+
+        {configured && esOwner && tab === "seguimiento" && (
+          <VistaSeguimiento proyectos={proyectos} onToast={showToast} />
         )}
 
         {configured && esOwner && tab === "cobros" && (

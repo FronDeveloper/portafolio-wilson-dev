@@ -1,0 +1,157 @@
+# Tablero Estilo Trello por Colaborador
+Autonomía de organización interna por colaborador sin sustituir los hitos del proyecto.
+Branch: `feat/tablero-colaborador`; base: `f9077dc3b3ff35b8696326578fc655bcb9da8c52`. Delivery: ask-on-risk; no push/deploy. Verificación inicial: TypeScript sin emisión; pruebas aisladas por determinar.
+
+## Specs
+
+### S0 — Requisito original y autorización
+> VAle, acepto tu recomendación, la idea es que los colaboradores tengan libertad para organizar sus tableros asi como en trello y no dependan únicamente de que yo cree las tarjetas. La idea sería que yo cree el proyecto y lo que se hará en el primer hito por ejemplo o segundo hito, dependiendo, que al colaborador le llegue toda la información del proyecto y lo que se va a realizar y con base en la información y objetivos del proyecto, él pueda organizar sus tableros para trabajar y organizar, yo puedo ver sus avances claro está, pero la idea es que así como yo creo una cuenta en trello y empiezo a organizar los tableros para empezar con mi trabajo de programación con total libertad, tambien lo sean los colaboradores
+
+Autorización: «Empecemos». Continuación: «COntinua por favor».
+S1–S12 conservan el diseño previamente propuesto y aceptado. Son decisiones de implementación, no citas literales del usuario. La autonomía se limita a los proyectos asignados; el tablero interno no modifica automáticamente los hitos ni expone datos comerciales del portal existente.
+
+### S1 — Tablero personal vacío al entrar
+El colaborador accede a `/panel/proyectos` → pestaña "Mi tablero" → ve su tablero Kanban personal vacío con 4 columnas por defecto: "Por hacer", "En curso", "En revisión", "Hecho". El tablero se crea automáticamente al primer acceso si no existe.
+
+### S2 — Columnas personalizables
+El colaborador puede crear, renombrar, reordenar (drag header), borrar columnas, cambiar color de header y establecer límite WIP. Las columnas son propias de su tablero (no afectan a otros).
+
+### S3 — Tarjetas de trabajo
+El colaborador puede crear tarjetas en cualquier columna con: título (obligatorio), descripción Markdown, fecha de inicio, fecha de vencimiento, asignación a sí mismo. La tarjeta aparece al final de la columna.
+
+### S4 — Drag & Drop fluido (@dnd-kit)
+Mover tarjetas entre columnas, reordenar dentro de una columna, auto-scroll horizontal al arrastrar cerca del borde. Feedback visual: sombra, rotación ligera, columna destino destacada. Touch + mouse.
+
+### S5 — Modal rico de tarjeta (detalle)
+Click en tarjeta abre modal/Sheet lateral con:
+- Descripción Markdown editable (toolbar simple: negrita, lista, código)
+- Checklist interactiva: add, check/uncheck, drag-reorder, delete
+- Etiquetas multi-select (propias + globales del proyecto)
+- Adjuntos: links Drive/Figma/GitHub/PDF/imagen con icono + thumbnail
+- Comentarios thread: Markdown, @menciones, timestamps, reacciones 👍
+- Log de actividad: "Movió a En curso", "Añadió label Urgente", "Comentó..."
+
+### S6 — Sistema de etiquetas
+El colaborador crea sus etiquetas personales (nombre + color hex). Ve también etiquetas globales del proyecto (creadas por Wilson). Una tarjeta puede tener múltiples etiquetas. Se muestran como chips de color en el front de la tarjeta.
+
+### S7 — Hitos macro de Wilson (referencia)
+Panel lateral colapsable "Hitos del proyecto" muestra los hitos definidos por Wilson. Drag de un hito macro a una columna = crea tarjeta vinculada (`hito_macro_id`) con título y descripción del hito. La tarjeta resultante es editable por el colaborador sin afectar el hito macro.
+
+### S8 — Filtros rápidos y búsqueda
+Chips filtros: por etiqueta (multi-select), por vencimiento (Hoy, Esta semana, Vencidas, Sin fecha), "Solo mías". Búsqueda full-text en título + descripción + proyecto + cliente. Contadores en chips.
+
+### S9 — Vista "Seguimiento" para Wilson (read-only)
+Wilson ve pestaña "Seguimiento" con vista agregada de todos los tableros de sus colaboradores. Agrupado por: colaborador → columna, o por hito macro → tarjetas vinculadas. Contadores: total, en curso, vencidas, completadas. Tarjetas vencidas destacadas en rojo. Click en tarjeta abre modal read-only.
+
+### S10 — Persistencia optimista
+Todas las mutaciones (crear/mover/editar tarjeta, columna, checklist, etiqueta, comentario) actualizan UI instantáneo. Sync en background via API. Si falla: toast de error + rollback automático al estado previo.
+
+### S11 — Accesibilidad y atajos
+- ARIA: `role="list"`/`listitem`, `aria-grabbed`, `aria-dropeffect`, `aria-live` para anuncios
+- Focus management en modal (trap, restore al cerrar)
+- Atajos: `n`=nueva tarjeta (en columna enfocada), `Esc`=cerrar modal/filtro, `←/→`=navegar tarjetas, `Enter`=abrir tarjeta, `c`=toggle checklist, `l`=abrir labels, `f`=enfocar búsqueda
+
+### S12 — Tests
+- Unit: hooks (`useTableroDnD`, `useTarjetaDetalle`), utils (fecha, markdown, filtros)
+- Integration: APIs tablero, columnas, tarjetas, etiquetas, checklist, adjuntos, comentarios, seguimiento
+- E2E (Playwright): drag-drop tarjeta entre columnas, crear tarjeta + editar checklist, asignar etiquetas, filtrar por label, vista Wilson "Seguimiento", responsive mobile
+
+## Tasks
+
+**Estado reconciliado (actualizado en L7):** la implementación se reescribió desde cero con una arquitectura distinta a los borradores heredados (que se revirtieron). La columna Commit de las tablas siguientes conserva los mensajes propuestos originales como referencia histórica; el estado real por tarea y las decisiones están en la sección «Estado real de implementación (L7)» al final. Resumen: T0, T1.1–T1.5, T2.1–T2.4, T3.1–T3.3 implementados y verificados localmente; T3.4 (e2e Playwright) NO realizado.
+
+- T0 | S0–S12 | Recuperar compilación y verificar alcance de cambios previos | in_progress | explorer read-only + worker por context backstop | RED: `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false`, exit 2, `lib/proyectos-db.ts(2487,1): error TS1128: Declaration or statement expected.` | Commit: none.
+- Riesgos de recuperación: item 2 (permisos), item 3 (módulo compartido de proyectos), item 4 (persistencia concurrente), item 5 (dependencias ya añadidas). Verificador independiente y revisión nativa según assessment antes de entrega.
+- Orden de recuperación: compilación sin conexión a servicios; persistencia/API con pruebas aisladas; diseño e integración UI; verificación funcional. No ejecutar migraciones en DATABASE_URL real ni leer secretos.
+- Revisión en unidades: persistencia; límites de acceso/API; interfaz/integración. El diff heredado ya supera 1.000 líneas; dividir por comportamiento verificado, no por checkbox. Espejo Engram pendiente: el proyecto `wilson-portfolio` aún no figura en Engram.
+
+### Fase 1: Fundación + Tablero Básico
+
+| ID | Task | Specs | Route | Commit |
+|----|------|-------|-------|--------|
+| T1.1 | Migración BD + Tipos TypeScript + mappers en `lib/proyectos-db.ts` | S1,S2,S3,S6 | — | `db: add tablero_colaborador, columnas_tablero, tarjetas_tablero, etiquetas_proyecto, checklist_items, tarjeta_adjuntos, tarjeta_comentarios` |
+| T1.2 | APIs: tablero (GET/POST auto), columnas (CRUD + reordenar), tarjetas (CRUD + mover masivo) | S1,S2,S3,S4 | `app/api/panel/tablero/` | `api: tablero CRUD + columnas + tarjetas` |
+| T1.3 | `@dnd-kit` setup + `TableroKanban`, `ColumnaKanban`, `TarjetaKanban` (draggable, droppable, auto-scroll) | S4 | `components/tablero/` | `ui: kanban board with dnd-kit` |
+| T1.4 | `MiTablero` page + integración en `/panel/proyectos` (pestaña "Mi tablero", auto-crear tablero) | S1 | `app/panel/proyectos/page.tsx` | `ui: mi-tablero tab + auto-create` |
+| T1.5 | Toolbar básica + QuickFilters (búsqueda, "Solo mías") | S8 | `components/tablero/ToolbarTablero.tsx`, `QuickFilters.tsx` | `ui: toolbar + quick filters` |
+
+### Fase 2: Modal Rico + Checklist + Etiquetas + Hitos Macro
+
+| ID | Task | Specs | Route | Commit |
+|----|------|-------|-------|--------|
+| T2.1 | `TarjetaDetalle` modal: descripción MD, checklist interactiva, etiquetas multi-select, adjuntos, comentarios thread, log actividad | S5,S6 | `components/tablero/TarjetaDetalle.tsx` | `ui: tarjeta detalle modal rico` |
+| T2.2 | APIs: checklist (CRUD + reorder), etiquetas (CRUD), adjuntos (CRUD), comentarios (CRUD + paginación) | S5,S6 | `app/api/panel/tablero/` | `api: checklist + etiquetas + adjuntos + comentarios` |
+| T2.3 | `PanelHitosMacro` sidebar: fetch hitos Wilson → drag to column = crea tarjeta vinculada (`hito_macro_id`) | S7 | `components/tablero/PanelHitosMacro.tsx` | `ui: hitos macro panel + drag to create` |
+| T2.4 | Filtros avanzados: por etiqueta (multi), por vencimiento (Hoy/Semana/Vencidas/Sin fecha) | S8 | `components/tablero/QuickFilters.tsx` | `ui: advanced quick filters` |
+
+### Fase 3: Vista Wilson + Pulido + Tests
+
+| ID | Task | Specs | Route | Commit |
+|----|------|-------|-------|--------|
+| T3.1 | API `/seguimiento` + vista "Seguimiento" en panel (agregado read-only por colaborador/columna/hito macro) | S9 | `app/api/panel/tablero/seguimiento/`, `app/panel/proyectos/page.tsx` | `api+ui: seguimiento global wilson` |
+| T3.2 | Optimistic updates + error handling + toasts + rollback automático | S10 | hooks + components | `feat: optimistic updates + rollback` |
+| T3.3 | Accesibilidad completa + atajos teclado (`n`,`Esc`,`←/→`,`Enter`,`c`,`l`,`f`) + responsive mobile | S11 | components | `a11y: keyboard shortcuts + ARIA` |
+| T3.4 | Tests e2e Playwright: drag-drop, crear tarjeta+checklist, etiquetas, filtros, vista Wilson | S12 | `e2e/tablero.spec.ts` | `test: e2e tablero trello` |
+
+## Log
+
+**L1** — Usuario (texto original): "VAle, acepto tu recomendación, la idea es que los colaboradores tengan libertad para organizar sus tableros asi como en trello y no dependan únicamente de que yo cree las tarjetas. La idea sería que yo cree el proyecto y lo que se hará en el primer hito por ejemplo o segundo hito, dependiendo, que al colaborador le llegue toda la información del proyecto y lo que se va a realizar y con base en la información y objetivos del proyecto, él pueda organizar sus tableros para trabajar y organizar, yo puedo ver sus avances claro está, pero la idea es que así como yo creo una cuenta en trello y empiezo a organizar los tableros para empezar con mi trabajo de programación con total libertad, tambien lo sean los colaboradores"
+
+**L2** — Usuario: "Empecemos". Continuaciones: "Puedes continuar?", "COntinua por favor".
+
+**L3** — Recuperación: los checkoffs T1.1/T1.2 anteriores carecían de pruebas. Reabiertos. TypeScript falla con exit 2 en proyectos-db.ts:2487 (TS1128). No hay evidencia de migraciones ejecutadas. AGENTS.md existe; la revisión anterior que decía lo contrario y que afirmaba ausencia de rate limiting en panel era incorrecta. La fase posterior de seguridad debe partir de evidencia nueva. El documento externo `mejoras-indexxel.docx` se conserva sin cambios.
+
+**L4** — El explorador `myagpgfz-1-wnal` terminó sin resultado: Anthropic API devolvió HTTP 400 por saldo insuficiente. No se reintentó. T0 espera elección de proveedor para subagentes o confirmación de saldo restaurado. Este fallo no demuestra falta de saldo en el proveedor de la conversación principal. No se modificó código fuente en esta recuperación; sí rama, documento y estado de tareas.
+
+**L5** — Usuario: "Vale, continua" (autoriza inspeccionar configuración para reutilizar la conexión actual). Diagnóstico del runtime: PI_PROVIDER=openai, PI_MODEL=gpt-6-astra, PI_REASONING_LEVEL=high. Las definiciones globales de explorer y worker no fijan modelo en frontmatter. La documentación instalada establece /gentle:profiles → Use in this session como selección de routing de esta sesión; editar frontmatter no sustituye el perfil vinculado. Pendiente aplicación interactiva por el usuario en ese momento. No se leyeron auth.json ni claves.
+
+**L6** — Usuario: "Revisa a ver si ya quedó". El segundo intento myah5a7h-2-qn07 falló con el mismo error Anthropic. Luego el usuario confirmó: "Creo que ahora si quedó". El tercer intento myahb12x-3-sqc9 completó exploración con evidencia usando OpenAI/GPT-6 Astra; bloqueo de proveedor resuelto. Diagnóstico: llave sobrante proyectos-db.ts:2487; más errores de tipos/imports en borradores UI/API; controles de pertenencia/propiedad incompletos; UI nueva no integrada. No ejecutar QA autenticado ni migraciones reales: scripts existentes pueden mutar datos aun cuando esperan rechazos. T0 retoma reparación compilatoria antes de T1.1/T1.2. Espejo Engram sigue pendiente por proyecto no registrado.
+---
+
+## Estado real de implementación (L7)
+
+### Arquitectura entregada
+
+- **Datos (`lib/tablero-db.ts`, tipos en `lib/tablero-tipos.ts`):** tablas `tableros_colaborador` (UNIQUE `proyecto_id, usuario_id`), `columnas_tablero`, `tarjetas_tablero` (con `hito_macro_id` FK a `hitos` ON DELETE SET NULL), `etiquetas_proyecto` (`usuario_id NULL` = global de Wilson). `ensureTableroSchema` usa `CREATE/ALTER ... IF NOT EXISTS` (idempotente, sin paso de migración separado).
+- **APIs (`app/api/panel/tablero/`):** `route.ts` (GET/POST tablero, crea 4 columnas por defecto: Por hacer, En curso, En revisión, Hecho), `columnas` (GET/POST/PATCH reordenar/actualizar/DELETE), `tarjetas` (GET/POST/PATCH mover/actualizar/DELETE), `adjuntos` (POST/DELETE), `comentarios` (POST/PATCH editar/reacción/DELETE), `etiquetas` (GET/POST/PATCH/DELETE, rol-aware: colaborador solo personales, owner solo globales), `seguimiento` (GET solo owner). Helpers de auth/permisos/saneamiento/límites en `lib/tablero-api.ts`, utilidades puras en `lib/tablero-utils.ts`.
+- **Seguridad y límites:** solo el colaborador dueño del tablero lee/muta (`contextoColaborador`: rol colaborador + `tieneAccesoProyecto`); cada operación valida pertenencia tablero↔proyecto↔columna↔tarjeta (anti-IDOR); `asignadoA` forzado a sí mismo; `hitoMacroId` validado contra hitos del proyecto; etiquetas de tarjeta filtradas contra etiquetas disponibles; adjuntos solo `http/https`; límites: columnas 20, tarjetas activas 500, etiquetas 40 por proyecto, 8 por tarjeta, adjuntos 30, comentarios 200, actividad 60, checklist 50, WIP 0–50 (409 al crear/mover si se excede), fechas `inicio <= vence`, rate limit `limiteTablero` 900/h. Wilson solo lectura vía `seguimiento` (no comenta ni reacciona; documentado en la UI).
+- **«Hecho» y `fechaCompletada`:** se detecta por título de columna (`esColumnaHecha` en `lib/tablero-utils.ts`): al entrar se fija `fechaCompletada`, al salir se limpia (también al reordenar dentro de la misma columna).
+- **UI (`components/tablero/`):** `TableroColaborador.tsx` (pestaña «Mi tablero»; selector de proyecto, carga/error/vacío, filtros, mutaciones optimistas con rollback + toast, atajos, `aria-live`), `TableroKanban.tsx` + `ColumnaKanban.tsx` + `TarjetaKanban.tsx` (@dnd-kit core/sortable/utilities con `PointerSensor`, `TouchSensor` delay ~220 ms, `KeyboardSensor` que inicia con `Space`), `useTableroDnD.ts` (lógica de arrastre y helpers puros `listasPorColumna`, `moverTarjetaAIndice`, `moverTarjetaAntesDe`), `ToolbarTablero.tsx` (búsqueda, etiquetas multi con contadores, vencimiento Hoy/Semana/Vencidas/Sin fecha, «Solo mías», vista Tablero/Lista, limpiar filtros), `PanelHitosMacro.tsx` (hitos de Wilson, `useDraggable` `macro-<id>` → soltar en columna crea tarjeta vinculada), `TarjetaDetalle.tsx` (modal con focus trap/restore, Esc, descripción Markdown con toolbar y preview, checklist add/toggle/reordenar/eliminar, etiquetas propias+globales y creación inline, fechas, hito macro, adjuntos URL, comentarios con @menciones/👍/editar/eliminar propios, log de actividad, archivar/eliminar, modo `soloLectura` para Wilson), `VistaLista.tsx`, `VistaSeguimiento.tsx` (agrupación Por colaborador / Por hito macro, contadores total/en curso/vencidas/completadas, vencidas en rojo, modal read-only, gestor de etiquetas globales del proyecto). `MarkdownLite` renderiza sin `dangerouslySetInnerHTML`; `EtiquetaChip` calcula contraste.
+- **Integración (`app/panel/proyectos/page.tsx`):** owner `Proyectos | Tablero (hitos) | Seguimiento | Datos de cobro`; colaborador `Proyectos | Tablero (hitos) | Mi tablero` con pestaña inicial `mi-tablero` tras confirmar rol; ancho `max-w-[1600px]` en tablero/mi-tablero/seguimiento. Componentes de owner y colaborador se montan condicionalmente por rol.
+
+### Decisiones y desviaciones respecto a la spec
+
+- **Checklist sin ruta propia:** se actualiza vía PATCH `/tarjetas` con el campo `checklist` completo (sanitizado). No existe `app/api/panel/tablero/checklist/`.
+- **Tabla única de tarjetas:** `checklist`, `adjuntos`, `comentarios` y `actividad` son columnas JSONB en `tarjetas_tablero` (no tablas separadas). Comentarios/reacciones usan read-modify-write sin transacción (aceptado para el volumen previsto).
+- **Wilson no comenta ni reacciona:** en `TarjetaDetalle` `soloLectura` oculta todas las acciones de escritura; el modal read-only lo indica y la vista Seguimiento lo documenta.
+- **Thumbnails de adjuntos:** el modelo admite `thumbnailUrl` (validado http/https), pero la UI no muestra vista previa de imagen ni permite editar el thumbnail; solo icono por tipo + enlace.
+- **Menciones:** `@nombre` se resalta en `MarkdownLite`; no hay autocompletado ni notificaciones.
+- **Atajos:** `c` y `l` funcionan dentro del modal (con foco fuera de campos de texto); `l` enfoca la zona de etiquetas (no abre un popover). `←/↑` y `→/↓` mueven el foco entre tarjetas con `data-tarjeta-id`; `Enter` abre; `f` enfoca la búsqueda; `n` abre el composer en la columna enfocada o en la primera; `Esc` cierra modal o limpia filtros. Con filtros activos se desactiva el arrastre (para no calcular índices sobre la lista filtrada) y la UI lo avisa.
+- **Crear columna:** botón «＋ Añadir columna» al final del kanban; borrar exige dejar al menos una columna (lo valida el servidor y la UI hace rollback).
+- **Persistencia optimista:** crear/editar/mover/eliminar/archivar tarjetas, columnas y etiquetas, adjuntos, comentarios y reacciones aplican cambio inmediato y revierten al snapshot si la API falla (toast con el error del servidor).
+
+### Verificación ejecutada (local, 2026-12-30)
+
+- `npx tsc --noEmit --incremental false`: OK sin errores.
+- `npm run build`: OK (primer intento detenido por `SecurityFatalError` de Next 16.4.3; segundo intento completó el build). **Recomendación pendiente de la herramienta: actualizar Next.js; existe el worktree `next-security-upgrade` (Next 16.5.3) sin mergear.**
+- Pruebas aisladas con `pg-mem` (copia de `proyectos-db.ts`, `tablero-db.ts`, `tablero-utils.ts`, `tablero-tipos.ts` en `C:\Users\Asus\AppData\Local\Temp\opencode\pgtest\`, fuera del repo):
+  - `test-equipo.mts` (suite previa de equipo/permisos/checklist): TODO PASS.
+  - `test-tablero.mts` (nueva, ~110 asserts): utilidades puras (fechas, vencidas, `esColumnaHecha`, URLs, tipos de adjunto, normalización, contraste), tablero idempotente con 4 columnas, CRUD/reorden de columnas, orden de tarjetas, mover intra/entre columnas, `fechaCompletada` al entrar/salir de «Hecho», WIP (conteos), checklist sanitizada, archivar/restaurar/eliminar, reordenar tarjetas, etiquetas globales vs personales por colaborador, adjuntos (URL peligrosa rechazada), comentarios/edición/reacción, actividad acotada a 60, aislamiento entre tableros de dos colaboradores, `obtenerSeguimientoTableros` (activas, etiquetas, hitos macro, usuario inactivo excluido), borrado en cascada de columna, portal cliente sin checklist ni tarjetas. **TODO PASS** ejecutado con `TZ=UTC` (ver nota).
+  - `test-dnd.mts` (helpers puros de `useTableroDnD.ts`): TODO PASS.
+  - Nota `pg-mem`: devuelve columnas `DATE` como `Date` a medianoche UTC, mientras `node-pg` las devuelve a medianoche local; `fechaDia` usa getters locales (correcto para `node-pg`). Por eso las pruebas con fechas deben correrse con `TZ=UTC`.
+- Suite pública `verify-i18n-restructure.mjs` contra `npm run start -- -p 3010` local: 214/214 PASS.
+- Smoke test Puppeteer de `/panel/proyectos` local: renderiza login sin errores de consola.
+- **No ejecutado:** `scripts/qa-permisos-colaborador.mjs` contra producción (requiere credenciales reales y autorización; no se ejecutó ni se crearon datos de prueba), pruebas contra Postgres real, deploy.
+
+### Pendientes honestos
+
+- T3.4 / S12 e2e Playwright (drag-drop real, mobile, etc.): **no implementado**. No hay carpeta `e2e/` ni CI en el repo.
+- No hay pruebas unitarias integradas al repo (todo se validó con scripts aislados en temp); queda pendiente formalizarlas en el repo y añadir CI.
+- Flujos reales de auth/API contra Postgres y producción no se probaron en esta ronda; falta QA con credenciales de colaborador y owner.
+- El modal `TarjetaDetalle` usa un `usuarios` prop sin uso real (los avatares de comentarios usan iniciales del nombre guardado en el comentario). Las @menciones no notifican ni autocompletan.
+- No hay vista de tarjetas archivadas (se archivan y desaparecen; el modal permite archivar, no restaurar desde el tablero porque deja de listarse).
+- `fechaCompletada` depende del título exacto de la columna («Hecho»/«Completado» variantes reconocidas por `esColumnaHecha`); renombrar la columna «Hecho» a otra cosa no fija/limpia la fecha automáticamente al renombrar (solo al mover tarjetas).
+- Las tarjetas con id optimista `tmp-…` no pueden arrastrarse/editarse correctamente antes de que responda la API (ventana muy corta).
+- La rama se deja commiteada localmente; **push/deploy a producción pendiente de decisión del usuario**.
+
+**L7** — Implementación completa del tablero por colaborador reescrita desde cero (borradores heredados revertidos). Se crearon `lib/tablero-{db,api,utils,tipos}.ts`, 7 rutas bajo `app/api/panel/tablero/`, 12 componentes en `components/tablero/`, integración de pestañas en `app/panel/proyectos/page.tsx` y dependencias `@dnd-kit/*` en `package.json`. Verificado con `tsc`, `npm run build`, `pg-mem` (suite de equipo + nueva suite de tablero + helpers DnD), suite pública 214/214 en local y smoke Puppeteer del login. Pendiente: e2e Playwright/CI, QA autenticado real y push/deploy.

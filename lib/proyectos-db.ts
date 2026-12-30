@@ -178,7 +178,7 @@ export function hayBaseDeDatos(): boolean {
   return !!connectionString();
 }
 
-async function getPool(): Promise<PgPool | null> {
+export async function getPool(): Promise<PgPool | null> {
   const conn = connectionString();
   if (!conn) return null;
   if (_poolFailed) return null;
@@ -201,7 +201,7 @@ async function getPool(): Promise<PgPool | null> {
   }
 }
 
-async function ensureSchema(pool: PgPool): Promise<void> {
+export async function ensureSchema(pool: PgPool): Promise<void> {
   if (_schemaReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS proyectos (
