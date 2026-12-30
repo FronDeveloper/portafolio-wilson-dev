@@ -7,6 +7,7 @@ import {
   crearHito,
   eliminarHito,
   hayBaseDeDatos,
+  obtenerAsignadoHito,
   obtenerEstadoHito,
   obtenerProyectoDeHito,
   obtenerUsuarioPorId,
@@ -145,7 +146,15 @@ export async function PATCH(request: Request) {
   }
   const { identidad, respuesta } = await accesoProyecto(request, Number(proyectoIdStr));
   if (respuesta) return respuesta;
-  if (!(await asignadoValido(data.asignadoA, identidad))) {
+  // Un colaborador puede editar un hito asignado a otro sin cambiar el
+  // responsable; lo prohibido es reasignarlo a un tercero.
+  const asignadoActual = await obtenerAsignadoHito(id).catch(() => null);
+  const mismoAsignado =
+    asignadoActual !== null && data.asignadoA === asignadoActual;
+  if (
+    !mismoAsignado &&
+    !(await asignadoValido(data.asignadoA, identidad))
+  ) {
     return NextResponse.json({ error: "Responsable inválido para este proyecto." }, { status: 400 });
   }
   if (identidad.rol === "colaborador") {

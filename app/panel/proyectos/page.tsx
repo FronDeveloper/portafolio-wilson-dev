@@ -269,14 +269,17 @@ export default function PanelProyectosPage() {
     }
   };
 
-  const moverHitoTablero = async (
+  const guardarHitoTablero = async (
     proyectoId: string,
     hitoId: string,
-    estado: EstadoHito
-  ) => {
-    const proyecto = proyectos.find((p) => p.id === proyectoId);
-    const hito = proyecto?.hitos.find((h) => h.id === hitoId);
-    if (!proyecto || !hito || hito.estado === estado) return;
+    datos: {
+      titulo: string;
+      descripcion: string;
+      fecha: string;
+      asignadoA: string;
+      estado: EstadoHito;
+    }
+  ): Promise<boolean> => {
     setProyectos((prev) =>
       prev.map((p) =>
         p.id !== proyectoId
@@ -284,7 +287,7 @@ export default function PanelProyectosPage() {
           : {
               ...p,
               hitos: p.hitos.map((h) =>
-                h.id === hitoId ? { ...h, estado } : h
+                h.id === hitoId ? { ...h, ...datos } : h
               ),
             }
       )
@@ -293,25 +296,52 @@ export default function PanelProyectosPage() {
       const res = await fetch("/api/panel/proyectos/hitos", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: hito.id,
-          titulo: hito.titulo,
-          descripcion: hito.descripcion,
-          estado,
-          fecha: hito.fecha,
-          asignadoA: hito.asignadoA || "",
-        }),
+        body: JSON.stringify({ id: hitoId, ...datos }),
       });
       if (res.ok) {
-        showToast("💾 Hito movido");
-      } else {
-        const data = await res.json().catch(() => null);
-        showToast(data?.error || "No se pudo mover el hito.");
-        await cargar();
+        showToast("💾 Hito actualizado");
+        return true;
       }
+      const data = await res.json().catch(() => null);
+      showToast(data?.error || "No se pudo guardar el hito.");
+      await cargar();
+      return false;
     } catch {
       showToast("Error de conexión.");
       await cargar();
+      return false;
+    }
+  };
+
+  const crearHitoTablero = async (
+    proyectoId: string,
+    estado: EstadoHito,
+    titulo: string
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/panel/proyectos/hitos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          proyectoId,
+          titulo,
+          descripcion: "",
+          estado,
+          fecha: "",
+          asignadoA: esOwner ? "" : miId || "",
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        await cargar();
+        showToast("✅ Hito agregado");
+        return true;
+      }
+      showToast(data?.error || "No se pudo agregar el hito.");
+      return false;
+    } catch {
+      showToast("Error de conexión.");
+      return false;
     }
   };
 
@@ -470,7 +500,11 @@ export default function PanelProyectosPage() {
 
   return (
     <main className="min-h-screen bg-fondo">
-      <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10">
+      <div
+        className={`mx-auto px-4 py-8 sm:py-10 ${
+          tab === "tablero" ? "max-w-[1600px]" : "max-w-5xl"
+        }`}
+      >
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
@@ -581,8 +615,10 @@ export default function PanelProyectosPage() {
             proyectos={proyectos}
             esOwner={esOwner}
             miId={miId}
+            usuarios={usuarios}
             cargando={cargando}
-            onMover={moverHitoTablero}
+            onGuardar={guardarHitoTablero}
+            onCrear={crearHitoTablero}
             onAbrir={abrirProyecto}
           />
         )}
@@ -1827,46 +1863,153 @@ function Tablero({
   proyectos,
   esOwner,
   miId,
+  usuarios,
   cargando,
-  onMover,
+  onGuardar,
+  onCrear,
   onAbrir,
 }: {
   proyectos: Proyecto[];
   esOwner: boolean;
   miId: string;
+  usuarios: UsuarioPanel[];
   cargando: boolean;
-  onMover: (proyectoId: string, hitoId: string, estado: EstadoHito) => Promise<void>;
+  onGuardar: (
+    proyectoId: string,
+    hitoId: string,
+    datos: {
+      titulo: string;
+      descripcion: string;
+      fecha: string;
+      asignadoA: string;
+      estado: EstadoHito;
+    }
+  ) => Promise<boolean>;
+  onCrear: (proyectoId: string, estado: EstadoHito, titulo: string) => Promise<boolean>;
   onAbrir: (id: string) => void;
 }) {
   const [texto, setTexto] = useState("");
   const [alcance, setAlcance] = useState(esOwner ? "todos" : "mios");
+  const [proyectoFiltro, setProyectoFiltro] = useState("todos");
   const [soloAtrasados, setSoloAtrasados] = useState(false);
+  const [nuevoPorColumna, setNuevoPorColumna] = useState<Record<string, string>>({});
+  const [creandoColumna, setCreandoColumna] = useState<string | null>(null);
+
+  // Editor de tarjeta (panel lateral)
+  const [editando, setEditando] = useState<{ proyecto: Proyecto; hito: Hito } | null>(null);
+  const [formEdicion, setFormEdicion] = useState({
+    titulo: "",
+    descripcion: "",
+    fecha: "",
+    asignadoA: "",
+    estado: "pendiente" as EstadoHito,
+  });
+  const [guardandoEdicion, setGuardandoEdicion] = useState(false);
+  const [errorEdicion, setErrorEdicion] = useState("");
+
   const hoy = new Date().toLocaleDateString("en-CA");
 
-  const todas = proyectos.flatMap((p) =>
-    p.hitos.map((h) => ({ proyecto: p, hito: h }))
-  );
+  const base = (
+    proyectoFiltro === "todos"
+      ? proyectos
+      : proyectos.filter((p) => p.id === proyectoFiltro)
+  ).flatMap((p) => p.hitos.map((h) => ({ proyecto: p, hito: h })));
   const atrasado = (h: Hito) =>
     !!h.fecha && h.fecha < hoy && h.estado !== "completado";
 
-  const filtradas = todas.filter(({ proyecto: p, hito: h }) => {
+  const filtradas = base.filter(({ proyecto: p, hito: h }) => {
     if (alcance === "mios" && h.asignadoA !== miId) return false;
     if (alcance === "sin_asignar" && h.asignadoA) return false;
     if (soloAtrasados && !atrasado(h)) return false;
     const q = texto.trim().toLowerCase();
-    if (q && !`${h.titulo} ${p.nombre} ${p.cliente}`.toLowerCase().includes(q))
+    if (q && !`${h.titulo} ${h.descripcion} ${p.nombre} ${p.cliente}`.toLowerCase().includes(q))
       return false;
     return true;
   });
 
-  const totalAtrasados = todas.filter((t) => atrasado(t.hito)).length;
-  const totalSinAsignar = todas.filter((t) => !t.hito.asignadoA).length;
+  const totalAtrasados = base.filter((t) => atrasado(t.hito)).length;
+  const totalSinAsignar = base.filter((t) => !t.hito.asignadoA).length;
+
+  const mover = (p: Proyecto, h: Hito, estado: EstadoHito) =>
+    onGuardar(p.id, h.id, {
+      titulo: h.titulo,
+      descripcion: h.descripcion || "",
+      fecha: h.fecha || "",
+      asignadoA: h.asignadoA || "",
+      estado,
+    });
 
   const soltar = (e: React.DragEvent, estado: EstadoHito) => {
     e.preventDefault();
     const crudo = e.dataTransfer.getData("text/plain");
     const [proyectoId, hitoId] = crudo.split(":");
-    if (proyectoId && hitoId) void onMover(proyectoId, hitoId, estado);
+    const proyecto = proyectos.find((p) => p.id === proyectoId);
+    const hito = proyecto?.hitos.find((h) => h.id === hitoId);
+    if (proyecto && hito) void mover(proyecto, hito, estado);
+  };
+
+  const abrirEditor = (proyecto: Proyecto, hito: Hito) => {
+    setEditando({ proyecto, hito });
+    setFormEdicion({
+      titulo: hito.titulo,
+      descripcion: hito.descripcion || "",
+      fecha: hito.fecha || "",
+      asignadoA: hito.asignadoA || "",
+      estado: hito.estado,
+    });
+    setErrorEdicion("");
+  };
+
+  const guardarEditor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editando || guardandoEdicion) return;
+    if (!formEdicion.titulo.trim()) {
+      setErrorEdicion("El título es obligatorio.");
+      return;
+    }
+    setGuardandoEdicion(true);
+    const bien = await onGuardar(editando.proyecto.id, editando.hito.id, {
+      ...formEdicion,
+      titulo: formEdicion.titulo.trim(),
+    });
+    setGuardandoEdicion(false);
+    if (bien) setEditando(null);
+    else setErrorEdicion("No se pudo guardar. Revisa el aviso en pantalla.");
+  };
+
+  const opcionesResponsableEditor = () => {
+    const actual = formEdicion.asignadoA;
+    if (esOwner) {
+      const ops = [
+        { value: "", label: "Sin asignar (Wilson)" },
+        ...usuarios
+          .filter((u) => u.rol === "colaborador")
+          .map((u) => ({ value: u.id, label: u.nombre || u.email })),
+      ];
+      return ops;
+    }
+    const ops = [
+      { value: "", label: "Sin asignar" },
+      ...(miId ? [{ value: miId, label: "Yo" }] : []),
+    ];
+    if (actual && actual !== miId) {
+      ops.push({
+        value: actual,
+        label: editando?.hito.asignadoNombre || "Asignado por Wilson",
+      });
+    }
+    return ops;
+  };
+
+  const crearEnColumna = async (estado: EstadoHito) => {
+    const titulo = (nuevoPorColumna[estado] || "").trim();
+    if (!titulo || proyectoFiltro === "todos" || creandoColumna) return;
+    setCreandoColumna(estado);
+    const bien = await onCrear(proyectoFiltro, estado, titulo);
+    setCreandoColumna(null);
+    if (bien) {
+      setNuevoPorColumna((prev) => ({ ...prev, [estado]: "" }));
+    }
   };
 
   return (
@@ -1898,6 +2041,19 @@ function Tablero({
             </>
           )}
         </select>
+        <select
+          value={proyectoFiltro}
+          onChange={(e) => setProyectoFiltro(e.target.value)}
+          aria-label="Filtrar por proyecto"
+          className="bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta focus:outline-none focus:border-acento/60"
+        >
+          <option value="todos">Todos los proyectos</option>
+          {proyectos.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nombre} · {p.cliente}
+            </option>
+          ))}
+        </select>
         <label className="flex items-center gap-1.5 text-xs text-tinta-suave">
           <input
             type="checkbox"
@@ -1912,13 +2068,16 @@ function Tablero({
       <p className="text-tinta-suave text-xs mb-4">
         {totalAtrasados} atrasado{totalAtrasados === 1 ? "" : "s"} ·{" "}
         {totalSinAsignar} sin asignar · Arrastra las tarjetas para cambiar el
-        estado (en móvil usa el selector de cada tarjeta).
+        estado, haz clic en una tarjeta para editarla
+        {proyectoFiltro === "todos"
+          ? " (en móvil usa el selector de cada tarjeta)."
+          : ". Puedes añadir tarjetas al final de cada columna."}
       </p>
 
       {cargando ? (
         <p className="text-tinta-suave text-sm">Cargando tablero…</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="flex gap-4 overflow-x-auto pb-4 items-start">
           {ESTADOS_HITO.map((col) => {
             const tarjetas = filtradas.filter((t) => t.hito.estado === col.id);
             return (
@@ -1932,7 +2091,7 @@ function Tablero({
                 onDrop={(e) => {
                   if (esOwner || col.id !== "completado") soltar(e, col.id);
                 }}
-                className="bg-superficie border border-borde rounded-2xl p-3 min-h-[140px]"
+                className="bg-superficie border border-borde rounded-2xl p-3 min-h-[140px] w-[300px] shrink-0 xl:w-auto xl:flex-1"
               >
                 <h3 className="text-tinta text-xs font-semibold mb-3">
                   {col.label}{" "}
@@ -1948,11 +2107,18 @@ function Tablero({
                       onDragStart={(e) =>
                         e.dataTransfer.setData("text/plain", `${p.id}:${h.id}`)
                       }
-                      className="bg-fondo border border-borde rounded-xl p-3 cursor-grab active:cursor-grabbing"
+                      onClick={() => abrirEditor(p, h)}
+                      title="Clic para editar"
+                      className="bg-fondo border border-borde rounded-xl p-3 cursor-grab active:cursor-grabbing hover:border-acento/50 transition"
                     >
                       <p className="text-tinta text-xs font-semibold leading-snug">
                         {h.titulo}
                       </p>
+                      {h.descripcion && (
+                        <p className="text-tinta-suave text-[11px] mt-1 line-clamp-2">
+                          {h.descripcion}
+                        </p>
+                      )}
                       <p className="text-tinta-suave text-[11px] mt-1">
                         {p.nombre} · {p.cliente}
                       </p>
@@ -1978,11 +2144,14 @@ function Tablero({
                           ✓ Aprobado por {h.aprobadoPor || "el cliente"}
                         </p>
                       )}
-                      <div className="flex items-center gap-2 mt-2.5">
+                      <div
+                        className="flex items-center gap-2 mt-2.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <select
                           value={h.estado}
                           onChange={(e) =>
-                            void onMover(p.id, h.id, e.target.value as EstadoHito)
+                            void mover(p, h, e.target.value as EstadoHito)
                           }
                           aria-label={`Mover ${h.titulo}`}
                           className="bg-fondo border border-borde rounded-md px-2 py-1 text-[11px] text-tinta focus:outline-none focus:border-acento/60"
@@ -2010,9 +2179,202 @@ function Tablero({
                     </p>
                   )}
                 </div>
+                {proyectoFiltro !== "todos" && (
+                  <form
+                    className="mt-3 flex items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void crearEnColumna(col.id);
+                    }}
+                  >
+                    <input
+                      value={nuevoPorColumna[col.id] || ""}
+                      onChange={(e) =>
+                        setNuevoPorColumna((prev) => ({
+                          ...prev,
+                          [col.id]: e.target.value,
+                        }))
+                      }
+                      maxLength={160}
+                      placeholder="Nueva tarjeta…"
+                      aria-label={`Nueva tarjeta en ${col.label}`}
+                      className="flex-1 min-w-0 bg-fondo border border-borde rounded-lg px-2.5 py-1.5 text-[11px] text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+                    />
+                    <button
+                      type="submit"
+                      disabled={
+                        creandoColumna === col.id ||
+                        !(nuevoPorColumna[col.id] || "").trim()
+                      }
+                      className="shrink-0 bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition"
+                    >
+                      {creandoColumna === col.id ? "…" : "＋ Añadir"}
+                    </button>
+                  </form>
+                )}
               </section>
             );
           })}
+        </div>
+      )}
+
+      {editando && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Editar tarjeta"
+          onClick={() => setEditando(null)}
+        >
+          <div
+            className="w-full max-w-md h-full overflow-y-auto bg-superficie border-l border-borde p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-tinta-suave text-[11px]">
+                  {editando.proyecto.nombre} · {editando.proyecto.cliente}
+                </p>
+                <h3 className="text-tinta text-sm font-semibold mt-0.5">
+                  Editar tarjeta
+                </h3>
+              </div>
+              <button
+                onClick={() => setEditando(null)}
+                aria-label="Cerrar editor"
+                className="text-tinta-suave hover:text-tinta text-lg leading-none px-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={guardarEditor} className="mt-5 space-y-4">
+              <label className="block">
+                <span className="text-tinta-suave text-[11px] mb-1 block">
+                  Título
+                </span>
+                <input
+                  required
+                  maxLength={160}
+                  value={formEdicion.titulo}
+                  onChange={(e) =>
+                    setFormEdicion({ ...formEdicion, titulo: e.target.value })
+                  }
+                  aria-label="Título del hito"
+                  className={inputClass}
+                />
+              </label>
+              <label className="block">
+                <span className="text-tinta-suave text-[11px] mb-1 block">
+                  Descripción
+                </span>
+                <textarea
+                  rows={4}
+                  maxLength={1000}
+                  value={formEdicion.descripcion}
+                  onChange={(e) =>
+                    setFormEdicion({
+                      ...formEdicion,
+                      descripcion: e.target.value,
+                    })
+                  }
+                  placeholder="Qué hay que hacer, criterios de aceptación, enlaces…"
+                  aria-label="Descripción del hito"
+                  className={inputClass}
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-tinta-suave text-[11px] mb-1 block">
+                    Fecha objetivo
+                  </span>
+                  <input
+                    type="date"
+                    value={formEdicion.fecha}
+                    onChange={(e) =>
+                      setFormEdicion({ ...formEdicion, fecha: e.target.value })
+                    }
+                    aria-label="Fecha objetivo del hito"
+                    className={inputClass}
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-tinta-suave text-[11px] mb-1 block">
+                    Responsable
+                  </span>
+                  <select
+                    value={formEdicion.asignadoA}
+                    onChange={(e) =>
+                      setFormEdicion({
+                        ...formEdicion,
+                        asignadoA: e.target.value,
+                      })
+                    }
+                    aria-label="Responsable del hito"
+                    className={inputClass}
+                  >
+                    {opcionesResponsableEditor().map((o) => (
+                      <option key={o.value || "sin-asignar"} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="block">
+                <span className="text-tinta-suave text-[11px] mb-1 block">
+                  Estado
+                </span>
+                <select
+                  value={formEdicion.estado}
+                  onChange={(e) =>
+                    setFormEdicion({
+                      ...formEdicion,
+                      estado: e.target.value as EstadoHito,
+                    })
+                  }
+                  aria-label="Estado del hito"
+                  className={inputClass}
+                >
+                  {ESTADOS_HITO.filter(
+                    (e) =>
+                      esOwner ||
+                      e.id !== "completado" ||
+                      formEdicion.estado === "completado"
+                  ).map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!esOwner && (
+                <p className="text-tinta-suave text-[11px] leading-relaxed">
+                  Solo Wilson marca «Completado». Al entregar tu trabajo, deja
+                  el hito en «En revisión».
+                </p>
+              )}
+              {errorEdicion && (
+                <p className="text-red-700 text-xs">{errorEdicion}</p>
+              )}
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={guardandoEdicion}
+                  className="bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+                >
+                  {guardandoEdicion ? "Guardando…" : "Guardar cambios"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditando(null)}
+                  className="text-tinta-suave hover:text-tinta text-xs border border-borde hover:border-borde-fuerte rounded-lg px-4 py-2 transition"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

@@ -1326,3 +1326,27 @@ export async function obtenerEstadoHito(
     return null;
   }
 }
+
+/**
+ * Responsable actual de un hito ("" = Wilson/sin asignar; null = error).
+ * Permite que un colaborador edite un hito asignado a otro sin que la
+ * validación de asignación lo bloquee, siempre que no lo reasigne.
+ */
+export async function obtenerAsignadoHito(
+  hitoId: number
+): Promise<string | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT asignado_a FROM hitos WHERE id=$1 LIMIT 1`,
+      [hitoId]
+    );
+    if (!rows.length) return null;
+    return rows[0].asignado_a ? String(rows[0].asignado_a) : "";
+  } catch (err) {
+    console.error("[Proyectos] Error al leer responsable del hito:", err);
+    return null;
+  }
+}
