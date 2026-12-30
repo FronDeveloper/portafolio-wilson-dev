@@ -70,6 +70,12 @@ export const ETIQUETA_DOCUMENTO: Record<TipoDocumento, string> = {
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
+export interface ChecklistItem {
+  id: string;
+  texto: string;
+  hecho: boolean;
+}
+
 export interface Hito {
   id: string;
   proyectoId: string;
@@ -80,6 +86,8 @@ export interface Hito {
   /** Nombre que dejó el cliente al aprobar la etapa (vacío = sin aprobar). */
   aprobadoPor: string;
   aprobadoEn: string;
+  /** Subtareas tipo checklist (solo panel interno, no portal cliente). */
+  checklist: ChecklistItem[];
   /** Usuario colaborador responsable (vacío = Wilson / sin asignar). */
   asignadoA: string;
   /** Nombre visible del responsable (solo panel interno, no portal cliente). */
@@ -287,6 +295,9 @@ async function ensureSchema(pool: PgPool): Promise<void> {
     -- Invitación por correo: token hasheado para activar la cuenta (72 h).
     ALTER TABLE usuarios_panel ADD COLUMN IF NOT EXISTS setup_token_hash TEXT NOT NULL DEFAULT '';
     ALTER TABLE usuarios_panel ADD COLUMN IF NOT EXISTS setup_expira TIMESTAMPTZ;
+
+    -- Checklist de subtareas por hito (JSONB: [{id, texto, hecho}]).
+    ALTER TABLE hitos ADD COLUMN IF NOT EXISTS checklist JSONB NOT NULL DEFAULT '[]'::jsonb;
   `);
   _schemaReady = true;
 }
@@ -310,6 +321,26 @@ function asignadoId(v?: string | null): number | null {
   return /^\d+$/.test(s) ? Number(s) : null;
 }
 
+/** Normaliza un checklist entrante (máx. 50 ítems, texto recortado). */
+export function sanitizarChecklist(v: unknown): ChecklistItem[] {
+  if (!Array.isArray(v)) return [];
+  const salida: ChecklistItem[] = [];
+  for (const crudo of v) {
+    if (!crudo || typeof crudo !== "object") continue;
+    const item = crudo as Record<string, unknown>;
+    const texto = String(item.texto || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!texto) continue;
+    const idCrudo = String(item.id || "").trim().slice(0, 40);
+    salida.push({
+      id: idCrudo || crypto.randomBytes(6).toString("hex"),
+      texto,
+      hecho: item.hecho === true,
+    });
+    if (salida.length >= 50) break;
+  }
+  return salida;
+}
+
 // ── Mapeadores ───────────────────────────────────────────────────────────────
 
 function mapHito(r: Record<string, unknown>): Hito {
@@ -327,6 +358,17 @@ function mapHito(r: Record<string, unknown>): Hito {
       : "",
     asignadoA: r.asignado_a ? String(r.asignado_a) : "",
     asignadoNombre: r.asignado_nombre ? String(r.asignado_nombre) : undefined,
+    checklist: sanitizarChecklist(
+      Array.isArray(r.checklist)
+        ? r.checklist
+        : (() => {
+            try {
+              return JSON.parse(String(r.checklist || "[]"));
+            } catch {
+              return [];
+            }
+          })()
+    ),
     orden: Number(r.orden) || 0,
   };
 }
@@ -479,7 +521,7 @@ async function adjuntarHitosYPagos(
   const [hitosRes, pagosRes, miembrosRes] = await Promise.all([
     pool.query(
       `SELECT h.id, h.proyecto_id, h.titulo, h.descripcion, h.estado, h.fecha,
-              h.aprobado_por, h.aprobado_en, h.asignado_a, u.nombre AS asignado_nombre, h.orden
+              h.aprobado_por, h.aprobado_en, h.asignado_a, u.nombre AS asignado_nombre, h.checklist, h.orden
        FROM hitos h
        LEFT JOIN usuarios_panel u ON u.id = h.asignado_a
        WHERE h.proyecto_id = ANY($1::bigint[]) ORDER BY h.orden, h.id`,
@@ -560,6 +602,7 @@ export async function obtenerProyectoPorToken(
     for (const h of proyecto.hitos) {
       h.asignadoA = "";
       h.asignadoNombre = undefined;
+      h.checklist = [];
     }
     return proyecto;
   } catch (err) {
@@ -733,6 +776,8 @@ export interface HitoInput {
   fecha?: string;
   /** Colaborador responsable (vacío = Wilson / sin asignar). */
   asignadoA?: string;
+  /** Subtareas; si viene undefined se conserva el actual (en PATCH). */
+  checklist?: ChecklistItem[];
 }
 
 export async function crearHito(
@@ -744,9 +789,9 @@ export async function crearHito(
     if (!pool) return null;
     await ensureSchema(pool);
     const { rows } = await pool.query(
-      `INSERT INTO hitos (proyecto_id, titulo, descripcion, estado, fecha, orden, asignado_a)
+      `INSERT INTO hitos (proyecto_id, titulo, descripcion, estado, fecha, orden, asignado_a, checklist)
        VALUES ($1,$2,$3,$4,$5,
-         COALESCE((SELECT MAX(orden)+1 FROM hitos WHERE proyecto_id=$1), 0), $6)
+         COALESCE((SELECT MAX(orden)+1 FROM hitos WHERE proyecto_id=$1), 0), $6, $7::jsonb)
        RETURNING id`,
       [
         proyectoId,
@@ -757,6 +802,7 @@ export async function crearHito(
           : "pendiente",
         (data.fecha || "").slice(0, 10),
         asignadoId(data.asignadoA),
+        JSON.stringify(sanitizarChecklist(data.checklist)),
       ]
     );
     return String(rows[0].id);
@@ -782,7 +828,8 @@ export async function actualizarHito(
       `UPDATE hitos SET titulo=$2, descripcion=$3, estado=$4, fecha=$5,
          aprobado_por = CASE WHEN $4 = 'completado' THEN aprobado_por ELSE '' END,
          aprobado_en = CASE WHEN $4 = 'completado' THEN aprobado_en ELSE NULL END,
-         asignado_a = $6
+         asignado_a = $6,
+         checklist = CASE WHEN $7::jsonb IS NULL THEN checklist ELSE $7::jsonb END
        WHERE id=$1`,
       [
         id,
@@ -791,6 +838,9 @@ export async function actualizarHito(
         estado,
         (data.fecha || "").slice(0, 10),
         asignadoId(data.asignadoA),
+        data.checklist === undefined
+          ? null
+          : JSON.stringify(sanitizarChecklist(data.checklist)),
       ]
     );
     return (rowCount ?? 0) > 0;
@@ -1347,6 +1397,37 @@ export async function obtenerAsignadoHito(
     return rows[0].asignado_a ? String(rows[0].asignado_a) : "";
   } catch (err) {
     console.error("[Proyectos] Error al leer responsable del hito:", err);
+    return null;
+  }
+}
+
+/** Checklist actual de un hito (null = error); "" no aplica aquí. */
+export async function obtenerChecklist(
+  hitoId: number
+): Promise<ChecklistItem[] | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT checklist FROM hitos WHERE id=$1 LIMIT 1`,
+      [hitoId]
+    );
+    if (!rows.length) return null;
+    const crudo = rows[0].checklist;
+    return sanitizarChecklist(
+      Array.isArray(crudo)
+        ? crudo
+        : (() => {
+            try {
+              return JSON.parse(String(crudo || "[]"));
+            } catch {
+              return [];
+            }
+          })()
+    );
+  } catch (err) {
+    console.error("[Proyectos] Error al leer checklist del hito:", err);
     return null;
   }
 }

@@ -8,9 +8,11 @@ import {
   eliminarHito,
   hayBaseDeDatos,
   obtenerAsignadoHito,
+  obtenerChecklist,
   obtenerEstadoHito,
   obtenerProyectoDeHito,
   obtenerUsuarioPorId,
+  sanitizarChecklist,
   tieneAccesoProyecto,
   type EstadoHito,
 } from "@/lib/proyectos-db";
@@ -40,6 +42,9 @@ function datos(body: Record<string, unknown>) {
       : "pendiente") as EstadoHito,
     fecha: fecha(body.fecha),
     asignadoA: texto(body.asignadoA, 20),
+    checklist: Array.isArray(body.checklist)
+      ? sanitizarChecklist(body.checklist)
+      : undefined,
   };
 }
 
@@ -106,6 +111,17 @@ export async function POST(request: Request) {
   if (identidad.rol === "colaborador" && data.estado === "completado") {
     return NextResponse.json(
       { error: "Solo Wilson (owner) puede marcar un hito como completado. Deja el hito en «En revisión»." },
+      { status: 403 }
+    );
+  }
+  if (
+    (data.estado === "en_revision" || data.estado === "completado") &&
+    data.checklist &&
+    data.checklist.length > 0 &&
+    !data.checklist.every((i) => i.hecho)
+  ) {
+    return NextResponse.json(
+      { error: "Completa primero el checklist de este hito antes de pasarlo a «En revisión» o «Completado»." },
       { status: 403 }
     );
   }
@@ -178,6 +194,34 @@ export async function PATCH(request: Request) {
         { error: "Este hito ya fue completado por Wilson. Solo él puede moverlo de nuevo." },
         { status: 403 }
       );
+    }
+  }
+
+  // Checklist: para pasar a «En revisión» o «Completado» debe estar al 100%.
+  if (data.estado === "en_revision" || data.estado === "completado") {
+    const actual = await obtenerEstadoHito(id).catch(() => null);
+    if (actual && actual !== data.estado) {
+      const items =
+        data.checklist !== undefined
+          ? data.checklist
+          : await obtenerChecklist(id).catch(() => null);
+      if (items === null) {
+        return NextResponse.json(
+          { error: "No se pudo verificar el checklist del hito. Intenta de nuevo." },
+          { status: 503 }
+        );
+      }
+      if (items.length > 0 && !items.every((i) => i.hecho)) {
+        return NextResponse.json(
+          {
+            error:
+              "Completa primero el checklist de este hito antes de pasarlo a «" +
+              (data.estado === "completado" ? "Completado" : "En revisión") +
+              "».",
+          },
+          { status: 403 }
+        );
+      }
     }
   }
 

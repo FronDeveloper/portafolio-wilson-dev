@@ -18,6 +18,12 @@ type EstadoProyecto = "en_progreso" | "en_revision" | "pausado" | "entregado";
 type EstadoHito = "pendiente" | "en_curso" | "en_revision" | "completado";
 type EstadoPago = "pendiente" | "pagado";
 
+interface ChecklistItem {
+  id: string;
+  texto: string;
+  hecho: boolean;
+}
+
 interface Hito {
   id: string;
   titulo: string;
@@ -28,6 +34,7 @@ interface Hito {
   aprobadoEn?: string;
   asignadoA?: string;
   asignadoNombre?: string;
+  checklist?: ChecklistItem[];
 }
 
 interface UsuarioPanel {
@@ -278,8 +285,12 @@ export default function PanelProyectosPage() {
       fecha: string;
       asignadoA: string;
       estado: EstadoHito;
+      checklist: ChecklistItem[];
     }
   ): Promise<boolean> => {
+    const asignadoNombre = datos.asignadoA
+      ? usuarios.find((u) => u.id === datos.asignadoA)?.nombre
+      : undefined;
     setProyectos((prev) =>
       prev.map((p) =>
         p.id !== proyectoId
@@ -287,7 +298,7 @@ export default function PanelProyectosPage() {
           : {
               ...p,
               hitos: p.hitos.map((h) =>
-                h.id === hitoId ? { ...h, ...datos } : h
+                h.id === hitoId ? { ...h, ...datos, asignadoNombre } : h
               ),
             }
       )
@@ -328,6 +339,7 @@ export default function PanelProyectosPage() {
           descripcion: "",
           estado,
           fecha: "",
+          checklist: [],
           asignadoA: esOwner ? "" : miId || "",
         }),
       });
@@ -989,6 +1001,11 @@ function ProyectoCard({
               ? ` · entrega ${fechaCorta(proyecto.fechaEntrega)}`
               : ""}
           </p>
+          {proyecto.descripcion && (
+            <p className="text-tinta-suave text-[11px] mt-1 line-clamp-2 max-w-xl">
+              {proyecto.descripcion}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <select
@@ -1095,6 +1112,57 @@ function ProyectoCard({
 
       {abierto && (
         <div className="mt-5 space-y-6 border-t border-borde pt-5">
+          <section aria-label="Información del proyecto">
+            <h3 className="text-tinta text-xs font-semibold mb-2">
+              Información del proyecto
+            </h3>
+            {proyecto.descripcion ? (
+              <p className="text-tinta-suave text-xs leading-relaxed whitespace-pre-line mb-3">
+                {proyecto.descripcion}
+              </p>
+            ) : (
+              <p className="text-tinta-suave text-xs mb-3">
+                Sin descripción todavía. Wilson la agrega al crear el proyecto.
+              </p>
+            )}
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs">
+              <div>
+                <dt className="text-tinta-suave">Cliente</dt>
+                <dd className="text-tinta font-medium">{proyecto.cliente}</dd>
+              </div>
+              <div>
+                <dt className="text-tinta-suave">Correo del cliente</dt>
+                <dd className="text-tinta font-medium break-all">
+                  {proyecto.email || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-tinta-suave">Tipo</dt>
+                <dd className="text-tinta font-medium">
+                  {proyecto.tipo || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-tinta-suave">Inicio</dt>
+                <dd className="text-tinta font-medium">
+                  {fechaCorta(proyecto.fechaInicio) || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-tinta-suave">Entrega estimada</dt>
+                <dd className="text-tinta font-medium">
+                  {fechaCorta(proyecto.fechaEntrega) || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-tinta-suave">Estado</dt>
+                <dd className="text-tinta font-medium">
+                  {ESTADOS_PROYECTO.find((e) => e.id === proyecto.estado)
+                    ?.label || proyecto.estado}
+                </dd>
+              </div>
+            </dl>
+          </section>
           {esOwner && (
             <EquipoProyecto
               proyecto={proyecto}
@@ -1883,6 +1951,7 @@ function Tablero({
       fecha: string;
       asignadoA: string;
       estado: EstadoHito;
+      checklist: ChecklistItem[];
     }
   ) => Promise<boolean>;
   onCrear: (proyectoId: string, estado: EstadoHito, titulo: string) => Promise<boolean>;
@@ -1906,6 +1975,8 @@ function Tablero({
   });
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState("");
+  const [itemsChecklist, setItemsChecklist] = useState<ChecklistItem[]>([]);
+  const [nuevoItem, setNuevoItem] = useState("");
 
   const hoy = new Date().toLocaleDateString("en-CA");
 
@@ -1937,6 +2008,7 @@ function Tablero({
       fecha: h.fecha || "",
       asignadoA: h.asignadoA || "",
       estado,
+      checklist: h.checklist || [],
     });
 
   const soltar = (e: React.DragEvent, estado: EstadoHito) => {
@@ -1957,6 +2029,8 @@ function Tablero({
       asignadoA: hito.asignadoA || "",
       estado: hito.estado,
     });
+    setItemsChecklist((hito.checklist || []).map((i) => ({ ...i })));
+    setNuevoItem("");
     setErrorEdicion("");
   };
 
@@ -1971,6 +2045,7 @@ function Tablero({
     const bien = await onGuardar(editando.proyecto.id, editando.hito.id, {
       ...formEdicion,
       titulo: formEdicion.titulo.trim(),
+      checklist: itemsChecklist,
     });
     setGuardandoEdicion(false);
     if (bien) setEditando(null);
@@ -2114,11 +2189,35 @@ function Tablero({
                       <p className="text-tinta text-xs font-semibold leading-snug">
                         {h.titulo}
                       </p>
-                      {h.descripcion && (
-                        <p className="text-tinta-suave text-[11px] mt-1 line-clamp-2">
-                          {h.descripcion}
-                        </p>
-                      )}
+                      {h.descripcion &&
+                        (() => {
+                          const lineas = h.descripcion
+                            .split("\n")
+                            .map((l) => l.trim())
+                            .filter(Boolean);
+                          const vinetas = lineas
+                            .filter((l) => /^[-•*]\s+/.test(l))
+                            .map((l) => l.replace(/^[-•*]\s+/, ""));
+                          if (vinetas.length > 0) {
+                            return (
+                              <ul className="list-disc pl-4 mt-1 space-y-0.5">
+                                {vinetas.slice(0, 3).map((v, i) => (
+                                  <li
+                                    key={i}
+                                    className="text-tinta-suave text-[11px] line-clamp-1"
+                                  >
+                                    {v}
+                                  </li>
+                                ))}
+                              </ul>
+                            );
+                          }
+                          return (
+                            <p className="text-tinta-suave text-[11px] mt-1 line-clamp-2">
+                              {h.descripcion}
+                            </p>
+                          );
+                        })()}
                       <p className="text-tinta-suave text-[11px] mt-1">
                         {p.nombre} · {p.cliente}
                       </p>
@@ -2135,6 +2234,18 @@ function Tablero({
                         <span className="text-tinta-suave">
                           📎 {(p.documentos || []).length}
                         </span>
+                        {(h.checklist || []).length > 0 && (
+                          <span
+                            className={
+                              (h.checklist || []).every((i) => i.hecho)
+                                ? "text-emerald-700 font-semibold"
+                                : "text-tinta-suave"
+                            }
+                          >
+                            ☑ {(h.checklist || []).filter((i) => i.hecho).length}/
+                            {(h.checklist || []).length}
+                          </span>
+                        )}
                         {p.pagos.some((pg) => pg.estado === "pendiente") && (
                           <span className="text-acento">Pago pendiente</span>
                         )}
@@ -2278,11 +2389,111 @@ function Tablero({
                       descripcion: e.target.value,
                     })
                   }
-                  placeholder="Qué hay que hacer, criterios de aceptación, enlaces…"
+                  placeholder="Qué hay que hacer, criterios de aceptación, enlaces… (líneas con «- » se ven como viñetas)"
                   aria-label="Descripción del hito"
                   className={inputClass}
                 />
               </label>
+              <div>
+                <span className="text-tinta-suave text-[11px] mb-1 block">
+                  Checklist ·{" "}
+                  {itemsChecklist.filter((i) => i.hecho).length}/
+                  {itemsChecklist.length} listas. Para pasar esta tarjeta a
+                  «En revisión» o «Completado» deben estar todas marcadas.
+                </span>
+                {itemsChecklist.length > 0 && (
+                  <ul className="space-y-1.5 mb-2">
+                    {itemsChecklist.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center gap-2 bg-fondo border border-borde rounded-lg px-2.5 py-1.5"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={item.hecho}
+                          onChange={(e) =>
+                            setItemsChecklist((prev) =>
+                              prev.map((x) =>
+                                x.id === item.id
+                                  ? { ...x, hecho: e.target.checked }
+                                  : x
+                              )
+                            )
+                          }
+                          aria-label={`Marcar: ${item.texto}`}
+                          className="accent-[#b7a06a]"
+                        />
+                        <span
+                          className={`flex-1 text-xs ${
+                            item.hecho
+                              ? "text-tinta-suave line-through"
+                              : "text-tinta"
+                          }`}
+                        >
+                          {item.texto}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setItemsChecklist((prev) =>
+                              prev.filter((x) => x.id !== item.id)
+                            )
+                          }
+                          aria-label={`Quitar ítem: ${item.texto}`}
+                          className="text-tinta-suave hover:text-red-700 text-xs px-1"
+                        >
+                          ✕
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex items-center gap-2">
+                  <input
+                    value={nuevoItem}
+                    onChange={(e) => setNuevoItem(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      const textoItem = nuevoItem.trim();
+                      if (!textoItem) return;
+                      setItemsChecklist((prev) => [
+                        ...prev,
+                        {
+                          id: `ui-${Date.now()}-${prev.length}`,
+                          texto: textoItem,
+                          hecho: false,
+                        },
+                      ]);
+                      setNuevoItem("");
+                    }}
+                    maxLength={200}
+                    placeholder="Nueva subtarea… (Enter para añadir)"
+                    aria-label="Nueva subtarea del checklist"
+                    className="flex-1 min-w-0 bg-fondo border border-borde rounded-lg px-3 py-2 text-xs text-tinta placeholder-tinta-suave focus:outline-none focus:border-acento/60"
+                  />
+                  <button
+                    type="button"
+                    disabled={!nuevoItem.trim()}
+                    onClick={() => {
+                      const textoItem = nuevoItem.trim();
+                      if (!textoItem) return;
+                      setItemsChecklist((prev) => [
+                        ...prev,
+                        {
+                          id: `ui-${Date.now()}-${prev.length}`,
+                          texto: textoItem,
+                          hecho: false,
+                        },
+                      ]);
+                      setNuevoItem("");
+                    }}
+                    className="shrink-0 bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"
+                  >
+                    Añadir
+                  </button>
+                </div>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-tinta-suave text-[11px] mb-1 block">

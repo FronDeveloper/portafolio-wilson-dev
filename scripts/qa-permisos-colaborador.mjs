@@ -127,6 +127,35 @@ if (!hitoPrueba && CREAR_DATOS && lista.length > 0) {
     estado: "pendiente",
   });
   verificar("POST /hitos crea hito normal en proyecto asignado", creado.status === 200, `HTTP ${creado.status}`);
+
+  if (creado.status === 200 && creado.datos?.id) {
+    const hid = creado.datos.id;
+    const base = { id: hid, titulo: "QA permisos — Wilson puede borrarlo", descripcion: "", fecha: "", asignadoA: "" };
+    const sinCompletar = await pedir("PATCH", "/api/panel/proyectos/hitos", {
+      ...base,
+      estado: "pendiente",
+      checklist: [{ id: "qa1", texto: "Ítem de prueba", hecho: false }],
+    });
+    verificar("PATCH /hitos guarda checklist", sinCompletar.status === 200, `HTTP ${sinCompletar.status}`);
+    const aRevisionBloqueado = await pedir("PATCH", "/api/panel/proyectos/hitos", {
+      ...base,
+      estado: "en_revision",
+      checklist: [{ id: "qa1", texto: "Ítem de prueba", hecho: false }],
+    });
+    verificar("PATCH a «En revisión» con checklist incompleto bloqueado", aRevisionBloqueado.status === 403, `HTTP ${aRevisionBloqueado.status}`);
+    const itemHecho = await pedir("PATCH", "/api/panel/proyectos/hitos", {
+      ...base,
+      estado: "pendiente",
+      checklist: [{ id: "qa1", texto: "Ítem de prueba", hecho: true }],
+    });
+    verificar("PATCH marca ítem del checklist", itemHecho.status === 200, `HTTP ${itemHecho.status}`);
+    const aRevisionOk = await pedir("PATCH", "/api/panel/proyectos/hitos", {
+      ...base,
+      estado: "en_revision",
+      checklist: [{ id: "qa1", texto: "Ítem de prueba", hecho: true }],
+    });
+    verificar("PATCH a «En revisión» con checklist completo permitido", aRevisionOk.status === 200, `HTTP ${aRevisionOk.status}`);
+  }
   const recarga = await pedir("GET", "/api/panel/proyectos");
   hitoPrueba = (recarga.datos?.proyectos || []).find((p) => p.id === lista[0].id)?.hitos?.at(-1);
 }
