@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
-import type { Hito } from "@/lib/proyectos-db";
-import type { ColumnaTablero, EtiquetaProyecto, TarjetaTablero, UsuarioMini } from "@/lib/tablero-tipos";
+import type { ColumnaTablero, EtiquetaProyecto, TarjetaTablero } from "@/lib/tablero-tipos";
 import { ColumnaKanban, type EdicionColumna } from "./ColumnaKanban";
 
 interface TableroKanbanProps {
@@ -13,8 +12,6 @@ interface TableroKanbanProps {
   hayFiltros: boolean;
   arrastrable: boolean;
   etiquetasPorId: Map<string, EtiquetaProyecto>;
-  hitosPorId: Map<string, Hito>;
-  usuariosPorId?: Map<string, UsuarioMini>;
   columnaDestacadaId: string | null;
   composerSignal: { columnaId: string; nonce: number } | null;
   onAbrirTarjeta: (id: string) => void;
@@ -32,8 +29,6 @@ export function TableroKanban({
   hayFiltros,
   arrastrable,
   etiquetasPorId,
-  hitosPorId,
-  usuariosPorId,
   columnaDestacadaId,
   composerSignal,
   onAbrirTarjeta,
@@ -80,8 +75,6 @@ export function TableroKanban({
             totalTarjetas={conteoPorColumna[columna.id] || 0}
             hayFiltros={hayFiltros}
             etiquetasPorId={etiquetasPorId}
-            hitosPorId={hitosPorId}
-            usuariosPorId={usuariosPorId}
             editable
             arrastrable={arrastrable}
             destacada={columnaDestacadaId === columna.id}

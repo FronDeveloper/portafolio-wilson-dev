@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSortable, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { Hito } from "@/lib/proyectos-db";
-import type { ColumnaTablero, EtiquetaProyecto, TarjetaTablero, UsuarioMini } from "@/lib/tablero-tipos";
+import type { ColumnaTablero, EtiquetaProyecto, TarjetaTablero } from "@/lib/tablero-tipos";
 import { TarjetaKanban } from "./TarjetaKanban";
 
 const COLORES_COLUMNA = [
@@ -30,8 +29,6 @@ interface ColumnaKanbanProps {
   totalTarjetas: number;
   hayFiltros: boolean;
   etiquetasPorId: Map<string, EtiquetaProyecto>;
-  hitosPorId: Map<string, Hito>;
-  usuariosPorId?: Map<string, UsuarioMini>;
   editable: boolean;
   arrastrable?: boolean;
   destacada?: boolean;
@@ -49,8 +46,6 @@ export function ColumnaKanban({
   totalTarjetas,
   hayFiltros,
   etiquetasPorId,
-  hitosPorId,
-  usuariosPorId,
   editable,
   arrastrable = true,
   destacada = false,
@@ -364,8 +359,6 @@ export function ColumnaKanban({
               key={tarjeta.id}
               tarjeta={tarjeta}
               etiquetasPorId={etiquetasPorId}
-              hitosPorId={hitosPorId}
-              usuariosPorId={usuariosPorId}
               arrastrable={puedeOrdenar}
               onAbrir={onAbrirTarjeta}
             />

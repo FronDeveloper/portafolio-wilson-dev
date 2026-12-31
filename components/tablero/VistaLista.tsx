@@ -1,6 +1,5 @@
 "use client";
 
-import type { Hito } from "@/lib/proyectos-db";
 import type { ColumnaTablero, EtiquetaProyecto, TarjetaTablero } from "@/lib/tablero-tipos";
 import { estaVencida, fechaCortaTablero } from "@/lib/tablero-utils";
 import { EtiquetaChip } from "./EtiquetaChip";
@@ -9,7 +8,6 @@ interface VistaListaProps {
   columnas: ColumnaTablero[];
   tarjetasPorColumna: Map<string, TarjetaTablero[]>;
   etiquetasPorId: Map<string, EtiquetaProyecto>;
-  hitosPorId: Map<string, Hito>;
   hayFiltros: boolean;
   onAbrirTarjeta: (id: string) => void;
 }
@@ -18,7 +16,6 @@ export function VistaLista({
   columnas,
   tarjetasPorColumna,
   etiquetasPorId,
-  hitosPorId,
   hayFiltros,
   onAbrirTarjeta,
 }: VistaListaProps) {
@@ -67,7 +64,6 @@ export function VistaLista({
                   const etiquetas = t.etiquetas
                     .map((id) => etiquetasPorId.get(id))
                     .filter((e): e is EtiquetaProyecto => Boolean(e));
-                  const hito = t.hitoMacroId ? hitosPorId.get(t.hitoMacroId) : undefined;
                   const hechos = t.checklist.filter((c) => c.hecho).length;
                   return (
                     <li key={t.id}>
@@ -88,11 +84,6 @@ export function VistaLista({
                                 pequena
                               />
                             ))}
-                            {hito ? (
-                              <span className="rounded bg-acento/10 px-1.5 py-0.5 text-[10px] font-medium text-acento">
-                                🎯 {hito.titulo}
-                              </span>
-                            ) : null}
                           </div>
                           <p className="mt-1 break-words text-[13px] font-medium text-tinta">
                             {t.titulo}

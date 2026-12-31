@@ -82,6 +82,43 @@ function nuevoId(): string {
 const claseInput =
   "w-full rounded-lg border border-borde bg-fondo px-2.5 py-1.5 text-xs text-tinta placeholder-tinta-suave focus:border-acento focus:outline-none focus-visible:ring-2 focus-visible:ring-acento/40";
 
+function scrollSuave(el: HTMLElement | null) {
+  if (!el) return;
+  let reducido = false;
+  try {
+    reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    reducido = false;
+  }
+  el.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" });
+}
+
+function AccionRapida({
+  icono,
+  etiqueta,
+  onClick,
+}: {
+  icono: string;
+  etiqueta: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-borde bg-fondo px-2.5 py-1.5 text-[11px] font-medium text-tinta transition hover:border-acento/60 hover:bg-acento/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-acento"
+    >
+      <span aria-hidden="true">{icono}</span>
+      {etiqueta}
+    </button>
+  );
+}
+
+/**
+ * Detalle de tarjeta en modal central estilo Trello: cabecera del color de la
+ * columna, título grande, acciones rápidas, contenido a la izquierda y
+ * «Comentarios y Actividad» en el panel lateral.
+ */
 export function TarjetaDetalle({
   tarjeta,
   columna,
@@ -107,13 +144,17 @@ export function TarjetaDetalle({
   const panelRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLTextAreaElement>(null);
   const etiquetasRef = useRef<HTMLDivElement>(null);
+  const checklistRef = useRef<HTMLElement>(null);
+  const fechasRef = useRef<HTMLElement>(null);
+  const adjuntosRef = useRef<HTMLElement>(null);
+  const miembrosRef = useRef<HTMLElement>(null);
   const onCerrarRef = useRef(onCerrar);
   onCerrarRef.current = onCerrar;
 
   const [titulo, setTitulo] = useState(tarjeta.titulo);
   const [descripcion, setDescripcion] = useState(tarjeta.descripcion);
   const [modoDesc, setModoDesc] = useState<"editar" | "preview">(
-    tarjeta.descripcion && soloLectura ? "preview" : tarjeta.descripcion ? "preview" : "editar"
+    tarjeta.descripcion ? "preview" : soloLectura ? "preview" : "editar"
   );
   const [tituloFoco, setTituloFoco] = useState(false);
   const [descFoco, setDescFoco] = useState(false);
@@ -186,6 +227,7 @@ export function TarjetaDetalle({
     setArrastrandoItem(null);
     setAdjUrl("");
     setAdjNombre("");
+    setMenciones(null);
   }, [tarjeta.id]);
 
   // Bloqueo de scroll, foco inicial, trampa de foco y restauración al cerrar.
@@ -258,7 +300,7 @@ export function TarjetaDetalle({
       } else if (e.key === "l") {
         e.preventDefault();
         etiquetasRef.current?.focus();
-        etiquetasRef.current?.scrollIntoView({ block: "nearest" });
+        scrollSuave(etiquetasRef.current);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -392,16 +434,30 @@ export function TarjetaDetalle({
     }
   };
 
+  const irA = (ref: React.RefObject<HTMLElement | null>, extra?: () => void) => {
+    extra?.();
+    scrollSuave(ref.current);
+  };
+
   const checklistHechos = tarjeta.checklist.filter((c) => c.hecho).length;
   const progreso =
     tarjeta.checklist.length > 0
       ? Math.round((checklistHechos / tarjeta.checklist.length) * 100)
       : 0;
   const actividadReciente = [...tarjeta.actividad].reverse();
+  const colorColumna = columna?.color || "#64748b";
+  const hitoVinculado = tarjeta.hitoMacroId
+    ? hitosMacro.find((h) => h.id === tarjeta.hitoMacroId)
+    : undefined;
+  const asignado = tarjeta.asignadoA
+    ? usuarios?.find((u) => u.id === tarjeta.asignadoA)
+    : undefined;
+  const nombreAsignado = asignado?.nombre || (tarjeta.asignadoA ? "Colaborador" : "");
+  const puedeEscribirComentario = (!soloLectura || puedeComentar) && !!onAgregarComentario;
 
   return (
     <div
-      className="fixed inset-0 z-[120] overflow-y-auto bg-black/55 p-3 sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-2 sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCerrar();
       }}
@@ -412,95 +468,128 @@ export function TarjetaDetalle({
         aria-modal="true"
         aria-labelledby="detalle-titulo"
         tabIndex={-1}
-        className="relative mx-auto my-2 w-[min(980px,100%)] rounded-2xl border border-borde bg-superficie shadow-2xl focus:outline-none"
+        className="relative max-h-[calc(100dvh-1rem)] w-full max-w-[1080px] overflow-y-auto rounded-2xl border border-borde bg-superficie shadow-2xl focus:outline-none sm:max-h-[calc(100dvh-3rem)]"
       >
-        {/* Cabecera */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-borde px-4 py-3 sm:px-5">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-tinta-suave">
-              {columna ? (
-                <span className="inline-flex items-center gap-1 font-medium text-tinta">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: columna.color || "#64748b" }}
-                    aria-hidden="true"
-                  />
-                  {columna.titulo}
-                </span>
-              ) : null}
-              <span aria-hidden="true">·</span>
-              <span>Creada {fechaHoraCorta(tarjeta.creadoEn)}</span>
-              {tarjeta.fechaCompletada ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-green-700">
-                    Completada {fechaHoraCorta(tarjeta.fechaCompletada)}
-                  </span>
-                </>
-              ) : null}
-              {tarjeta.archivada ? (
-                <span className="rounded bg-tinta/10 px-1.5 py-0.5 font-medium">Archivada</span>
-              ) : null}
-              {soloLectura ? (
-                <span className="rounded bg-tinta/10 px-1.5 py-0.5 font-medium">
-                  {puedeComentar ? "Solo lectura · puedes comentar" : "Solo lectura"}
-                </span>
-              ) : null}
-            </div>
-
-            {soloLectura ? (
-              <h2
-                id="detalle-titulo"
-                className="mt-1.5 break-words text-base font-semibold text-tinta"
-              >
-                {tarjeta.titulo}
-              </h2>
-            ) : (
-              <>
-                <label htmlFor="detalle-titulo" className="sr-only">
-                  Título de la tarjeta
-                </label>
-                <input
-                  id="detalle-titulo"
-                  type="text"
-                  value={titulo}
-                  maxLength={200}
-                  onChange={(e) => setTitulo(e.target.value)}
-                  onFocus={() => setTituloFoco(true)}
-                  onBlur={() => {
-                    setTituloFoco(false);
-                    guardarTitulo();
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      (e.target as HTMLInputElement).blur();
-                    }
-                  }}
-                  className="mt-1 w-full rounded-lg border border-transparent bg-transparent px-1.5 py-1 text-base font-semibold text-tinta hover:border-borde focus:border-acento focus:bg-fondo focus:outline-none"
+        {/* Cabecera de color (estilo Trello) */}
+        <div
+          className="relative px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-5"
+          style={{
+            background: `linear-gradient(135deg, ${colorColumna} 0%, ${colorColumna} 55%, #1f2937 140%)`,
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2 pr-20 text-[11px] font-medium text-white/85">
+            {columna ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2 py-0.5 text-white">
+                <span
+                  className="h-2 w-2 rounded-full bg-white"
+                  aria-hidden="true"
                 />
-                {tituloFoco && titulo !== tarjeta.titulo ? (
-                  <p className="px-1.5 text-[10px] text-tinta-suave">
-                    Se guarda al salir del campo (Enter).
-                  </p>
-                ) : null}
-              </>
-            )}
+                {columna.titulo}
+              </span>
+            ) : null}
+            <span>Creada {fechaHoraCorta(tarjeta.creadoEn)}</span>
+            {tarjeta.fechaCompletada ? (
+              <span>· Completada {fechaHoraCorta(tarjeta.fechaCompletada)}</span>
+            ) : null}
+            {tarjeta.archivada ? (
+              <span className="rounded-full bg-white/20 px-2 py-0.5">Archivada</span>
+            ) : null}
+            {soloLectura ? (
+              <span className="rounded-full bg-white/20 px-2 py-0.5">
+                {puedeComentar ? "Solo lectura · puedes comentar" : "Solo lectura"}
+              </span>
+            ) : null}
           </div>
+
+          {soloLectura ? (
+            <h2
+              id="detalle-titulo"
+              className="mt-2 break-words pr-10 text-lg font-semibold leading-snug text-white sm:text-xl"
+            >
+              {tarjeta.titulo}
+            </h2>
+          ) : (
+            <>
+              <label htmlFor="detalle-titulo" className="sr-only">
+                Título de la tarjeta
+              </label>
+              <input
+                id="detalle-titulo"
+                type="text"
+                value={titulo}
+                maxLength={200}
+                onChange={(e) => setTitulo(e.target.value)}
+                onFocus={() => setTituloFoco(true)}
+                onBlur={() => {
+                  setTituloFoco(false);
+                  guardarTitulo();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    (e.target as HTMLInputElement).blur();
+                  }
+                }}
+                className="mt-1.5 w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-semibold leading-snug text-white placeholder-white/60 hover:border-white/30 focus:border-white/60 focus:bg-white/15 focus:outline-none sm:text-xl"
+              />
+              {tituloFoco && titulo !== tarjeta.titulo ? (
+                <p className="px-2 text-[10px] text-white/75">
+                  Se guarda al salir del campo (Enter).
+                </p>
+              ) : null}
+            </>
+          )}
 
           <button
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar detalle de la tarjeta (Esc)"
-            className="rounded-lg border border-borde px-2.5 py-1.5 text-[11px] font-medium text-tinta-suave transition hover:border-borde-fuerte hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-acento"
+            className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-lg leading-none text-white transition hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-5 sm:top-5"
           >
-            Cerrar (Esc)
+            ✕
           </button>
         </div>
 
-        <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_270px]">
+        <div className="grid gap-6 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_320px]">
           {/* Columna principal */}
-          <div className="min-w-0 space-y-5">
+          <div className="min-w-0 space-y-6">
+            {/* Acciones rápidas */}
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="toolbar"
+              aria-label="Acciones de la tarjeta"
+            >
+              <AccionRapida
+                icono="📎"
+                etiqueta="Añadir"
+                onClick={() => irA(adjuntosRef)}
+              />
+              <AccionRapida
+                icono="🏷"
+                etiqueta="Etiquetas"
+                onClick={() =>
+                  irA(etiquetasRef, () => {
+                    if (!soloLectura) setNuevaEtiquetaNombre("");
+                  })
+                }
+              />
+              <AccionRapida icono="📅" etiqueta="Fechas" onClick={() => irA(fechasRef)} />
+              <AccionRapida
+                icono="☑"
+                etiqueta="Checklist"
+                onClick={() =>
+                  irA(checklistRef, () => {
+                    if (!soloLectura) setMostrarChecklist(true);
+                  })
+                }
+              />
+              <AccionRapida
+                icono="👤"
+                etiqueta="Miembros"
+                onClick={() => irA(miembrosRef)}
+              />
+            </div>
+
             {/* Descripción */}
             <section aria-labelledby="detalle-desc-titulo">
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
@@ -615,7 +704,11 @@ export function TarjetaDetalle({
             </section>
 
             {/* Checklist */}
-            <section aria-labelledby="detalle-checklist-titulo">
+            <section
+              ref={checklistRef}
+              aria-labelledby="detalle-checklist-titulo"
+              className="scroll-mt-4"
+            >
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -777,7 +870,11 @@ export function TarjetaDetalle({
             </section>
 
             {/* Adjuntos */}
-            <section aria-labelledby="detalle-adjuntos-titulo">
+            <section
+              ref={adjuntosRef}
+              aria-labelledby="detalle-adjuntos-titulo"
+              className="scroll-mt-4"
+            >
               <h3
                 id="detalle-adjuntos-titulo"
                 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
@@ -868,219 +965,8 @@ export function TarjetaDetalle({
               )}
             </section>
 
-            {/* Comentarios */}
-            <section aria-labelledby="detalle-comentarios-titulo">
-              <h3
-                id="detalle-comentarios-titulo"
-                className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
-              >
-                Comentarios ({tarjeta.comentarios.length})
-              </h3>
-              {tarjeta.comentarios.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-borde px-3 py-2 text-[11px] text-tinta-suave">
-                  Sin comentarios todavía.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {tarjeta.comentarios.map((c) => {
-                    const mio = !!usuarioActualId && c.autorId === usuarioActualId;
-                    const reaccione = !!usuarioActualId && c.reacciones.includes(usuarioActualId);
-                    const editando = editandoComentarioId === c.id;
-                    return (
-                      <li key={c.id} className="rounded-xl border border-borde bg-fondo p-2.5">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-acento/15 text-[9px] font-bold text-acento"
-                            aria-hidden="true"
-                          >
-                            {iniciales(c.autorNombre)}
-                          </span>
-                          <span className="text-xs font-semibold text-tinta">
-                            {c.autorNombre}
-                          </span>
-                          <span className="text-[10px] text-tinta-suave">
-                            {fechaHoraCorta(c.creadoEn)}
-                            {c.editadoEn ? " · editado" : ""}
-                          </span>
-                        </div>
-
-                        {editando ? (
-                          <div className="mt-2 space-y-1.5">
-                            <textarea
-                              value={textoEdicion}
-                              onChange={(e) => setTextoEdicion(e.target.value)}
-                              rows={2}
-                              maxLength={2000}
-                              aria-label="Editar comentario"
-                              className={claseInput}
-                            />
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  const texto = textoEdicion.trim();
-                                  if (!texto) return;
-                                  const ok = await onEditarComentario?.(c.id, texto);
-                                  if (ok) setEditandoComentarioId(null);
-                                }}
-                                className="rounded-lg bg-acento px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-acento-hover"
-                              >
-                                Guardar
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditandoComentarioId(null)}
-                                className="rounded-lg px-2 py-1 text-[11px] text-tinta-suave hover:bg-tinta/10"
-                              >
-                                Cancelar
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="mt-1.5 pl-1">
-                            <MarkdownLite texto={c.texto} />
-                          </div>
-                        )}
-
-                        {!editando && (
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            {(!soloLectura || puedeComentar) && onReaccionar && (
-                              <button
-                                type="button"
-                                onClick={() => void onReaccionar(c.id)}
-                                aria-pressed={reaccione}
-                                aria-label={`${reaccione ? "Quitar" : "Agregar"} reacción 👍 a comentario de ${c.autorNombre}`}
-                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
-                                  reaccione
-                                    ? "border-acento/50 bg-acento/10 text-acento"
-                                    : "border-borde text-tinta-suave hover:border-borde-fuerte"
-                                }`}
-                              >
-                                👍 <span>{c.reacciones.length}</span>
-                              </button>
-                            )}
-                            {(!soloLectura || puedeComentar) && mio && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditandoComentarioId(c.id);
-                                    setTextoEdicion(c.texto);
-                                  }}
-                                  className="rounded px-1.5 py-0.5 text-[10px] text-tinta-suave hover:bg-tinta/10 hover:text-tinta"
-                                >
-                                  Editar
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (window.confirm("¿Eliminar este comentario?")) {
-                                      void onEliminarComentario?.(c.id);
-                                    }
-                                  }}
-                                  className="rounded px-1.5 py-0.5 text-[10px] text-tinta-suave hover:bg-red-500/10 hover:text-red-700"
-                                >
-                                  Eliminar
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-
-              {(!soloLectura || puedeComentar) && onAgregarComentario && (
-                <div className="mt-2 space-y-1.5">
-                  <label htmlFor="nuevo-comentario" className="sr-only">
-                    Escribir un comentario
-                  </label>
-                  <textarea
-                    id="nuevo-comentario"
-                    value={comentario}
-                    onChange={(e) => {
-                      setComentario(e.target.value);
-                      detectarMencion(e.target.value, e.target.selectionStart);
-                    }}
-                    onKeyDown={(e) => {
-                      if (menciones) {
-                        if (e.key === "ArrowDown") {
-                          e.preventDefault();
-                          setMencionIndice((i) => (i + 1) % menciones.items.length);
-                          return;
-                        }
-                        if (e.key === "ArrowUp") {
-                          e.preventDefault();
-                          setMencionIndice(
-                            (i) => (i - 1 + menciones.items.length) % menciones.items.length
-                          );
-                          return;
-                        }
-                        if (e.key === "Enter" || e.key === "Tab") {
-                          e.preventDefault();
-                          insertarMencion(menciones.items[mencionIndice]?.nombre || "");
-                          return;
-                        }
-                        if (e.key === "Escape") {
-                          setMenciones(null);
-                          return;
-                        }
-                      }
-                      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                        e.preventDefault();
-                        void enviarComentario();
-                      }
-                    }}
-                    rows={2}
-                    maxLength={2000}
-                    placeholder="Escribe un comentario… (**negrita**, `código`, - lista, @mención). Ctrl+Enter para enviar."
-                    className={claseInput}
-                  />
-                  {menciones && (
-                    <ul
-                      className="flex flex-wrap gap-1"
-                      role="listbox"
-                      aria-label="Personas para mencionar"
-                    >
-                      {menciones.items.map((m, i) => (
-                        <li key={m.id} role="option" aria-selected={i === mencionIndice}>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              insertarMencion(m.nombre);
-                            }}
-                            className={`rounded-full border px-2 py-0.5 text-[11px] transition ${
-                              i === mencionIndice
-                                ? "border-acento bg-acento/10 text-acento"
-                                : "border-borde text-tinta-suave hover:border-borde-fuerte"
-                            }`}
-                          >
-                            @{m.nombre}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => void enviarComentario()}
-                    disabled={!comentario.trim() || enviandoComentario}
-                    className="rounded-lg bg-acento px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-acento-hover disabled:opacity-40"
-                  >
-                    {enviandoComentario ? "Publicando…" : "Comentar"}
-                  </button>
-                </div>
-              )}
-            </section>
-          </div>
-
-          {/* Panel lateral */}
-          <aside className="space-y-4">
             {/* Etiquetas */}
-            <section aria-labelledby="detalle-etiquetas-titulo">
+            <section aria-labelledby="detalle-etiquetas-titulo" className="scroll-mt-4">
               <h3
                 id="detalle-etiquetas-titulo"
                 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
@@ -1176,7 +1062,11 @@ export function TarjetaDetalle({
             </section>
 
             {/* Fechas */}
-            <section aria-labelledby="detalle-fechas-titulo" className="space-y-2">
+            <section
+              ref={fechasRef}
+              aria-labelledby="detalle-fechas-titulo"
+              className="scroll-mt-4 space-y-2"
+            >
               <h3
                 id="detalle-fechas-titulo"
                 className="text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
@@ -1184,18 +1074,18 @@ export function TarjetaDetalle({
                 Fechas
               </h3>
               {soloLectura ? (
-                <dl className="space-y-1 text-[11px] text-tinta">
-                  <div className="flex justify-between gap-2">
+                <dl className="grid grid-cols-2 gap-2 text-[11px] text-tinta">
+                  <div className="rounded-lg border border-borde bg-fondo px-2.5 py-1.5">
                     <dt className="text-tinta-suave">Inicio</dt>
                     <dd>{tarjeta.fechaInicio ? fechaCortaTablero(tarjeta.fechaInicio) : "—"}</dd>
                   </div>
-                  <div className="flex justify-between gap-2">
+                  <div className="rounded-lg border border-borde bg-fondo px-2.5 py-1.5">
                     <dt className="text-tinta-suave">Vencimiento</dt>
                     <dd>{tarjeta.fechaVence ? fechaCortaTablero(tarjeta.fechaVence) : "—"}</dd>
                   </div>
                 </dl>
               ) : (
-                <>
+                <div className="grid gap-2 sm:grid-cols-2">
                   <label className="block text-[11px] text-tinta-suave">
                     Inicio
                     <input
@@ -1218,79 +1108,368 @@ export function TarjetaDetalle({
                       className={`${claseInput} mt-1`}
                     />
                   </label>
-                </>
+                </div>
               )}
             </section>
 
-            {/* Hito macro vinculado */}
-            <section aria-labelledby="detalle-hito-titulo">
-              <h3
-                id="detalle-hito-titulo"
-                className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
-              >
-                Hito macro del proyecto
-              </h3>
-              {soloLectura ? (
-                <p className="text-[11px] text-tinta">
-                  {hitosMacro.find((h) => h.id === tarjeta.hitoMacroId)?.titulo || "Sin vínculo"}
-                </p>
-              ) : (
-                <select
-                  value={tarjeta.hitoMacroId || ""}
-                  onChange={(e) =>
-                    void onActualizar?.({ hitoMacroId: e.target.value || null })
-                  }
-                  aria-label="Hito macro vinculado"
-                  className={claseInput}
-                >
-                  <option value="">Sin vínculo</option>
-                  {hitosMacro.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.titulo}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </section>
-
-            {/* Columna (mover) */}
-            {!soloLectura && onMover && (
-              <section aria-labelledby="detalle-columna-titulo">
+            {/* Miembros y vínculo con el proyecto */}
+            <section
+              ref={miembrosRef}
+              aria-labelledby="detalle-miembros-titulo"
+              className="scroll-mt-4 space-y-3"
+            >
+              <div>
                 <h3
-                  id="detalle-columna-titulo"
+                  id="detalle-miembros-titulo"
                   className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
                 >
-                  Columna
+                  Miembros
                 </h3>
-                <select
-                  value={tarjeta.columnaId}
+                <div className="flex flex-wrap items-center gap-2">
+                  {tarjeta.asignadoA ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-fondo py-0.5 pl-0.5 pr-2.5 text-[11px] font-medium text-tinta">
+                      <span
+                        className="flex h-5 w-5 items-center justify-center rounded-full bg-acento/15 text-[9px] font-bold text-acento"
+                        aria-hidden="true"
+                      >
+                        {iniciales(nombreAsignado || "Yo")}
+                      </span>
+                      {nombreAsignado || "Yo"}
+                      {usuarioActualId && tarjeta.asignadoA === usuarioActualId ? " (tú)" : ""}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-tinta-suave">Sin asignar.</span>
+                  )}
+                </div>
+                <p className="mt-1 text-[10px] text-tinta-suave">
+                  {soloLectura
+                    ? "Tarjeta del tablero personal del colaborador."
+                    : "Esta tarjeta vive en tu tablero personal: solo tú la ves y la organizas."}
+                </p>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div>
+                  <h4
+                    id="detalle-hito-titulo"
+                    className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
+                  >
+                    Hito macro del proyecto
+                  </h4>
+                  {soloLectura ? (
+                    <p className="text-[11px] text-tinta">
+                      {hitoVinculado?.titulo || "Sin vínculo"}
+                    </p>
+                  ) : (
+                    <select
+                      value={tarjeta.hitoMacroId || ""}
+                      onChange={(e) =>
+                        void onActualizar?.({ hitoMacroId: e.target.value || null })
+                      }
+                      aria-label="Hito macro vinculado"
+                      className={claseInput}
+                    >
+                      <option value="">Sin vínculo</option>
+                      {hitosMacro.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.titulo}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                {!soloLectura && onMover && (
+                  <div>
+                    <h4
+                      id="detalle-columna-titulo"
+                      className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
+                    >
+                      Columna
+                    </h4>
+                    <select
+                      value={tarjeta.columnaId}
+                      onChange={(e) => {
+                        if (e.target.value !== tarjeta.columnaId) void onMover(e.target.value);
+                      }}
+                      aria-label="Mover tarjeta a otra columna"
+                      className={claseInput}
+                    >
+                      {columnas.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.titulo}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {!soloLectura && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-borde pt-3">
+                  {onActualizar && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void onActualizar({ archivada: !tarjeta.archivada })
+                      }
+                      className="rounded-lg border border-borde px-3 py-1.5 text-[11px] font-medium text-tinta-suave transition hover:border-borde-fuerte hover:text-tinta"
+                    >
+                      {tarjeta.archivada ? "Restaurar tarjeta" : "Archivar tarjeta"}
+                    </button>
+                  )}
+                  {onEliminar && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `¿Eliminar la tarjeta «${tarjeta.titulo}»? Esta acción no se puede deshacer.`
+                          )
+                        ) {
+                          void onEliminar();
+                        }
+                      }}
+                      className="rounded-lg border border-red-500/40 px-3 py-1.5 text-[11px] font-medium text-red-700 transition hover:bg-red-500/10"
+                    >
+                      Eliminar tarjeta
+                    </button>
+                  )}
+                  <span className="text-[10px] text-tinta-suave">
+                    Atajos: c = checklist · l = etiquetas · Esc = cerrar
+                  </span>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Panel lateral: Comentarios y Actividad */}
+          <aside
+            aria-labelledby="detalle-comentarios-titulo"
+            className="min-w-0 space-y-4 rounded-2xl border border-borde bg-fondo/60 p-3 md:sticky md:top-4 md:self-start"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3
+                id="detalle-comentarios-titulo"
+                className="text-[11px] font-semibold uppercase tracking-wide text-tinta"
+              >
+                💬 Comentarios y Actividad
+              </h3>
+              <span className="rounded-full bg-tinta/10 px-2 py-0.5 text-[10px] font-semibold text-tinta-suave">
+                {tarjeta.comentarios.length}
+              </span>
+            </div>
+
+            {puedeEscribirComentario && (
+              <div className="space-y-1.5">
+                <label htmlFor="nuevo-comentario" className="sr-only">
+                  Escribir un comentario
+                </label>
+                <textarea
+                  id="nuevo-comentario"
+                  value={comentario}
                   onChange={(e) => {
-                    if (e.target.value !== tarjeta.columnaId) void onMover(e.target.value);
+                    setComentario(e.target.value);
+                    detectarMencion(e.target.value, e.target.selectionStart);
                   }}
-                  aria-label="Mover tarjeta a otra columna"
+                  onKeyDown={(e) => {
+                    if (menciones) {
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setMencionIndice((i) => (i + 1) % menciones.items.length);
+                        return;
+                      }
+                      if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        setMencionIndice(
+                          (i) => (i - 1 + menciones.items.length) % menciones.items.length
+                        );
+                        return;
+                      }
+                      if (e.key === "Enter" || e.key === "Tab") {
+                        e.preventDefault();
+                        insertarMencion(menciones.items[mencionIndice]?.nombre || "");
+                        return;
+                      }
+                      if (e.key === "Escape") {
+                        setMenciones(null);
+                        return;
+                      }
+                    }
+                    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                      e.preventDefault();
+                      void enviarComentario();
+                    }
+                  }}
+                  rows={3}
+                  maxLength={2000}
+                  placeholder="Escribe un comentario… (**negrita**, `código`, - lista, @mención). Ctrl+Enter para enviar."
                   className={claseInput}
+                />
+                {menciones && (
+                  <ul
+                    className="flex flex-wrap gap-1"
+                    role="listbox"
+                    aria-label="Personas para mencionar"
+                  >
+                    {menciones.items.map((m, i) => (
+                      <li key={m.id} role="option" aria-selected={i === mencionIndice}>
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            insertarMencion(m.nombre);
+                          }}
+                          className={`rounded-full border px-2 py-0.5 text-[11px] transition ${
+                            i === mencionIndice
+                              ? "border-acento bg-acento/10 text-acento"
+                              : "border-borde text-tinta-suave hover:border-borde-fuerte"
+                          }`}
+                        >
+                          @{m.nombre}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void enviarComentario()}
+                  disabled={!comentario.trim() || enviandoComentario}
+                  className="rounded-lg bg-acento px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-acento-hover disabled:opacity-40"
                 >
-                  {columnas.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.titulo}
-                    </option>
-                  ))}
-                </select>
-              </section>
+                  {enviandoComentario ? "Publicando…" : "Comentar"}
+                </button>
+              </div>
             )}
 
-            {/* Actividad */}
-            <section aria-labelledby="detalle-actividad-titulo">
-              <h3
+            {tarjeta.comentarios.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-borde px-3 py-2 text-[11px] text-tinta-suave">
+                Sin comentarios todavía.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {tarjeta.comentarios.map((c) => {
+                  const mio = !!usuarioActualId && c.autorId === usuarioActualId;
+                  const reaccione = !!usuarioActualId && c.reacciones.includes(usuarioActualId);
+                  const editando = editandoComentarioId === c.id;
+                  return (
+                    <li key={c.id} className="rounded-xl border border-borde bg-superficie p-2.5">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-acento/15 text-[9px] font-bold text-acento"
+                          aria-hidden="true"
+                        >
+                          {iniciales(c.autorNombre)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-tinta">
+                          {c.autorNombre}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-tinta-suave">
+                          {fechaHoraCorta(c.creadoEn)}
+                          {c.editadoEn ? " · editado" : ""}
+                        </span>
+                      </div>
+
+                      {editando ? (
+                        <div className="mt-2 space-y-1.5">
+                          <textarea
+                            value={textoEdicion}
+                            onChange={(e) => setTextoEdicion(e.target.value)}
+                            rows={2}
+                            maxLength={2000}
+                            aria-label="Editar comentario"
+                            className={claseInput}
+                          />
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const texto = textoEdicion.trim();
+                                if (!texto) return;
+                                const ok = await onEditarComentario?.(c.id, texto);
+                                if (ok) setEditandoComentarioId(null);
+                              }}
+                              className="rounded-lg bg-acento px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-acento-hover"
+                            >
+                              Guardar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditandoComentarioId(null)}
+                              className="rounded-lg px-2 py-1 text-[11px] text-tinta-suave hover:bg-tinta/10"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-1.5 pl-1">
+                          <MarkdownLite texto={c.texto} />
+                        </div>
+                      )}
+
+                      {!editando && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          {(!soloLectura || puedeComentar) && onReaccionar && (
+                            <button
+                              type="button"
+                              onClick={() => void onReaccionar(c.id)}
+                              aria-pressed={reaccione}
+                              aria-label={`${reaccione ? "Quitar" : "Agregar"} reacción 👍 a comentario de ${c.autorNombre}`}
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
+                                reaccione
+                                  ? "border-acento/50 bg-acento/10 text-acento"
+                                  : "border-borde text-tinta-suave hover:border-borde-fuerte"
+                              }`}
+                            >
+                              👍 <span>{c.reacciones.length}</span>
+                            </button>
+                          )}
+                          {(!soloLectura || puedeComentar) && mio && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditandoComentarioId(c.id);
+                                  setTextoEdicion(c.texto);
+                                }}
+                                className="rounded px-1.5 py-0.5 text-[10px] text-tinta-suave hover:bg-tinta/10 hover:text-tinta"
+                              >
+                                Editar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm("¿Eliminar este comentario?")) {
+                                    void onEliminarComentario?.(c.id);
+                                  }
+                                }}
+                                className="rounded px-1.5 py-0.5 text-[10px] text-tinta-suave hover:bg-red-500/10 hover:text-red-700"
+                              >
+                                Eliminar
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            <div className="border-t border-borde pt-3">
+              <h4
                 id="detalle-actividad-titulo"
                 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
               >
                 Actividad
-              </h3>
+              </h4>
               {actividadReciente.length === 0 ? (
                 <p className="text-[11px] text-tinta-suave">Sin actividad registrada.</p>
               ) : (
-                <ol className="space-y-1.5">
+                <ol className="space-y-2">
                   {actividadReciente.map((a) => (
                     <li key={a.id} className="flex gap-2 text-[11px] leading-snug">
                       <span
@@ -1298,7 +1477,7 @@ export function TarjetaDetalle({
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <p className="text-tinta break-words">
+                        <p className="break-words text-tinta">
                           <span className="font-medium">{a.usuarioNombre || "Alguien"}:</span>{" "}
                           {a.texto}
                         </p>
@@ -1308,44 +1487,7 @@ export function TarjetaDetalle({
                   ))}
                 </ol>
               )}
-            </section>
-
-            {/* Zona de acciones */}
-            {!soloLectura && (
-              <section className="space-y-1.5 border-t border-borde pt-3">
-                {onActualizar && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void onActualizar({ archivada: !tarjeta.archivada })
-                    }
-                    className="w-full rounded-lg border border-borde px-3 py-2 text-[11px] font-medium text-tinta-suave transition hover:border-borde-fuerte hover:text-tinta"
-                  >
-                    {tarjeta.archivada ? "Restaurar tarjeta" : "Archivar tarjeta"}
-                  </button>
-                )}
-                {onEliminar && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `¿Eliminar la tarjeta «${tarjeta.titulo}»? Esta acción no se puede deshacer.`
-                        )
-                      ) {
-                        void onEliminar();
-                      }
-                    }}
-                    className="w-full rounded-lg border border-red-500/40 px-3 py-2 text-[11px] font-medium text-red-700 transition hover:bg-red-500/10"
-                  >
-                    Eliminar tarjeta
-                  </button>
-                )}
-                <p className="text-[10px] leading-snug text-tinta-suave">
-                  Atajos: c = plegar checklist · l = etiquetas · Esc = cerrar
-                </p>
-              </section>
-            )}
+            </div>
           </aside>
         </div>
       </div>

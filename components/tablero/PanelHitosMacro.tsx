@@ -16,7 +16,6 @@ export interface ProyectoResumenTablero {
 }
 
 interface PanelHitosMacroProps {
-  proyecto?: ProyectoResumenTablero;
   hitosMacro: Hito[];
   tarjetas: TarjetaTablero[];
   abierto: boolean;
@@ -107,7 +106,6 @@ function HitoMacroItem({
 }
 
 export function PanelHitosMacro({
-  proyecto,
   hitosMacro,
   tarjetas,
   abierto,
@@ -149,33 +147,16 @@ export function PanelHitosMacro({
         </button>
       </div>
 
-      {proyecto ? (
-        <div className="mb-3 rounded-xl border border-borde bg-fondo p-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-tinta-suave">
-            Proyecto
-          </p>
-          <p className="mt-0.5 text-xs font-semibold text-tinta break-words">
-            {proyecto.nombre}
-          </p>
-          {proyecto.cliente ? (
-            <p className="text-[11px] text-tinta-suave">Cliente: {proyecto.cliente}</p>
-          ) : null}
-          {proyecto.descripcion ? (
-            <p className="mt-1 text-[11px] leading-snug text-tinta-suave line-clamp-4 whitespace-pre-line">
-              {proyecto.descripcion}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
       <p className="mb-2 text-[10px] leading-snug text-tinta-suave">
-        Wilson define estos hitos macro. Arrástralos a una columna (o pulsa «Crear tarjeta
-        vinculada») para trabajar sobre ellos en tu tablero sin modificar el hito original.
+        Referencia de lo que se va a realizar. Arrastra un hito a una columna (o pulsa
+        «Crear tarjeta vinculada») para trabajar sobre él en tu tablero sin modificar el
+        hito original.
       </p>
 
       {hitosMacro.length === 0 ? (
         <p className="rounded-xl border border-dashed border-borde px-3 py-4 text-center text-[11px] text-tinta-suave">
-          Wilson aún no ha definido hitos macro en este proyecto.
+          Todavía no hay hitos definidos en este proyecto. Puedes organizar tu trabajo
+          libremente con tus propias tarjetas.
         </p>
       ) : (
         <ul className="space-y-2 max-h-[calc(100vh-380px)] overflow-y-auto pr-0.5">

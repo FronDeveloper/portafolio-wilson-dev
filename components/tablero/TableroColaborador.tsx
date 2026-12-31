@@ -94,6 +94,13 @@ const VENCIMIENTOS_VACIOS: Record<FiltroVencimiento, number> = {
   sin_fecha: 0,
 };
 
+const ESTADO_PROYECTO_LABEL: Record<string, string> = {
+  en_progreso: "En progreso",
+  en_revision: "En revisión",
+  pausado: "Pausado",
+  entregado: "Entregado",
+};
+
 export function TableroColaborador({
   proyectos,
   usuario,
@@ -229,7 +236,6 @@ export function TableroColaborador({
     [etiquetas]
   );
   const hitosPorId = useMemo(() => new Map(hitosMacro.map((h) => [h.id, h])), [hitosMacro]);
-  const usuariosPorId = useMemo(() => new Map(usuarios.map((u) => [u.id, u])), [usuarios]);
 
   const tarjetasActivas = useMemo(() => tarjetas.filter((t) => !t.archivada), [tarjetas]);
 
@@ -502,9 +508,23 @@ export function TableroColaborador({
         onToast("Primero crea una columna en tu tablero.");
         return;
       }
-      void crearDesdeHito(hito.id, colId);
+      // Si había filtros activos la tarjeta nueva podría quedar oculta.
+      limpiarFiltros();
+      setVista("tablero");
+      const columna = columnasOrdenadas.find((c) => c.id === colId);
+      void crearDesdeHito(hito.id, colId).then((ok) => {
+        if (ok && columna) {
+          onToast(`Tarjeta creada en «${columna.titulo}»`);
+        }
+      });
     },
-    [columnaEnfocadaId, columnasOrdenadas, crearDesdeHito, onToast]
+    [
+      columnaEnfocadaId,
+      columnasOrdenadas,
+      crearDesdeHito,
+      limpiarFiltros,
+      onToast,
+    ]
   );
 
   const dnd = useTableroDnD({
@@ -951,8 +971,9 @@ export function TableroColaborador({
     return (
       <div className="rounded-2xl border border-dashed border-borde px-4 py-12 text-center">
         <p className="text-sm text-tinta-suave">
-          Aún no tienes proyectos asignados. Cuando Wilson te asigne un proyecto, aquí
-          tendrás tu tablero personal para organizar el trabajo.
+          Aún no tienes proyectos asignados. Cuando Wilson te asigne a un proyecto
+          (pestaña «Proyecto» → «Equipo del proyecto»), aquí tendrás tu tablero
+          personal con columnas listas para organizar el trabajo.
         </p>
       </div>
     );
@@ -1050,6 +1071,51 @@ export function TableroColaborador({
         </span>
       </div>
 
+      {proyectoActual ? (
+        <div className="mb-4 rounded-2xl border border-borde bg-superficie/70 p-3.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold text-tinta">📁 {proyectoActual.nombre}</span>
+            {proyectoActual.cliente ? (
+              <span className="text-tinta-suave">· Cliente: {proyectoActual.cliente}</span>
+            ) : null}
+            {proyectoActual.estado ? (
+              <span className="rounded-full bg-acento/10 px-2 py-0.5 text-[10px] font-medium text-acento">
+                {ESTADO_PROYECTO_LABEL[proyectoActual.estado] || proyectoActual.estado}
+              </span>
+            ) : null}
+            {proyectoActual.fechaEntrega ? (
+              <span className="text-tinta-suave">
+                · Entrega estimada: {fechaCortaTablero(proyectoActual.fechaEntrega)}
+              </span>
+            ) : null}
+          </div>
+          {proyectoActual.descripcion ? (
+            <p className="mt-1.5 whitespace-pre-line leading-relaxed text-tinta-suave">
+              {proyectoActual.descripcion}
+            </p>
+          ) : (
+            <p className="mt-1.5 italic text-tinta-suave">
+              Wilson aún no agregó la descripción de este proyecto.
+            </p>
+          )}
+          {hitosMacro.length > 0 ? (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-[11px] font-medium text-acento">
+                Ver hitos del proyecto ({hitosMacro.length})
+              </summary>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[11px] leading-snug text-tinta-suave">
+                {hitosMacro.map((h) => (
+                  <li key={h.id}>
+                    <span className="font-medium text-tinta">{h.titulo}</span>
+                    {h.descripcion ? ` — ${h.descripcion}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+
       {cargando ? (
         <div className="flex flex-col gap-3 lg:flex-row" aria-busy="true" aria-live="polite">
           <div className="h-40 w-full shrink-0 animate-pulse rounded-2xl border border-borde bg-superficie/60 lg:w-72" />
@@ -1116,7 +1182,6 @@ export function TableroColaborador({
           >
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
               <PanelHitosMacro
-                proyecto={proyectoActual}
                 hitosMacro={hitosMacro}
                 tarjetas={tarjetasActivas}
                 abierto={panelHitosAbierto}
@@ -1132,8 +1197,6 @@ export function TableroColaborador({
                   hayFiltros={hayFiltros}
                   arrastrable={!hayFiltros}
                   etiquetasPorId={etiquetasPorId}
-                  hitosPorId={hitosPorId}
-                  usuariosPorId={usuariosPorId}
                   columnaDestacadaId={dnd.columnaDestacadaId}
                   composerSignal={composerSignal}
                   onAbrirTarjeta={setTarjetaAbiertaId}
@@ -1150,7 +1213,6 @@ export function TableroColaborador({
                   columnas={columnasOrdenadas}
                   tarjetasPorColumna={tarjetasPorColumna}
                   etiquetasPorId={etiquetasPorId}
-                  hitosPorId={hitosPorId}
                   hayFiltros={hayFiltros}
                   onAbrirTarjeta={setTarjetaAbiertaId}
                 />

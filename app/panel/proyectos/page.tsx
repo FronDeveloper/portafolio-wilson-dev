@@ -211,9 +211,6 @@ export default function PanelProyectosPage() {
         setRol(rolNuevo);
         setYo(data.yo || null);
         setUsuarios(Array.isArray(data.usuarios) ? data.usuarios : []);
-        if (rolNuevo === "colaborador" && !tabTocadaRef.current) {
-          setTab((actual) => (actual === "proyectos" ? "mi-tablero" : actual));
-        }
       } else {
         setErrorCarga(data?.error || "No se pudieron cargar los proyectos.");
       }
@@ -341,6 +338,19 @@ export default function PanelProyectosPage() {
     titulo: string
   ): Promise<boolean> => {
     try {
+      // Si Wilson crea la tarjeta y el proyecto tiene un único colaborador
+      // asignado, se le asigna automáticamente para que le aparezca también en
+      // «Mis tareas». Con varios colaboradores queda sin asignar para elegir.
+      let asignadoA = "";
+      if (esOwner) {
+        const proyecto = proyectos.find((p) => p.id === proyectoId);
+        const idsEquipo = (proyecto?.miembroIds || []).filter((id) =>
+          usuarios.some((u) => u.id === id && u.rol === "colaborador" && u.activo)
+        );
+        if (idsEquipo.length === 1) asignadoA = idsEquipo[0];
+      } else {
+        asignadoA = miId || "";
+      }
       const res = await fetch("/api/panel/proyectos/hitos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -351,7 +361,7 @@ export default function PanelProyectosPage() {
           estado,
           fecha: "",
           checklist: [],
-          asignadoA: esOwner ? "" : miId || "",
+          asignadoA,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -582,17 +592,18 @@ export default function PanelProyectosPage() {
           role="tablist"
           aria-label="Secciones del portal"
         >
-          {(
-            [
-              { id: "proyectos" as const, label: "🗂 Proyectos" },
-              { id: "tablero" as const, label: "📋 Tablero (hitos)" },
-              ...(esOwner
-                ? [
-                    { id: "seguimiento" as const, label: "👁 Seguimiento" },
-                    { id: "cobros" as const, label: "🏦 Datos de cobro" },
-                  ]
-                : [{ id: "mi-tablero" as const, label: "🧩 Mi tablero" }]),
-            ]
+          {(esOwner
+            ? [
+                { id: "proyectos" as const, label: "🗂 Proyectos" },
+                { id: "tablero" as const, label: "📋 Tablero (hitos)" },
+                { id: "seguimiento" as const, label: "👁 Seguimiento" },
+                { id: "cobros" as const, label: "🏦 Datos de cobro" },
+              ]
+            : [
+                { id: "proyectos" as const, label: "📁 Proyecto" },
+                { id: "mi-tablero" as const, label: "🧩 Mi tablero" },
+                { id: "tablero" as const, label: "📋 Tablero (hitos)" },
+              ]
           ).map((t) => (
             <button
               key={t.id}
@@ -724,8 +735,8 @@ function Proyectos({
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="text-tinta-suave text-xs">
           {esOwner
-            ? "Comparte el enlace de cada proyecto con tu cliente: ve avances, hitos, pagos y aprueba las etapas completadas sin crear cuenta."
-            : "Proyectos asignados a ti por Wilson. Mueve los hitos en la pestaña Tablero."}
+            ? "Comparte el enlace de cada proyecto con tu cliente: ve avances, hitos, pagos y aprueba las etapas completadas sin crear cuenta. Asigna aquí a los colaboradores que trabajan en cada proyecto."
+            : "Información completa de los proyectos que Wilson te asignó: objetivo, lo que pide el cliente, hitos y documentos. Organiza tu trabajo en «Mi tablero»."}
         </p>
         {esOwner && (
           <button
@@ -739,10 +750,11 @@ function Proyectos({
 
       {creando && (
         <NuevoProyecto
-          onCreado={async () => {
+          usuarios={usuarios}
+          onCreado={async (aviso) => {
             setCreando(false);
             await onRecargar();
-            onToast("✅ Proyecto creado · copia el enlace para tu cliente");
+            onToast(aviso || "✅ Proyecto creado · copia el enlace para tu cliente");
           }}
           onToast={onToast}
         />
@@ -766,8 +778,8 @@ function Proyectos({
         <div className="text-center py-16">
           <p className="text-tinta-suave text-sm">
             {esOwner
-              ? "Aún no hay proyectos. Crea el primero y comparte el enlace con tu cliente."
-              : "Aún no tienes proyectos asignados. Wilson te asignará los proyectos desde aquí."}
+              ? "Aún no hay proyectos. Crea el primero, asigna a tu colaborador y comparte el enlace con tu cliente."
+              : "Aún no tienes proyectos asignados. Cuando Wilson te asigne a un proyecto verás aquí su objetivo, lo que pide el cliente, sus hitos y documentos. Si ya te invitó, pídele que marque tu nombre en «Equipo del proyecto» y pulse «Guardar equipo»."}
           </p>
         </div>
       )}
@@ -795,10 +807,12 @@ function Proyectos({
 // ── Nuevo proyecto ───────────────────────────────────────────────────────────
 
 function NuevoProyecto({
+  usuarios,
   onCreado,
   onToast,
 }: {
-  onCreado: () => Promise<void>;
+  usuarios: UsuarioPanel[];
+  onCreado: (aviso?: string) => Promise<void>;
   onToast: (msg: string) => void;
 }) {
   const [form, setForm] = useState({
@@ -812,7 +826,9 @@ function NuevoProyecto({
     valorTotal: "",
     moneda: "COP",
   });
+  const [miembroIds, setMiembroIds] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
+  const colaboradores = usuarios.filter((u) => u.rol === "colaborador" && u.activo);
 
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -825,9 +841,11 @@ function NuevoProyecto({
         body: JSON.stringify({
           ...form,
           valorTotal: Number(form.valorTotal) || 0,
+          miembroIds,
         }),
       });
       if (res.ok) {
+        const asignados = colaboradores.filter((u) => miembroIds.includes(u.id));
         setForm({
           cliente: "",
           nombre: "",
@@ -839,7 +857,14 @@ function NuevoProyecto({
           valorTotal: "",
           moneda: "COP",
         });
-        await onCreado();
+        setMiembroIds([]);
+        await onCreado(
+          asignados.length
+            ? `✅ Proyecto creado y asignado a ${asignados
+                .map((u) => u.nombre || u.email)
+                .join(", ")} · copia el enlace para tu cliente`
+            : "✅ Proyecto creado · copia el enlace para tu cliente"
+        );
       } else {
         const data = await res.json().catch(() => null);
         onToast(data?.error || "No se pudo crear el proyecto.");
@@ -965,10 +990,60 @@ function NuevoProyecto({
           maxLength={3000}
           value={form.descripcion}
           onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
-          placeholder="Qué estás construyendo y qué verá el cliente en su portal…"
+          placeholder="Objetivo del proyecto y qué pide el cliente (lo verán el cliente y los colaboradores asignados)…"
           className={inputClass}
         />
       </label>
+
+      <fieldset className="rounded-xl border border-borde bg-fondo/60 p-3">
+        <legend className="px-1 text-tinta text-xs font-semibold">
+          👥 Asignar colaboradores al proyecto
+        </legend>
+        <p className="text-tinta-suave text-[11px] leading-relaxed">
+          Los colaboradores marcados verán este proyecto en su pestaña «Proyecto» y
+          tendrán su propio «Mi tablero» para organizar el trabajo. Si aún no existe
+          la cuenta, créala en «Equipo» o después desde la tarjeta del proyecto con
+          «Invitar y asignar».
+        </p>
+        {colaboradores.length === 0 ? (
+          <p className="mt-2 text-amber-700 text-[11px]">
+            Todavía no hay colaboradores activos. Crea la cuenta en la sección
+            «Equipo» (arriba) y luego asígnala aquí o desde la tarjeta del proyecto.
+          </p>
+        ) : (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {colaboradores.map((u) => {
+              const marcado = miembroIds.includes(u.id);
+              return (
+                <label
+                  key={u.id}
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                    marcado
+                      ? "border-acento/60 bg-acento/10 text-tinta"
+                      : "border-borde bg-superficie text-tinta-suave hover:border-borde-fuerte"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={marcado}
+                    onChange={(e) =>
+                      setMiembroIds((prev) =>
+                        e.target.checked
+                          ? [...prev.filter((x) => x !== u.id), u.id]
+                          : prev.filter((x) => x !== u.id)
+                      )
+                    }
+                    className="accent-[#b7a06a]"
+                  />
+                  <span className="font-medium">{u.nombre || u.email}</span>
+                  <span className="text-[10px] text-tinta-suave">{u.email}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
+      </fieldset>
+
       <button
         type="submit"
         disabled={guardando}
@@ -1003,8 +1078,23 @@ function ProyectoCard({
   onRecargar: () => Promise<void>;
   onToast: (msg: string) => void;
 }) {
-  const [abierto, setAbierto] = useState(false);
+  // El colaborador ve la información del proyecto desplegada desde el inicio.
+  const [abierto, setAbierto] = useState(!esOwner);
   const [cambiando, setCambiando] = useState(false);
+  const miembrosAsignados = usuarios.filter(
+    (u) =>
+      (proyecto.miembroIds || []).includes(u.id) &&
+      (u.rol === "colaborador" || u.id === miId)
+  );
+
+  const irAlEquipo = () => {
+    setAbierto(true);
+    window.setTimeout(() => {
+      document
+        .getElementById(`equipo-proyecto-${proyecto.id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+  };
 
   const completados = proyecto.hitos.filter(
     (h) => h.estado === "completado"
@@ -1039,9 +1129,41 @@ function ProyectoCard({
               : ""}
           </p>
           {proyecto.descripcion && (
-            <p className="text-tinta-suave text-[11px] mt-1 line-clamp-2 max-w-xl">
+            <p
+              className={`text-tinta-suave text-[11px] mt-1 max-w-xl ${
+                esOwner ? "line-clamp-2" : "line-clamp-4 whitespace-pre-line leading-relaxed"
+              }`}
+            >
               {proyecto.descripcion}
             </p>
+          )}
+          {esOwner && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-tinta-suave">
+              <span>👥 Equipo:</span>
+              {miembrosAsignados.length > 0 ? (
+                miembrosAsignados.map((u) => (
+                  <span
+                    key={u.id}
+                    className="rounded-full border border-borde bg-fondo px-2 py-0.5 font-medium text-tinta"
+                  >
+                    {u.nombre || u.email}
+                  </span>
+                ))
+              ) : (
+                <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-800">
+                  Sin colaborador asignado
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={irAlEquipo}
+                className="rounded-md border border-acento/40 px-2 py-0.5 font-medium text-acento transition hover:border-acento hover:bg-acento/5"
+              >
+                {miembrosAsignados.length > 0
+                  ? "Editar / invitar equipo"
+                  : "＋ Asignar / invitar colaborador"}
+              </button>
+            </div>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1141,10 +1263,10 @@ function ProyectoCard({
         {abierto
           ? esOwner
             ? "Ocultar equipo, hitos, pagos y documentos"
-            : "Ocultar hitos y documentos"
+            : "Ocultar información, hitos y documentos"
           : esOwner
             ? "Gestionar equipo, hitos, pagos y documentos"
-            : "Ver hitos y documentos"}
+            : "Ver información, hitos y documentos"}
       </button>
 
       {abierto && (
@@ -1153,13 +1275,16 @@ function ProyectoCard({
             <h3 className="text-tinta text-xs font-semibold mb-2">
               Información del proyecto
             </h3>
+            <p className="text-tinta-suave text-[11px] font-semibold uppercase tracking-wide mb-1">
+              Objetivo · lo que pide el cliente
+            </p>
             {proyecto.descripcion ? (
               <p className="text-tinta-suave text-xs leading-relaxed whitespace-pre-line mb-3">
                 {proyecto.descripcion}
               </p>
             ) : (
               <p className="text-tinta-suave text-xs mb-3">
-                Sin descripción todavía. Wilson la agrega al crear el proyecto.
+                Sin descripción todavía. Wilson la agrega al crear o editar el proyecto.
               </p>
             )}
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs">
@@ -1201,12 +1326,14 @@ function ProyectoCard({
             </dl>
           </section>
           {esOwner && (
-            <EquipoProyecto
-              proyecto={proyecto}
-              usuarios={usuarios}
-              onRecargar={onRecargar}
-              onToast={onToast}
-            />
+            <div id={`equipo-proyecto-${proyecto.id}`} className="scroll-mt-6">
+              <EquipoProyecto
+                proyecto={proyecto}
+                usuarios={usuarios}
+                onRecargar={onRecargar}
+                onToast={onToast}
+              />
+            </div>
           )}
           <Hitos
             proyecto={proyecto}
@@ -1249,11 +1376,24 @@ function EquipoProyecto({
   onToast: (msg: string) => void;
 }) {
   const colaboradores = usuarios.filter((u) => u.rol === "colaborador" && u.activo);
+  const claveAsignados = (proyecto.miembroIds || []).join(",");
   const [ids, setIds] = useState<string[]>(proyecto.miembroIds || []);
   const [guardando, setGuardando] = useState(false);
+  const [form, setForm] = useState({ nombre: "", email: "" });
+  const [invitando, setInvitando] = useState(false);
 
-  const guardar = async () => {
-    if (guardando) return;
+  // Sincroniza la selección cuando el proyecto se recarga desde el servidor.
+  useEffect(() => {
+    setIds(proyecto.miembroIds || []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proyecto.id, claveAsignados]);
+
+  const sinCambios =
+    [...ids].sort().join(",") === [...(proyecto.miembroIds || [])].sort().join(",");
+  const asignados = colaboradores.filter((u) => ids.includes(u.id));
+
+  const guardarEquipo = async (nuevosIds: string[], mensaje: string): Promise<boolean> => {
+    if (guardando) return false;
     setGuardando(true);
     try {
       const res = await fetch("/api/panel/proyectos", {
@@ -1271,59 +1411,198 @@ function EquipoProyecto({
           fechaEntrega: proyecto.fechaEntrega,
           valorTotal: proyecto.valorTotal,
           moneda: proyecto.moneda,
-          miembroIds: ids,
+          miembroIds: nuevosIds,
         }),
       });
       if (res.ok) {
+        setIds(nuevosIds);
         await onRecargar();
-        onToast("👥 Equipo actualizado");
-      } else {
-        const data = await res.json().catch(() => null);
-        onToast(data?.error || "No se pudo guardar el equipo.");
+        onToast(mensaje);
+        return true;
       }
+      const data = await res.json().catch(() => null);
+      onToast(data?.error || "No se pudo guardar el equipo.");
+      return false;
     } catch {
       onToast("Error de conexión.");
+      return false;
     } finally {
       setGuardando(false);
     }
   };
 
+  const invitarYAsignar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (invitando || guardando) return;
+    if (!form.nombre.trim() || !form.email.trim()) return;
+    setInvitando(true);
+    try {
+      const res = await fetch("/api/panel/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre: form.nombre.trim(), email: form.email.trim() }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.usuario?.id) {
+        if (res.status === 409) {
+          await onRecargar();
+          onToast(
+            "Esa cuenta ya existe: márcala en la lista de colaboradores y pulsa «Guardar equipo»."
+          );
+        } else {
+          onToast(data?.error || "No se pudo crear el colaborador.");
+        }
+        return;
+      }
+      const nuevoId = String(data.usuario.id);
+      const nuevosIds = ids.includes(nuevoId) ? ids : [...ids, nuevoId];
+      const nombreNuevo = data.usuario.nombre || data.usuario.email;
+      const ok = await guardarEquipo(
+        nuevosIds,
+        data.aviso
+          ? `${data.aviso} La cuenta quedó asignada al proyecto.`
+          : `✅ ${nombreNuevo} invitado y asignado al proyecto`
+      );
+      if (ok) setForm({ nombre: "", email: "" });
+    } catch {
+      onToast("Error de conexión.");
+    } finally {
+      setInvitando(false);
+    }
+  };
+
   return (
-    <div>
-      <h3 className="text-tinta text-xs font-semibold mb-2">Equipo asignado</h3>
+    <section
+      aria-label="Equipo del proyecto"
+      className="rounded-xl border border-borde bg-fondo/60 p-3.5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-tinta text-xs font-semibold">👥 Equipo del proyecto</h3>
+        <span className="text-[11px] text-tinta-suave">
+          {asignados.length > 0
+            ? `${asignados.length} colaborador${asignados.length === 1 ? "" : "es"} asignado${
+                asignados.length === 1 ? "" : "s"
+              }`
+            : "Nadie asignado todavía"}
+        </span>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-tinta-suave">
+        Marca quién trabaja en este proyecto y pulsa «Guardar equipo». El colaborador
+        asignado entra con su correo, ve el objetivo y los hitos en su pestaña
+        «Proyecto» y organiza libremente su trabajo en «Mi tablero». Si aún no tiene
+        cuenta, invítalo aquí mismo.
+      </p>
+
       {colaboradores.length === 0 ? (
-        <p className="text-tinta-suave text-xs">
-          Aún no hay colaboradores. Créalos en la sección «Equipo» arriba.
+        <p className="mt-2 text-amber-700 text-[11px]">
+          Todavía no hay colaboradores activos. Usa el formulario de abajo para crear
+          la cuenta e invitarlo.
         </p>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          {colaboradores.map((u) => (
-            <label key={u.id} className="flex items-center gap-1.5 text-xs text-tinta">
-              <input
-                type="checkbox"
-                checked={ids.includes(u.id)}
-                onChange={(e) =>
-                  setIds((prev) =>
-                    e.target.checked
-                      ? [...prev, u.id]
-                      : prev.filter((x) => x !== u.id)
-                  )
-                }
-                className="accent-[#b7a06a]"
-              />
-              {u.nombre || u.email}
-            </label>
-          ))}
-          <button
-            onClick={guardar}
-            disabled={guardando}
-            className="bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
-          >
-            {guardando ? "Guardando…" : "Guardar equipo"}
-          </button>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {colaboradores.map((u) => {
+            const marcado = ids.includes(u.id);
+            return (
+              <label
+                key={u.id}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                  marcado
+                    ? "border-acento/60 bg-acento/10 text-tinta"
+                    : "border-borde bg-superficie text-tinta-suave hover:border-borde-fuerte"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={marcado}
+                  onChange={(e) =>
+                    setIds((prev) =>
+                      e.target.checked
+                        ? [...prev.filter((x) => x !== u.id), u.id]
+                        : prev.filter((x) => x !== u.id)
+                    )
+                  }
+                  className="accent-[#b7a06a]"
+                />
+                <span className="font-medium">{u.nombre || u.email}</span>
+                <span className="text-[10px] text-tinta-suave">{u.email}</span>
+              </label>
+            );
+          })}
         </div>
       )}
-    </div>
+
+      {colaboradores.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void guardarEquipo(ids, "👥 Equipo del proyecto actualizado")}
+            disabled={guardando || sinCambios}
+            className="bg-acento hover:bg-[#d4c493] disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+          >
+            {guardando ? "Guardando…" : sinCambios ? "Equipo guardado" : "Guardar equipo"}
+          </button>
+          {asignados.length > 0 && (
+            <span className="text-[11px] text-tinta-suave">
+              Asignados: {asignados.map((u) => u.nombre || u.email).join(", ")}
+            </span>
+          )}
+          {!sinCambios && (
+            <span className="text-[11px] font-medium text-amber-700">
+              Hay cambios sin guardar
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="mt-4 border-t border-borde pt-3">
+        <p className="text-tinta text-xs font-semibold">
+          ＋ Invitar nuevo colaborador y asignarlo
+        </p>
+        <p className="mt-0.5 text-[11px] text-tinta-suave">
+          Se crea su cuenta y le llega un correo (válido 72 h) para definir su
+          contraseña. Al terminar queda asignado a este proyecto.
+        </p>
+        <form onSubmit={invitarYAsignar} className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <label className="sr-only" htmlFor={`invitar-nombre-${proyecto.id}`}>
+            Nombre del nuevo colaborador
+          </label>
+          <input
+            id={`invitar-nombre-${proyecto.id}`}
+            required
+            maxLength={120}
+            value={form.nombre}
+            onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+            placeholder="Nombre (ej: Carlos Pérez)"
+            className={inputClass}
+          />
+          <label className="sr-only" htmlFor={`invitar-email-${proyecto.id}`}>
+            Correo del nuevo colaborador
+          </label>
+          <input
+            id={`invitar-email-${proyecto.id}`}
+            required
+            type="email"
+            maxLength={160}
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="Correo de acceso"
+            className={inputClass}
+          />
+          <button
+            type="submit"
+            disabled={
+              invitando ||
+              guardando ||
+              !form.nombre.trim() ||
+              !form.email.trim()
+            }
+            className="border border-acento text-acento hover:bg-acento hover:text-white disabled:opacity-40 text-xs font-semibold px-4 py-2 rounded-lg transition"
+          >
+            {invitando ? "Invitando…" : "Invitar y asignar"}
+          </button>
+        </form>
+      </div>
+    </section>
   );
 }
 
@@ -1995,11 +2274,14 @@ function Tablero({
   onAbrir: (id: string) => void;
 }) {
   const [texto, setTexto] = useState("");
-  const [alcance, setAlcance] = useState(esOwner ? "todos" : "mios");
+  // El colaborador ve por defecto todos los hitos de sus proyectos (incluidos
+  // los que Wilson aún no le asignó); puede filtrar por «Mis tareas».
+  const [alcance, setAlcance] = useState("todos");
   const [proyectoFiltro, setProyectoFiltro] = useState("todos");
   const [soloAtrasados, setSoloAtrasados] = useState(false);
   const [nuevoPorColumna, setNuevoPorColumna] = useState<Record<string, string>>({});
   const [creandoColumna, setCreandoColumna] = useState<string | null>(null);
+  const inputsPorColumna = useRef<Record<string, HTMLInputElement | null>>({});
 
   // Editor de tarjeta (panel lateral)
   const [editando, setEditando] = useState<{ proyecto: Proyecto; hito: Hito } | null>(null);
@@ -2121,7 +2403,19 @@ function Tablero({
     setCreandoColumna(null);
     if (bien) {
       setNuevoPorColumna((prev) => ({ ...prev, [estado]: "" }));
+      // La tarjeta recién creada debe quedar visible: limpia filtros que
+      // pudieran ocultarla (búsqueda, solo atrasados o alcance).
+      setTexto("");
+      setSoloAtrasados(false);
+      if (!esOwner && alcance !== "todos") setAlcance("todos");
     }
+  };
+
+  const enfocarNuevaTarjeta = (estado: EstadoHito) => {
+    const input = inputsPorColumna.current[estado];
+    if (!input) return;
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus();
   };
 
   return (
@@ -2147,8 +2441,8 @@ function Tablero({
             </>
           ) : (
             <>
+              <option value="todos">Todos (mis proyectos)</option>
               <option value="mios">Mis tareas</option>
-              <option value="todos">Todos mis proyectos</option>
               <option value="sin_asignar">Sin asignar</option>
             </>
           )}
@@ -2182,8 +2476,8 @@ function Tablero({
         {totalSinAsignar} sin asignar · Arrastra las tarjetas para cambiar el
         estado, haz clic en una tarjeta para editarla
         {proyectoFiltro === "todos"
-          ? " (en móvil usa el selector de cada tarjeta)."
-          : ". Puedes añadir tarjetas al final de cada columna."}
+          ? ". Elige un proyecto en el filtro para añadir tarjetas nuevas o usa el selector de cada tarjeta en móvil."
+          : ". Usa «＋ Nueva» en la cabecera de cada columna para añadir una tarjeta."}
       </p>
 
       {cargando ? (
@@ -2205,12 +2499,24 @@ function Tablero({
                 }}
                 className="bg-superficie border border-borde rounded-2xl p-3 min-h-[140px] w-[300px] shrink-0 xl:w-auto xl:flex-1"
               >
-                <h3 className="text-tinta text-xs font-semibold mb-3">
-                  {col.label}{" "}
-                  <span className="text-tinta-suave font-normal">
-                    ({tarjetas.length})
-                  </span>
-                </h3>
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h3 className="text-tinta text-xs font-semibold">
+                    {col.label}{" "}
+                    <span className="text-tinta-suave font-normal">
+                      ({tarjetas.length})
+                    </span>
+                  </h3>
+                  {proyectoFiltro !== "todos" && (
+                    <button
+                      type="button"
+                      onClick={() => enfocarNuevaTarjeta(col.id)}
+                      className="shrink-0 rounded-md border border-borde px-2 py-1 text-[10px] font-medium text-tinta-suave transition hover:border-acento/50 hover:text-acento"
+                      aria-label={`Añadir tarjeta en ${col.label}`}
+                    >
+                      ＋ Nueva
+                    </button>
+                  )}
+                </div>
                 <div className="space-y-2">
                   {tarjetas.map(({ proyecto: p, hito: h }) => (
                     <article
@@ -2336,6 +2642,9 @@ function Tablero({
                     }}
                   >
                     <input
+                      ref={(el) => {
+                        inputsPorColumna.current[col.id] = el;
+                      }}
                       value={nuevoPorColumna[col.id] || ""}
                       onChange={(e) =>
                         setNuevoPorColumna((prev) => ({
@@ -2757,7 +3066,9 @@ function Equipo({
         </ul>
       ) : (
         <p className="text-tinta-suave text-xs mb-4">
-          Sin colaboradores todavía. Crea la cuenta de tu amigo aquí.
+          Sin colaboradores todavía. Crea aquí la cuenta y luego asígnala al proyecto
+          desde la tarjeta del proyecto («Asignar / invitar colaborador») o directamente
+          al crear un proyecto nuevo.
         </p>
       )}
 

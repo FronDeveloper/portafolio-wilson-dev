@@ -32,6 +32,11 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Marca el upgrade de seguridad pendiente para que `next upgrade` lo
+  // registre (las builds fallan la primera ejecución con SecurityFatalError).
+  experimental: {
+    agentUpgrade: "security",
+  },
   poweredByHeader: false,
   compress: true,
   turbopack: {

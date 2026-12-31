@@ -2,26 +2,26 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { Hito } from "@/lib/proyectos-db";
-import type { EtiquetaProyecto, TarjetaTablero, UsuarioMini } from "@/lib/tablero-tipos";
-import { estaVencida, fechaCortaTablero, iniciales } from "@/lib/tablero-utils";
+import type { EtiquetaProyecto, TarjetaTablero } from "@/lib/tablero-tipos";
+import { estaVencida, fechaCortaTablero } from "@/lib/tablero-utils";
 import { EtiquetaChip } from "./EtiquetaChip";
 
 interface TarjetaKanbanProps {
   tarjeta: TarjetaTablero;
   etiquetasPorId: Map<string, EtiquetaProyecto>;
-  hitosPorId: Map<string, Hito>;
-  usuariosPorId?: Map<string, UsuarioMini>;
   arrastrable?: boolean;
   soloLectura?: boolean;
   onAbrir: (id: string) => void;
 }
 
+/**
+ * Cara visible de una tarjeta en el tablero personal.
+ * Solo muestra lo que sirve para organizar el trabajo (etiquetas, título,
+ * resumen, fecha y contadores). Sin responsable, proyecto ni dueño.
+ */
 export function TarjetaKanban({
   tarjeta,
   etiquetasPorId,
-  hitosPorId,
-  usuariosPorId,
   arrastrable = true,
   soloLectura = false,
   onAbrir,
@@ -48,11 +48,8 @@ export function TarjetaKanban({
   const etiquetas = tarjeta.etiquetas
     .map((id) => etiquetasPorId.get(id))
     .filter((e): e is EtiquetaProyecto => Boolean(e));
-  const hito = tarjeta.hitoMacroId ? hitosPorId.get(tarjeta.hitoMacroId) : undefined;
   const vencida = !tarjeta.fechaCompletada && estaVencida(tarjeta.fechaVence);
   const hechos = tarjeta.checklist.filter((c) => c.hecho).length;
-  const asignado = tarjeta.asignadoA ? usuariosPorId?.get(tarjeta.asignadoA) : undefined;
-  const nombreAsignado = asignado?.nombre || "Yo";
   const descripcionCorta = tarjeta.descripcion
     .replace(/[#*`>_-]/g, "")
     .replace(/\s+/g, " ")
@@ -108,16 +105,6 @@ export function TarjetaKanban({
         </div>
       )}
 
-      {hito && (
-        <div
-          className="mb-1.5 inline-flex max-w-full items-center gap-1 rounded-md bg-acento/10 px-1.5 py-0.5 text-[10px] font-medium text-acento"
-          title={`Hito macro: ${hito.titulo}`}
-        >
-          <span aria-hidden="true">🎯</span>
-          <span className="truncate">{hito.titulo}</span>
-        </div>
-      )}
-
       <p className="text-[13px] font-medium leading-snug text-tinta break-words">
         {tarjeta.titulo}
       </p>
@@ -128,57 +115,54 @@ export function TarjetaKanban({
         </p>
       ) : null}
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] text-tinta-suave">
-        {tarjeta.fechaVence ? (
-          <span
-            className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-medium ${
-              vencida
-                ? "bg-red-500/15 text-red-700"
-                : "bg-tinta/5 text-tinta-suave"
-            }`}
-            title={vencida ? "Vencida" : "Fecha de vencimiento"}
-          >
-            <span aria-hidden="true">📅</span>
-            {fechaCortaTablero(tarjeta.fechaVence)}
-          </span>
-        ) : null}
+      {(tarjeta.fechaVence ||
+        tarjeta.checklist.length > 0 ||
+        tarjeta.adjuntos.length > 0 ||
+        tarjeta.comentarios.length > 0) && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] text-tinta-suave">
+          {tarjeta.fechaVence ? (
+            <span
+              className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-medium ${
+                vencida
+                  ? "bg-red-500/15 text-red-700"
+                  : "bg-tinta/5 text-tinta-suave"
+              }`}
+              title={vencida ? "Vencida" : "Fecha de vencimiento"}
+            >
+              <span aria-hidden="true">📅</span>
+              {fechaCortaTablero(tarjeta.fechaVence)}
+            </span>
+          ) : null}
 
-        {tarjeta.checklist.length > 0 ? (
-          <span
-            className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-medium ${
-              hechos === tarjeta.checklist.length
-                ? "bg-green-500/15 text-green-700"
-                : "bg-tinta/5"
-            }`}
-            title={`Checklist: ${hechos} de ${tarjeta.checklist.length}`}
-          >
-            <span aria-hidden="true">☑</span>
-            {hechos}/{tarjeta.checklist.length}
-          </span>
-        ) : null}
+          {tarjeta.checklist.length > 0 ? (
+            <span
+              className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-medium ${
+                hechos === tarjeta.checklist.length
+                  ? "bg-green-500/15 text-green-700"
+                  : "bg-tinta/5"
+              }`}
+              title={`Checklist: ${hechos} de ${tarjeta.checklist.length}`}
+            >
+              <span aria-hidden="true">☑</span>
+              {hechos}/{tarjeta.checklist.length}
+            </span>
+          ) : null}
 
-        {tarjeta.adjuntos.length > 0 ? (
-          <span title={`${tarjeta.adjuntos.length} adjunto(s)`} className="inline-flex items-center gap-0.5">
-            <span aria-hidden="true">📎</span>
-            {tarjeta.adjuntos.length}
-          </span>
-        ) : null}
+          {tarjeta.adjuntos.length > 0 ? (
+            <span title={`${tarjeta.adjuntos.length} adjunto(s)`} className="inline-flex items-center gap-0.5">
+              <span aria-hidden="true">📎</span>
+              {tarjeta.adjuntos.length}
+            </span>
+          ) : null}
 
-        {tarjeta.comentarios.length > 0 ? (
-          <span title={`${tarjeta.comentarios.length} comentario(s)`} className="inline-flex items-center gap-0.5">
-            <span aria-hidden="true">💬</span>
-            {tarjeta.comentarios.length}
-          </span>
-        ) : null}
-
-        <span
-          className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded-full bg-acento/15 text-[9px] font-bold text-acento"
-          title={`Asignada a ${nombreAsignado}`}
-          aria-label={`Asignada a ${nombreAsignado}`}
-        >
-          {iniciales(nombreAsignado)}
-        </span>
-      </div>
+          {tarjeta.comentarios.length > 0 ? (
+            <span title={`${tarjeta.comentarios.length} comentario(s)`} className="inline-flex items-center gap-0.5">
+              <span aria-hidden="true">💬</span>
+              {tarjeta.comentarios.length}
+            </span>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }
