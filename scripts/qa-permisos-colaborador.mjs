@@ -193,6 +193,28 @@ if (lista.length > 0) {
   verificar("DELETE /documentos bloqueado", docBorrar.status === 403, `HTTP ${docBorrar.status}`);
 }
 
+// ── 5b. Tablero personal: rutas nuevas y límites de rol ──────────────────────
+const seg = await pedir("GET", "/api/panel/tablero/seguimiento");
+verificar("GET /tablero/seguimiento es exclusivo de Wilson", seg.status === 403, `HTTP ${seg.status}`);
+
+const tableroAjeno = await pedir("GET", "/api/panel/tablero?proyectoId=999999");
+verificar("GET /tablero de proyecto no asignado bloqueado", tableroAjeno.status === 403, `HTTP ${tableroAjeno.status}`);
+
+const comentarioAjeno = await pedir("POST", "/api/panel/tablero/comentarios", {
+  proyectoId: 999999,
+  tarjetaId: "1",
+  texto: "QA permisos",
+});
+verificar("POST /tablero/comentarios en proyecto no asignado bloqueado", comentarioAjeno.status === 403, `HTTP ${comentarioAjeno.status}`);
+
+const etiquetasAjeno = await pedir("GET", "/api/panel/tablero/etiquetas?proyectoId=999999");
+verificar("GET /tablero/etiquetas de proyecto no asignado bloqueado", etiquetasAjeno.status === 403, `HTTP ${etiquetasAjeno.status}`);
+
+if (lista.length > 0) {
+  const miTablero = await pedir("GET", `/api/panel/tablero?proyectoId=${lista[0].id}`);
+  verificar("GET /tablero del proyecto asignado responde 200", miTablero.status === 200, `HTTP ${miTablero.status}`);
+}
+
 // ── 6. Revocación (opcional, con REVOCAR=1 Wilson desactiva antes de correr) ─
 if (process.env.REVOCAR === "1") {
   const trasRevocar = await pedir("GET", "/api/panel/proyectos");

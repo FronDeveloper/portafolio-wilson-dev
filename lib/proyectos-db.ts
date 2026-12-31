@@ -1377,6 +1377,26 @@ export async function obtenerEstadoHito(
   }
 }
 
+/** Nombre y cliente de un proyecto (para avisos del tablero). */
+export async function obtenerResumenProyecto(
+  proyectoId: number
+): Promise<{ nombre: string; cliente: string } | null> {
+  try {
+    const pool = await getPool();
+    if (!pool) return null;
+    await ensureSchema(pool);
+    const { rows } = await pool.query(
+      `SELECT nombre, cliente FROM proyectos WHERE id=$1 LIMIT 1`,
+      [proyectoId]
+    );
+    if (!rows.length) return null;
+    return { nombre: String(rows[0].nombre || ""), cliente: String(rows[0].cliente || "") };
+  } catch (err) {
+    console.error("[Proyectos] Error al leer el resumen del proyecto:", err);
+    return null;
+  }
+}
+
 /**
  * Responsable actual de un hito ("" = Wilson/sin asignar; null = error).
  * Permite que un colaborador edite un hito asignado a otro sin que la

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChecklistItem, Hito } from "@/lib/proyectos-db";
 import type {
   ColumnaTablero,
@@ -53,6 +53,8 @@ interface TarjetaDetalleProps {
   usuarios?: UsuarioMini[];
   usuarioActualId?: string;
   soloLectura?: boolean;
+  /** Wilson ve el tablero en solo lectura, pero puede comentar y reaccionar. */
+  puedeComentar?: boolean;
   onCerrar: () => void;
   onActualizar?: (cambios: CambiosTarjetaDetalle) => Promise<boolean>;
   onMover?: (columnaId: string) => Promise<boolean>;
@@ -89,6 +91,7 @@ export function TarjetaDetalle({
   usuarios,
   usuarioActualId,
   soloLectura = false,
+  puedeComentar = false,
   onCerrar,
   onActualizar,
   onMover,
@@ -129,6 +132,42 @@ export function TarjetaDetalle({
 
   const [comentario, setComentario] = useState("");
   const [enviandoComentario, setEnviandoComentario] = useState(false);
+
+  // @menciones: candidatos = Wilson + colaboradores del proyecto; se sugieren
+  // al escribir "@" y se insertan con clic, Enter o Tab.
+  const candidatosMencion = useMemo(() => {
+    const base: UsuarioMini[] = [{ id: "owner", nombre: "Wilson" }];
+    for (const u of usuarios || []) {
+      if (u.id !== "owner" && u.nombre) base.push({ id: u.id, nombre: u.nombre });
+    }
+    return base;
+  }, [usuarios]);
+  const [menciones, setMenciones] = useState<{
+    query: string;
+    items: UsuarioMini[];
+  } | null>(null);
+  const [mencionIndice, setMencionIndice] = useState(0);
+
+  const detectarMencion = (valor: string, caret: number) => {
+    const hasta = valor.slice(0, caret);
+    const m = /(^|\s)@([^\s@]*)$/.exec(hasta);
+    if (!m) {
+      setMenciones(null);
+      return;
+    }
+    const q = m[2].toLowerCase();
+    const items = candidatosMencion
+      .filter((c) => c.nombre.toLowerCase().includes(q))
+      .slice(0, 6);
+    setMenciones(items.length ? { query: m[2], items } : null);
+    setMencionIndice(0);
+  };
+
+  const insertarMencion = (nombre: string) => {
+    if (!nombre) return;
+    setComentario((prev) => prev.replace(/@([^\s@]*)$/, `@${nombre} `));
+    setMenciones(null);
+  };
   const [editandoComentarioId, setEditandoComentarioId] = useState<string | null>(null);
   const [textoEdicion, setTextoEdicion] = useState("");
 
@@ -403,7 +442,9 @@ export function TarjetaDetalle({
                 <span className="rounded bg-tinta/10 px-1.5 py-0.5 font-medium">Archivada</span>
               ) : null}
               {soloLectura ? (
-                <span className="rounded bg-tinta/10 px-1.5 py-0.5 font-medium">Solo lectura</span>
+                <span className="rounded bg-tinta/10 px-1.5 py-0.5 font-medium">
+                  {puedeComentar ? "Solo lectura · puedes comentar" : "Solo lectura"}
+                </span>
               ) : null}
             </div>
 
@@ -903,7 +944,7 @@ export function TarjetaDetalle({
 
                         {!editando && (
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            {!soloLectura && onReaccionar && (
+                            {(!soloLectura || puedeComentar) && onReaccionar && (
                               <button
                                 type="button"
                                 onClick={() => void onReaccionar(c.id)}
@@ -918,7 +959,7 @@ export function TarjetaDetalle({
                                 👍 <span>{c.reacciones.length}</span>
                               </button>
                             )}
-                            {!soloLectura && mio && (
+                            {(!soloLectura || puedeComentar) && mio && (
                               <>
                                 <button
                                   type="button"
@@ -951,7 +992,7 @@ export function TarjetaDetalle({
                 </ul>
               )}
 
-              {!soloLectura && onAgregarComentario && (
+              {(!soloLectura || puedeComentar) && onAgregarComentario && (
                 <div className="mt-2 space-y-1.5">
                   <label htmlFor="nuevo-comentario" className="sr-only">
                     Escribir un comentario
@@ -959,8 +1000,34 @@ export function TarjetaDetalle({
                   <textarea
                     id="nuevo-comentario"
                     value={comentario}
-                    onChange={(e) => setComentario(e.target.value)}
+                    onChange={(e) => {
+                      setComentario(e.target.value);
+                      detectarMencion(e.target.value, e.target.selectionStart);
+                    }}
                     onKeyDown={(e) => {
+                      if (menciones) {
+                        if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          setMencionIndice((i) => (i + 1) % menciones.items.length);
+                          return;
+                        }
+                        if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          setMencionIndice(
+                            (i) => (i - 1 + menciones.items.length) % menciones.items.length
+                          );
+                          return;
+                        }
+                        if (e.key === "Enter" || e.key === "Tab") {
+                          e.preventDefault();
+                          insertarMencion(menciones.items[mencionIndice]?.nombre || "");
+                          return;
+                        }
+                        if (e.key === "Escape") {
+                          setMenciones(null);
+                          return;
+                        }
+                      }
                       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
                         e.preventDefault();
                         void enviarComentario();
@@ -971,6 +1038,32 @@ export function TarjetaDetalle({
                     placeholder="Escribe un comentario… (**negrita**, `código`, - lista, @mención). Ctrl+Enter para enviar."
                     className={claseInput}
                   />
+                  {menciones && (
+                    <ul
+                      className="flex flex-wrap gap-1"
+                      role="listbox"
+                      aria-label="Personas para mencionar"
+                    >
+                      {menciones.items.map((m, i) => (
+                        <li key={m.id} role="option" aria-selected={i === mencionIndice}>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              insertarMencion(m.nombre);
+                            }}
+                            className={`rounded-full border px-2 py-0.5 text-[11px] transition ${
+                              i === mencionIndice
+                                ? "border-acento bg-acento/10 text-acento"
+                                : "border-borde text-tinta-suave hover:border-borde-fuerte"
+                            }`}
+                          >
+                            @{m.nombre}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <button
                     type="button"
                     onClick={() => void enviarComentario()}

@@ -16,6 +16,37 @@ import {
 } from "@/lib/tablero-utils";
 import { EtiquetaChip } from "./EtiquetaChip";
 import { TarjetaDetalle } from "./TarjetaDetalle";
+
+/** Llamadas a la API de comentarios con la sesión de Wilson (owner). */
+async function apiComentario(
+  metodo: "POST" | "PATCH" | "DELETE",
+  cuerpo: {
+    proyectoId: string;
+    tarjetaId: string;
+    comentarioId?: string;
+    accion?: string;
+    texto?: string;
+  }
+): Promise<boolean> {
+  try {
+    const url =
+      metodo === "DELETE"
+        ? `/api/panel/tablero/comentarios?proyectoId=${encodeURIComponent(
+            cuerpo.proyectoId
+          )}&tarjetaId=${encodeURIComponent(cuerpo.tarjetaId)}&comentarioId=${encodeURIComponent(
+            cuerpo.comentarioId || ""
+          )}`
+        : "/api/panel/tablero/comentarios";
+    const res = await fetch(url, {
+      method: metodo,
+      headers: { "Content-Type": "application/json" },
+      body: metodo === "DELETE" ? undefined : JSON.stringify(cuerpo),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 import type { ProyectoResumenTablero } from "./PanelHitosMacro";
 
 const COLORES_ETIQUETA = [
@@ -553,9 +584,10 @@ export function VistaSeguimiento({ proyectos, onToast }: VistaSeguimientoProps) 
 
       <p className="mb-4 rounded-lg border border-borde bg-superficie/70 px-3 py-2 text-[11px] leading-relaxed text-tinta-suave">
         Seguimiento en <strong className="text-tinta">solo lectura</strong>: ves el avance de los
-        tableros personales de tus colaboradores, sin poder editar tarjetas ni comentar o
-        reaccionar desde aquí. Los hitos macro que definiste aparecen con las tarjetas que cada
-        colaborador vinculó a ellos.
+        tableros personales de tus colaboradores. Puedes <strong className="text-tinta">comentar y
+        reaccionar</strong> en cualquier tarjeta para dar feedback, pero no editar su contenido ni
+        moverla: el tablero sigue siendo del colaborador. Los hitos macro que definiste aparecen
+        con las tarjetas que cada colaborador vinculó a ellos.
       </p>
 
       {cargando ? (
@@ -928,8 +960,50 @@ export function VistaSeguimiento({ proyectos, onToast }: VistaSeguimientoProps) 
           columnas={detalle.seguimiento.columnas}
           etiquetas={detalle.seguimiento.etiquetas}
           hitosMacro={detalle.seguimiento.hitosMacro}
+          usuarios={[detalle.seguimiento.colaborador]}
+          usuarioActualId="owner"
           soloLectura
+          puedeComentar
           onCerrar={() => setAbierta(null)}
+          onAgregarComentario={async (texto) => {
+            const ok = await apiComentario("POST", {
+              proyectoId: detalle.seguimiento.proyectoId,
+              tarjetaId: detalle.tarjeta.id,
+              texto,
+            });
+            if (ok) await cargar(proyectoId);
+            return ok;
+          }}
+          onReaccionar={async (comentarioId) => {
+            const ok = await apiComentario("PATCH", {
+              proyectoId: detalle.seguimiento.proyectoId,
+              tarjetaId: detalle.tarjeta.id,
+              comentarioId,
+              accion: "reaccion",
+            });
+            if (ok) await cargar(proyectoId);
+            return ok;
+          }}
+          onEditarComentario={async (comentarioId, texto) => {
+            const ok = await apiComentario("PATCH", {
+              proyectoId: detalle.seguimiento.proyectoId,
+              tarjetaId: detalle.tarjeta.id,
+              comentarioId,
+              accion: "editar",
+              texto,
+            });
+            if (ok) await cargar(proyectoId);
+            return ok;
+          }}
+          onEliminarComentario={async (comentarioId) => {
+            const ok = await apiComentario("DELETE", {
+              proyectoId: detalle.seguimiento.proyectoId,
+              tarjetaId: detalle.tarjeta.id,
+              comentarioId,
+            });
+            if (ok) await cargar(proyectoId);
+            return ok;
+          }}
         />
       )}
     </div>
