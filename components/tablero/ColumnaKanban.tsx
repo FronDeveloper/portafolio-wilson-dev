@@ -348,7 +348,7 @@ export function ColumnaKanban({
       <div
         role="list"
         aria-label={`Tarjetas de ${columna.titulo}`}
-        className="flex-1 space-y-2 overflow-y-auto px-2.5 pb-2 min-h-[72px] max-h-[calc(100vh-290px)]"
+        className="flex-1 space-y-2 overflow-y-auto px-2.5 pb-2 min-h-[72px] max-h-[60dvh] lg:max-h-none"
       >
         <SortableContext
           items={tarjetas.map((t) => `card-${t.id}`)}

@@ -1045,13 +1045,20 @@ export function TableroColaborador({
 
   return (
     <div
-      className="tablero-sin-arrastre"
+      className="tablero-sin-arrastre flex min-h-0 flex-1 flex-col"
       onDragStart={(e) => e.preventDefault()}
     >
-      {/* Selector de proyecto */}
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      {/* Barra compacta: proyecto, estado e información plegable.
+          Todo en una línea para que el tablero suba y quepa sin scroll. */}
+      <div
+        className={`mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${
+          tablero?.fondo
+            ? "w-fit rounded-2xl bg-superficie/80 px-3 py-2 backdrop-blur-sm"
+            : ""
+        }`}
+      >
         {proyectos.length > 1 ? (
-          <label className="flex items-center gap-2 text-[11px] font-medium text-tinta-suave">
+          <label className="flex items-center gap-1.5 text-[11px] font-medium text-tinta-suave">
             Proyecto
             <select
               value={proyectoId}
@@ -1067,66 +1074,65 @@ export function TableroColaborador({
           </label>
         ) : (
           <p className="text-xs font-semibold text-tinta">
-            📌 {proyectoActual?.nombre || proyectos[0].nombre}
+            📁 {proyectoActual?.nombre || proyectos[0].nombre}
           </p>
         )}
 
+        {proyectoActual?.cliente ? (
+          <span className="text-[11px] text-tinta-suave">
+            · {proyectoActual.cliente}
+          </span>
+        ) : null}
+        {proyectoActual?.estado ? (
+          <span className="rounded-full bg-acento/10 px-2 py-0.5 text-[10px] font-medium text-acento">
+            {ESTADO_PROYECTO_LABEL[proyectoActual.estado] || proyectoActual.estado}
+          </span>
+        ) : null}
+        {proyectoActual?.fechaEntrega ? (
+          <span className="text-[11px] text-tinta-suave">
+            · Entrega {fechaCortaTablero(proyectoActual.fechaEntrega)}
+          </span>
+        ) : null}
         {tablero && !cargando ? (
           <span className="text-[11px] text-tinta-suave">
-            {columnas.length} columna{columnas.length === 1 ? "" : "s"} ·{" "}
+            · {columnas.length} columna{columnas.length === 1 ? "" : "s"} ·{" "}
             {tarjetasActivas.length} tarjeta{tarjetasActivas.length === 1 ? "" : "s"}
           </span>
         ) : null}
 
         <span className="ml-auto hidden text-[11px] text-tinta-suave xl:inline">
-          Arrastra tarjetas y columnas · clic en una tarjeta para abrir su detalle
+          Arrastra tarjetas y columnas · clic en una tarjeta abre su detalle
         </span>
-      </div>
 
-      {proyectoActual ? (
-        <div className="mb-4 rounded-2xl border border-borde bg-superficie/70 p-3.5 text-xs">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-semibold text-tinta">📁 {proyectoActual.nombre}</span>
-            {proyectoActual.cliente ? (
-              <span className="text-tinta-suave">· Cliente: {proyectoActual.cliente}</span>
-            ) : null}
-            {proyectoActual.estado ? (
-              <span className="rounded-full bg-acento/10 px-2 py-0.5 text-[10px] font-medium text-acento">
-                {ESTADO_PROYECTO_LABEL[proyectoActual.estado] || proyectoActual.estado}
-              </span>
-            ) : null}
-            {proyectoActual.fechaEntrega ? (
-              <span className="text-tinta-suave">
-                · Entrega estimada: {fechaCortaTablero(proyectoActual.fechaEntrega)}
-              </span>
-            ) : null}
-          </div>
-          {proyectoActual.descripcion ? (
-            <p className="mt-1.5 whitespace-pre-line leading-relaxed text-tinta-suave">
-              {proyectoActual.descripcion}
-            </p>
-          ) : (
-            <p className="mt-1.5 italic text-tinta-suave">
-              Wilson aún no agregó la descripción de este proyecto.
-            </p>
-          )}
-          {hitosMacro.length > 0 ? (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-[11px] font-medium text-acento">
-                Ver hitos del proyecto ({hitosMacro.length})
-              </summary>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[11px] leading-snug text-tinta-suave">
-                {hitosMacro.map((h) => (
-                  <li key={h.id}>
-                    <span className="font-medium text-tinta">{h.titulo}</span>
-                    {h.descripcion ? ` — ${h.descripcion}` : ""}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-        </div>
-      ) : null}
+        {proyectoActual?.descripcion || hitosMacro.length > 0 ? (
+          <details className="relative ml-auto xl:ml-0">
+            <summary className="cursor-pointer list-none rounded-lg border border-borde bg-superficie/80 px-2.5 py-1 text-[11px] font-medium text-acento hover:border-borde-fuerte">
+              ℹ️ Info del proyecto
+            </summary>
+            <div className="absolute right-0 top-full z-20 mt-1 w-80 max-w-[90vw] rounded-xl border border-borde bg-superficie p-3 text-[11px] shadow-xl">
+              {proyectoActual?.descripcion ? (
+                <p className="whitespace-pre-line leading-relaxed text-tinta-suave">
+                  {proyectoActual.descripcion}
+                </p>
+              ) : (
+                <p className="italic text-tinta-suave">
+                  Wilson aún no agregó la descripción de este proyecto.
+                </p>
+              )}
+              {hitosMacro.length > 0 ? (
+                <ul className="mt-2 list-disc space-y-1 border-t border-borde pt-2 pl-4 leading-snug text-tinta-suave">
+                  {hitosMacro.map((h) => (
+                    <li key={h.id}>
+                      <span className="font-medium text-tinta">{h.titulo}</span>
+                      {h.descripcion ? ` — ${h.descripcion}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </details>
+        ) : null}
+      </div>
 
       {cargando ? (
         <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-live="polite">
@@ -1191,7 +1197,7 @@ export function TableroColaborador({
             onDragEnd={dnd.handleDragEnd}
             onDragCancel={dnd.handleDragCancel}
           >
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+            <div className="flex min-h-[320px] flex-1 flex-col gap-3 lg:flex-row lg:items-stretch">
               {vista === "tablero" ? (
                 <TableroKanban
                   columnas={columnasOrdenadas}
@@ -1232,7 +1238,13 @@ export function TableroColaborador({
         </>
       )}
 
-      <p className="mt-5 text-[11px] leading-relaxed text-tinta-suave">
+      <p
+        className={`mt-2 text-[10px] leading-relaxed text-tinta-suave ${
+          tablero?.fondo
+            ? "w-fit rounded-full bg-superficie/80 px-3 py-1 text-center backdrop-blur-sm"
+            : ""
+        }`}
+      >
         Tu tablero es personal y no modifica los hitos del proyecto ni lo que ve el
         cliente. Atajos: <kbd className="rounded border border-borde px-1">n</kbd> nueva
         tarjeta · <kbd className="rounded border border-borde px-1">f</kbd> buscar ·{" "}

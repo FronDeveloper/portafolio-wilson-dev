@@ -192,9 +192,11 @@ export default function PanelProyectosPage() {
   // Fondo del tablero del colaborador activo: se pinta en toda la página.
   const [fondoVista, setFondoVista] = useState<string | null>(null);
   const estiloBasePagina = estiloFondo(fondoVista);
-  const estiloPagina = estiloBasePagina
-    ? { ...estiloBasePagina, backgroundAttachment: "fixed" as const }
-    : undefined;
+  // El fondo se pinta en una capa fija aparte (ver <main>): background-attachment
+  // "fixed" obligaba a repintar toda la página en cada frame del arrastre y
+  // tumbaría la pestaña en Edge/Chrome con fondos fotográficos.
+  const esVistaTablero =
+    tab === "tablero" || tab === "mi-tablero" || tab === "seguimiento";
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -586,19 +588,29 @@ export default function PanelProyectosPage() {
 
   return (
     <main
-      className={`tablero-sin-arrastre min-h-screen ${fondoVista ? "" : "bg-fondo"}`}
-      style={estiloPagina}
+      className={`tablero-sin-arrastre relative min-h-screen ${fondoVista ? "" : "bg-fondo"}`}
     >
+      {estiloBasePagina ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={estiloBasePagina}
+        />
+      ) : null}
       <div
-        className={`mx-auto px-4 py-8 sm:py-10 ${
-          tab === "tablero" || tab === "mi-tablero" || tab === "seguimiento"
-            ? "max-w-[1600px]"
-            : "max-w-5xl"
+        className={`mx-auto px-4 ${
+          esVistaTablero ? "max-w-[1600px] py-3 sm:py-4" : "max-w-5xl py-8 sm:py-10"
+        } ${
+          // Solo «Mi tablero» es una vista de alto completo: el tablero llena
+          // el viewport y las columnas hacen scroll interno (estilo Trello).
+          tab === "mi-tablero" ? "lg:flex lg:h-[100dvh] lg:flex-col" : ""
         }`}
       >
         {/* Header */}
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 mb-6 ${
+          className={`flex flex-wrap items-center justify-between gap-3 ${
+            esVistaTablero ? "mb-3" : "mb-6"
+          } ${
             fondoVista
               ? "rounded-2xl bg-superficie/80 px-4 py-3 backdrop-blur-sm"
               : ""
@@ -649,7 +661,7 @@ export default function PanelProyectosPage() {
 
         {/* Tabs */}
         <div
-          className={`flex flex-wrap gap-2 mb-6 ${
+          className={`flex flex-wrap gap-2 ${esVistaTablero ? "mb-3" : "mb-6"} ${
             fondoVista
               ? "w-fit rounded-2xl bg-superficie/80 px-3 py-2 backdrop-blur-sm"
               : ""
@@ -688,6 +700,9 @@ export default function PanelProyectosPage() {
           ))}
         </div>
 
+        {/* El contenido de la pestaña estira el resto del alto en vistas de
+            tablero: así el tablero llena el viewport sin scroll de página. */}
+        <div className={tab === "mi-tablero" ? "flex min-h-0 flex-1 flex-col" : undefined}>
         {!configured && (
           <div className="bg-acento/10 border border-acento/30 rounded-xl px-4 py-4 mb-6">
             <p className="text-acento text-xs font-semibold mb-1">
@@ -751,9 +766,12 @@ export default function PanelProyectosPage() {
         {configured && esOwner && tab === "cobros" && (
           <ConfigCobros onToast={showToast} />
         )}
+        </div>
 
         <p
-          className={`text-tinta-suave text-[11px] text-center mt-10 pb-6 ${
+          className={`text-center text-tinta-suave text-[11px] ${
+            esVistaTablero ? "mt-2 pb-0" : "mt-10 pb-6"
+          } ${
             fondoVista
               ? "mx-auto w-fit rounded-full bg-superficie/80 px-3 py-1 backdrop-blur-sm"
               : ""
