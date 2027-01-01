@@ -246,6 +246,51 @@ export default function PanelProyectosPage() {
     }
   }, [showToast]);
 
+  // Arrastre/soltado nativo en el panel: el tablero usa dnd-kit (pointer
+  // events). Si el navegador inicia un arrastre nativo (una imagen, un enlace,
+  // texto seleccionado o un archivo externo) y se suelta sobre la página, el
+  // navegador intenta abrir el recurso soltado y muestra «This page couldn't
+  // load». Se cancela el arrastre nativo y se evita que cualquier soltado
+  // navegue; los inputs de archivo quedan exentos para poder soltar archivos.
+  useEffect(() => {
+    const esInputArchivo = (t: EventTarget | null) =>
+      t instanceof HTMLInputElement && t.type === "file";
+    const enCampoEditable = (t: EventTarget | null) =>
+      t instanceof HTMLElement &&
+      !!t.closest("input, textarea, [contenteditable='true']");
+
+    const onDragStart = (e: DragEvent) => {
+      if (enCampoEditable(e.target)) return;
+      e.preventDefault();
+    };
+    const onDragOver = (e: DragEvent) => {
+      if (esInputArchivo(e.target)) return;
+      e.preventDefault();
+      if (e.dataTransfer) {
+        try {
+          e.dataTransfer.dropEffect = "none";
+        } catch {
+          /* dataTransfer puede ser de solo lectura */
+        }
+      }
+    };
+    const onDrop = (e: DragEvent) => {
+      if (esInputArchivo(e.target)) return;
+      e.preventDefault();
+    };
+
+    document.addEventListener("dragstart", onDragStart, true);
+    document.addEventListener("dragenter", onDragOver, true);
+    document.addEventListener("dragover", onDragOver, true);
+    document.addEventListener("drop", onDrop, true);
+    return () => {
+      document.removeEventListener("dragstart", onDragStart, true);
+      document.removeEventListener("dragenter", onDragOver, true);
+      document.removeEventListener("dragover", onDragOver, true);
+      document.removeEventListener("drop", onDrop, true);
+    };
+  }, []);
+
   useEffect(() => {
     if (session === "in") cargar();
   }, [session, cargar]);

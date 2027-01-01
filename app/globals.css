@@ -84,11 +84,13 @@ select:focus {
   outline: none;
 }
 
-/* En el tablero, arrastrar una portada o un fondo no debe iniciar el
-   arrastre nativo del navegador (al soltarlo navegaba a la URL de la imagen). */
+/* En el tablero, arrastrar una tarjeta (con portada) o un fondo no debe
+   iniciar el arrastre nativo del navegador (al soltarlo navegaba a la URL
+   de la imagen o mostraba una página de error). */
 .tablero-sin-arrastre,
 .tablero-sin-arrastre * {
   -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 /* Editor de descripción de tarjetas: listas con viñetas reales. */

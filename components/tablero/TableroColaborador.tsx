@@ -1222,7 +1222,10 @@ export function TableroColaborador({
               )}
             </div>
 
-            <DragOverlay dropAnimation={{ duration: 150 }}>
+            <DragOverlay
+              dropAnimation={{ duration: 150 }}
+              className="tablero-sin-arrastre"
+            >
               {overlay}
             </DragOverlay>
           </DndContext>
