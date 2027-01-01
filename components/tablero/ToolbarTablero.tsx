@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { EtiquetaProyecto } from "@/lib/tablero-tipos";
 import type { FiltroVencimiento } from "@/lib/tablero-utils";
-import { contrasteTexto } from "@/lib/tablero-utils";
+import {
+  FONDOS_TABLERO,
+  contrasteTexto,
+  normalizarFondo,
+} from "@/lib/tablero-utils";
 
 interface ToolbarTableroProps {
   etiquetas: EtiquetaProyecto[];
@@ -21,6 +25,8 @@ interface ToolbarTableroProps {
   vista: "tablero" | "lista";
   onVista: (vista: "tablero" | "lista") => void;
   contadores: { total: number; visibles: number; vencidas: number };
+  fondo?: string;
+  onCambiarFondo?: (fondo: string | null) => void;
   onNuevaTarjeta: () => void;
 }
 
@@ -48,12 +54,19 @@ export function ToolbarTablero({
   vista,
   onVista,
   contadores,
+  fondo,
+  onCambiarFondo,
   onNuevaTarjeta,
 }: ToolbarTableroProps) {
   const [etiquetasAbierto, setEtiquetasAbierto] = useState(false);
   const [vencimientoAbierto, setVencimientoAbierto] = useState(false);
+  const [fondoAbierto, setFondoAbierto] = useState(false);
+  const [fondoUrl, setFondoUrl] = useState("");
+  const [fondoError, setFondoError] = useState("");
+  const [fondoColor, setFondoColor] = useState("#1d4ed8");
   const etiquetasRef = useRef<HTMLDivElement>(null);
   const vencimientoRef = useRef<HTMLDivElement>(null);
+  const fondoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -64,10 +77,25 @@ export function ToolbarTablero({
       if (vencimientoRef.current && !vencimientoRef.current.contains(target)) {
         setVencimientoAbierto(false);
       }
+      if (fondoRef.current && !fondoRef.current.contains(target)) {
+        setFondoAbierto(false);
+      }
     };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
+
+  const aplicarFondo = (valor: string | null) => {
+    if (!onCambiarFondo) return;
+    const normalizado = valor ? normalizarFondo(valor) : null;
+    if (valor && !normalizado) {
+      setFondoError("Usa un color, un degradado o una URL de imagen http(s).");
+      return;
+    }
+    setFondoError("");
+    setFondoUrl("");
+    onCambiarFondo(normalizado);
+  };
 
   const toggleEtiqueta = (id: string) => {
     onFiltrarEtiquetas(
@@ -147,6 +175,7 @@ export function ToolbarTablero({
           onClick={() => {
             setEtiquetasAbierto((v) => !v);
             setVencimientoAbierto(false);
+            setFondoAbierto(false);
           }}
           aria-expanded={etiquetasAbierto}
           aria-haspopup="true"
@@ -225,6 +254,7 @@ export function ToolbarTablero({
           onClick={() => {
             setVencimientoAbierto((v) => !v);
             setEtiquetasAbierto(false);
+            setFondoAbierto(false);
           }}
           aria-expanded={vencimientoAbierto}
           aria-haspopup="true"
@@ -286,6 +316,126 @@ export function ToolbarTablero({
         />
         Solo mías
       </label>
+
+      {/* Fondo del tablero */}
+      {onCambiarFondo && (
+        <div className="relative" ref={fondoRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setFondoAbierto((v) => !v);
+              setEtiquetasAbierto(false);
+              setVencimientoAbierto(false);
+            }}
+            aria-expanded={fondoAbierto}
+            aria-haspopup="true"
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition ${
+              fondo
+                ? "border-acento/50 bg-acento/10 text-acento"
+                : "border-borde text-tinta-suave hover:border-borde-fuerte hover:text-tinta"
+            }`}
+          >
+            <span aria-hidden="true">🎨</span>
+            Fondo
+          </button>
+
+          {fondoAbierto && (
+            <div
+              role="group"
+              aria-label="Personalizar fondo del tablero"
+              className="absolute right-0 top-full z-30 mt-1 w-72 rounded-xl border border-borde bg-superficie p-3 shadow-xl"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-tinta">Fondo del tablero</span>
+                {fondo ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      aplicarFondo(null);
+                      setFondoAbierto(false);
+                    }}
+                    className="text-[11px] text-acento hover:underline"
+                  >
+                    Quitar fondo
+                  </button>
+                ) : null}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {FONDOS_TABLERO.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => aplicarFondo(f.id)}
+                    title={f.nombre}
+                    aria-label={`Fondo ${f.nombre}`}
+                    aria-pressed={fondo === f.id}
+                    className={`h-9 rounded-lg border-2 transition ${
+                      fondo === f.id
+                        ? "border-tinta"
+                        : "border-transparent hover:border-borde-fuerte"
+                    }`}
+                    style={{ backgroundImage: f.css }}
+                  />
+                ))}
+              </div>
+              <div className="mt-2.5 flex items-center gap-1.5">
+                <label htmlFor="fondo-color" className="sr-only">
+                  Color de fondo
+                </label>
+                <input
+                  id="fondo-color"
+                  type="color"
+                  value={fondoColor}
+                  onChange={(e) => setFondoColor(e.target.value)}
+                  className="h-8 w-10 cursor-pointer rounded border border-borde bg-fondo p-0.5"
+                />
+                <button
+                  type="button"
+                  onClick={() => aplicarFondo(fondoColor)}
+                  className="rounded-lg border border-borde px-2.5 py-1.5 text-[11px] font-medium text-tinta-suave hover:border-borde-fuerte hover:text-tinta"
+                >
+                  Aplicar color
+                </button>
+              </div>
+              <div className="mt-2 flex items-center gap-1.5">
+                <label htmlFor="fondo-url" className="sr-only">
+                  URL de imagen para el fondo
+                </label>
+                <input
+                  id="fondo-url"
+                  type="url"
+                  value={fondoUrl}
+                  onChange={(e) => {
+                    setFondoUrl(e.target.value);
+                    if (fondoError) setFondoError("");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      aplicarFondo(fondoUrl);
+                    }
+                  }}
+                  placeholder="Imagen (https://…)"
+                  className="min-w-0 flex-1 rounded-lg border border-borde bg-fondo px-2.5 py-1.5 text-[11px] text-tinta placeholder-tinta-suave focus:border-acento focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => aplicarFondo(fondoUrl)}
+                  disabled={!fondoUrl.trim()}
+                  className="rounded-lg bg-acento px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-acento-hover disabled:opacity-40"
+                >
+                  Aplicar
+                </button>
+              </div>
+              {fondoError ? (
+                <p className="mt-1 text-[10px] text-red-700" role="alert">
+                  {fondoError}
+                </p>
+              ) : null}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Vista tablero / lista */}
       <div

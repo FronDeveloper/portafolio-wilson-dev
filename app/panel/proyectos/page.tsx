@@ -602,7 +602,6 @@ export default function PanelProyectosPage() {
             : [
                 { id: "proyectos" as const, label: "📁 Proyecto" },
                 { id: "mi-tablero" as const, label: "🧩 Mi tablero" },
-                { id: "tablero" as const, label: "📋 Tablero (hitos)" },
               ]
           ).map((t) => (
             <button
@@ -657,7 +656,7 @@ export default function PanelProyectosPage() {
           </>
         )}
 
-        {configured && tab === "tablero" && (
+        {configured && esOwner && tab === "tablero" && (
           <Tablero
             proyectos={proyectos}
             esOwner={esOwner}

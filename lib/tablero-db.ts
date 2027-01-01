@@ -90,9 +90,11 @@ async function ensureTableroSchema(pool: PgPool): Promise<void> {
       proyecto_id BIGINT NOT NULL REFERENCES proyectos(id) ON DELETE CASCADE,
       usuario_id BIGINT NOT NULL REFERENCES usuarios_panel(id) ON DELETE CASCADE,
       nombre TEXT NOT NULL DEFAULT 'Mi tablero',
+      fondo TEXT,
       creado_en TIMESTAMPTZ NOT NULL DEFAULT now(),
       UNIQUE (proyecto_id, usuario_id)
     );
+    ALTER TABLE tableros_colaborador ADD COLUMN IF NOT EXISTS fondo TEXT;
 
     -- Columnas personalizables por tablero
     CREATE TABLE IF NOT EXISTS columnas_tablero (
@@ -114,6 +116,7 @@ async function ensureTableroSchema(pool: PgPool): Promise<void> {
       hito_macro_id BIGINT REFERENCES hitos(id) ON DELETE SET NULL,
       titulo TEXT NOT NULL,
       descripcion TEXT NOT NULL DEFAULT '',
+      portada TEXT,
       orden INTEGER NOT NULL DEFAULT 0,
       fecha_inicio DATE,
       fecha_vence DATE,
@@ -133,6 +136,7 @@ async function ensureTableroSchema(pool: PgPool): Promise<void> {
     CREATE INDEX IF NOT EXISTS tarjetas_hito_macro_idx ON tarjetas_tablero(hito_macro_id);
 
     ALTER TABLE tarjetas_tablero ADD COLUMN IF NOT EXISTS actividad JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE tarjetas_tablero ADD COLUMN IF NOT EXISTS portada TEXT;
 
     -- Etiquetas por proyecto (usuario_id NULL = global del proyecto, solo Wilson)
     CREATE TABLE IF NOT EXISTS etiquetas_proyecto (
@@ -196,6 +200,7 @@ function mapTablero(r: Record<string, unknown>): TableroColaborador {
     proyectoId: String(r.proyecto_id),
     usuarioId: String(r.usuario_id),
     nombre: String(r.nombre || "Mi tablero"),
+    fondo: r.fondo ? String(r.fondo) : undefined,
     creadoEn: isoDesde(r.creado_en),
   };
 }
@@ -271,6 +276,7 @@ function mapTarjeta(r: Record<string, unknown>): TarjetaTablero {
     hitoMacroId: r.hito_macro_id ? String(r.hito_macro_id) : undefined,
     titulo: String(r.titulo || ""),
     descripcion: String(r.descripcion || ""),
+    portada: r.portada ? String(r.portada) : undefined,
     orden: Number(r.orden) || 0,
     fechaInicio: fechaDia(r.fecha_inicio) || undefined,
     fechaVence: fechaDia(r.fecha_vence) || undefined,
@@ -322,7 +328,7 @@ function mapHitoMacro(r: Record<string, unknown>): Hito {
 }
 
 const COLUMNAS_SELECT = `id, tablero_id, titulo, orden, color, wip_limit, creada_en`;
-const TARJETAS_SELECT = `id, columna_id, proyecto_id, hito_macro_id, titulo, descripcion, orden,
+const TARJETAS_SELECT = `id, columna_id, proyecto_id, hito_macro_id, titulo, descripcion, portada, orden,
   fecha_inicio, fecha_vence, fecha_completada, asignado_a,
   etiquetas, checklist, adjuntos, comentarios, actividad,
   creado_en, actualizado_en, archivada`;
@@ -344,7 +350,7 @@ export async function obtenerOTableroColaborador(
     const pool = await getDb();
     if (!pool) return null;
     const { rows } = await pool.query(
-      `SELECT id, proyecto_id, usuario_id, nombre, creado_en
+      `SELECT id, proyecto_id, usuario_id, nombre, fondo, creado_en
        FROM tableros_colaborador WHERE proyecto_id=$1 AND usuario_id=$2 LIMIT 1`,
       [proyectoId, usuarioId]
     );
@@ -373,7 +379,7 @@ export async function obtenerOCrearTableroColaborador(
         const { rows } = await pool.query(
           `INSERT INTO tableros_colaborador (proyecto_id, usuario_id, nombre)
            VALUES ($1,$2,$3)
-           RETURNING id, proyecto_id, usuario_id, nombre, creado_en`,
+           RETURNING id, proyecto_id, usuario_id, nombre, fondo, creado_en`,
           [proyectoId, usuarioId, (nombre || "Mi tablero").slice(0, 80)]
         );
         tablero = mapTablero(rows[0]);
@@ -401,6 +407,47 @@ export async function obtenerOCrearTableroColaborador(
     return tablero;
   } catch (err) {
     console.error("[Tablero] Error al crear tablero:", err);
+    return null;
+  }
+}
+
+/** Actualiza el nombre y/o el fondo del tablero del colaborador. */
+export async function actualizarTableroColaborador(
+  id: string,
+  data: { nombre?: string; fondo?: string | null }
+): Promise<TableroColaborador | null> {
+  try {
+    const pool = await getDb();
+    if (!pool) return null;
+    const sets: string[] = [];
+    const vals: unknown[] = [];
+    let idx = 1;
+    if (data.nombre !== undefined) {
+      sets.push(`nombre=$${idx++}`);
+      vals.push(data.nombre.slice(0, 80));
+    }
+    if (data.fondo !== undefined) {
+      sets.push(`fondo=$${idx++}`);
+      vals.push(data.fondo || null);
+    }
+    if (!sets.length) {
+      const { rows } = await pool.query(
+        `SELECT id, proyecto_id, usuario_id, nombre, fondo, creado_en
+         FROM tableros_colaborador WHERE id=$1 LIMIT 1`,
+        [id]
+      );
+      return rows.length ? mapTablero(rows[0]) : null;
+    }
+    vals.push(id);
+    const { rows } = await pool.query(
+      `UPDATE tableros_colaborador SET ${sets.join(", ")}
+       WHERE id=$${idx}
+       RETURNING id, proyecto_id, usuario_id, nombre, fondo, creado_en`,
+      vals
+    );
+    return rows.length ? mapTablero(rows[0]) : null;
+  } catch (err) {
+    console.error("[Tablero] Error al actualizar tablero:", err);
     return null;
   }
 }
@@ -681,10 +728,10 @@ export async function crearTarjetaTablero(
     const hitoNum = data.hitoMacroId ? Number(data.hitoMacroId) : NaN;
     const { rows } = await pool.query(
       `INSERT INTO tarjetas_tablero
-        (columna_id, proyecto_id, hito_macro_id, titulo, descripcion, orden,
-         fecha_inicio, fecha_vence, fecha_completada, asignado_a,
+        (columna_id, proyecto_id, hito_macro_id, titulo, descripcion, portada,
+         orden, fecha_inicio, fecha_vence, fecha_completada, asignado_a,
          etiquetas, checklist)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb)
        RETURNING id`,
       [
         data.columnaId,
@@ -692,6 +739,7 @@ export async function crearTarjetaTablero(
         Number.isInteger(hitoNum) && hitoNum > 0 ? hitoNum : null,
         data.titulo.slice(0, 200),
         (data.descripcion || "").slice(0, 10000),
+        data.portada || null,
         orden,
         data.fechaInicio?.slice(0, 10) || null,
         data.fechaVence?.slice(0, 10) || null,
@@ -725,6 +773,10 @@ export async function actualizarTarjetaTablero(
     if (data.descripcion !== undefined) {
       sets.push(`descripcion=$${idx++}`);
       vals.push((data.descripcion || "").slice(0, 10000));
+    }
+    if (data.portada !== undefined) {
+      sets.push(`portada=$${idx++}`);
+      vals.push(data.portada || null);
     }
     if (data.orden !== undefined) {
       sets.push(`orden=$${idx++}`);
@@ -1328,7 +1380,7 @@ export async function obtenerSeguimientoTableros(
       where.push(`t.proyecto_id=$${vals.length}`);
     }
     const { rows } = await pool.query(
-      `SELECT t.id, t.proyecto_id, t.usuario_id, t.nombre, t.creado_en,
+      `SELECT t.id, t.proyecto_id, t.usuario_id, t.nombre, t.fondo, t.creado_en,
               u.email, u.nombre AS usuario_nombre, u.rol, u.activo,
               u.creado_en AS usuario_creado_en,
               p.nombre AS proyecto_nombre

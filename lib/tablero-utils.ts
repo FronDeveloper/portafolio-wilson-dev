@@ -45,6 +45,86 @@ export function urlHttpSegura(valor: unknown): string | null {
   }
 }
 
+/** Degradados predefinidos para fondos de tablero y portadas de tarjeta. */
+export const FONDOS_TABLERO: Array<{ id: string; nombre: string; css: string }> = [
+  {
+    id: "grad:azul",
+    nombre: "Azul Indexxel",
+    css: "linear-gradient(135deg, #1d4ed8 0%, #6366f1 55%, #a78bfa 100%)",
+  },
+  {
+    id: "grad:oceano",
+    nombre: "Océano",
+    css: "linear-gradient(135deg, #0ea5e9 0%, #1d4ed8 100%)",
+  },
+  {
+    id: "grad:menta",
+    nombre: "Menta",
+    css: "linear-gradient(135deg, #10b981 0%, #0ea5e9 100%)",
+  },
+  {
+    id: "grad:atardecer",
+    nombre: "Atardecer",
+    css: "linear-gradient(135deg, #f59e0b 0%, #ef4444 85%)",
+  },
+  {
+    id: "grad:lila",
+    nombre: "Lila",
+    css: "linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)",
+  },
+  {
+    id: "grad:pizarra",
+    nombre: "Pizarra",
+    css: "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
+  },
+];
+
+const FONDOS_POR_ID = new Map(FONDOS_TABLERO.map((f) => [f.id, f]));
+
+export function esColorHex(valor: unknown): valor is string {
+  return typeof valor === "string" && /^#[0-9a-fA-F]{6}$/.test(valor.trim());
+}
+
+/**
+ * Normaliza un fondo/portada: color hex, degradado predefinido (`grad:*`) o
+ * URL http(s). Devuelve null si está vacío o no es válido.
+ */
+export function normalizarFondo(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const v = valor.trim();
+  if (!v) return null;
+  if (esColorHex(v)) return v.toLowerCase();
+  if (FONDOS_POR_ID.has(v)) return v;
+  return urlHttpSegura(v);
+}
+
+export interface EstiloFondo {
+  backgroundColor?: string;
+  backgroundImage?: string;
+  backgroundSize?: string;
+  backgroundPosition?: string;
+  backgroundRepeat?: string;
+}
+
+/** Convierte un fondo normalizado en estilos CSS seguros para React. */
+export function estiloFondo(valor?: string | null): EstiloFondo | undefined {
+  if (!valor) return undefined;
+  const v = valor.trim();
+  if (esColorHex(v)) return { backgroundColor: v.toLowerCase() };
+  const grad = FONDOS_POR_ID.get(v);
+  if (grad) return { backgroundImage: grad.css };
+  const url = urlHttpSegura(v);
+  if (url) {
+    return {
+      backgroundImage: `url("${url.replace(/"/g, "%22")}")`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+    };
+  }
+  return undefined;
+}
+
 export function inferirTipoAdjunto(url: string): TipoAdjuntoTablero {
   const u = url.toLowerCase();
   if (u.includes("drive.google.") || u.includes("docs.google.")) return "drive";

@@ -3,16 +3,19 @@ import {
   contextoColaborador,
   errorJson,
   leerJson,
+  tableroDe,
   textoSimple,
   type ContextoColaborador,
 } from "@/lib/tablero-api";
 import {
+  actualizarTableroColaborador,
   listarColumnasTablero,
   listarEtiquetasProyecto,
   listarHitosMacroProyecto,
   listarTarjetasDeTablero,
   obtenerOCrearTableroColaborador,
 } from "@/lib/tablero-db";
+import { normalizarFondo } from "@/lib/tablero-utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,4 +72,43 @@ export async function POST(request: Request) {
   if (!ctx.ok) return ctx.error;
   const nombre = textoSimple(body.nombre, 80) || undefined;
   return cargarTablero(ctx.valor, nombre);
+}
+
+/**
+ * PATCH /api/panel/tablero
+ * Body: { proyectoId, nombre?, fondo? }. Personaliza el tablero: nombre o
+ * fondo (color hex, degradado `grad:*` o URL de imagen http(s); vacío lo quita).
+ */
+export async function PATCH(request: Request) {
+  const body = await leerJson(request);
+  if (!body) return errorJson("JSON inválido.", 400);
+  const ctxRes = await contextoColaborador(request, body.proyectoId);
+  if (!ctxRes.ok) return ctxRes.error;
+  const ctx = ctxRes.valor;
+
+  const data: { nombre?: string; fondo?: string | null } = {};
+  if (body.nombre !== undefined) {
+    const nombre = textoSimple(body.nombre, 80);
+    if (!nombre) return errorJson("El nombre del tablero es obligatorio.", 400);
+    data.nombre = nombre;
+  }
+  if (body.fondo !== undefined) {
+    const fondo = normalizarFondo(body.fondo);
+    if (body.fondo && !fondo) {
+      return errorJson(
+        "Fondo inválido. Usa un color, un degradado o una URL de imagen http(s).",
+        400
+      );
+    }
+    data.fondo = fondo;
+  }
+  if (data.nombre === undefined && data.fondo === undefined) {
+    return errorJson("Nada que actualizar.", 400);
+  }
+
+  const tablero = await tableroDe(ctx, true);
+  if (!tablero) return errorJson("No se pudo abrir tu tablero.", 500);
+  const actualizado = await actualizarTableroColaborador(tablero.id, data);
+  if (!actualizado) return errorJson("No se pudo actualizar tu tablero.", 500);
+  return NextResponse.json({ ok: true, tablero: actualizado });
 }

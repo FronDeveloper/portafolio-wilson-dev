@@ -5,6 +5,7 @@ import type { Hito } from "@/lib/proyectos-db";
 import type {
   ColumnaTablero,
   EtiquetaProyecto,
+  ProyectoResumenTablero,
   TableroSeguimiento,
   TarjetaTablero,
 } from "@/lib/tablero-tipos";
@@ -47,8 +48,6 @@ async function apiComentario(
     return false;
   }
 }
-import type { ProyectoResumenTablero } from "./PanelHitosMacro";
-
 const COLORES_ETIQUETA = [
   "#6366f1",
   "#3b82f6",

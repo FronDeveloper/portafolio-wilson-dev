@@ -84,6 +84,34 @@ select:focus {
   outline: none;
 }
 
+/* Editor de descripción de tarjetas: listas con viñetas reales. */
+.editor-descripcion ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+.editor-descripcion ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+.editor-descripcion li {
+  margin: 0.1rem 0;
+}
+.editor-descripcion li::marker {
+  color: var(--tinta-suave);
+}
+.editor-descripcion code {
+  border-radius: 0.25rem;
+  background: rgba(15, 41, 78, 0.08);
+  padding: 0.05rem 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.editor-descripcion div {
+  min-height: 1.35em;
+}
+
 /* Barra de desplazamiento discreta en escritorio. */
 @media (min-width: 768px) {
   * {

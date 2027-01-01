@@ -3,8 +3,9 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { EtiquetaProyecto, TarjetaTablero } from "@/lib/tablero-tipos";
-import { estaVencida, fechaCortaTablero } from "@/lib/tablero-utils";
+import { estiloFondo, estaVencida, fechaCortaTablero } from "@/lib/tablero-utils";
 import { EtiquetaChip } from "./EtiquetaChip";
+import { MarkdownLite } from "./MarkdownLite";
 
 interface TarjetaKanbanProps {
   tarjeta: TarjetaTablero;
@@ -50,11 +51,21 @@ export function TarjetaKanban({
     .filter((e): e is EtiquetaProyecto => Boolean(e));
   const vencida = !tarjeta.fechaCompletada && estaVencida(tarjeta.fechaVence);
   const hechos = tarjeta.checklist.filter((c) => c.hecho).length;
-  const descripcionCorta = tarjeta.descripcion
-    .replace(/[#*`>_-]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 110);
+  const lineasDescripcion = tarjeta.descripcion
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const recortarLinea = (l: string) =>
+    l.length > 140 ? `${l.slice(0, 137).trimEnd()}…` : l;
+  const descripcionVisible = lineasDescripcion
+    .slice(0, 4)
+    .map(recortarLinea)
+    .join("\n");
+  const hayMasDescripcion =
+    lineasDescripcion.length > 4 ||
+    lineasDescripcion.slice(0, 4).some((l) => l.length > 140);
+  const portadaEstilo = estiloFondo(tarjeta.portada);
 
   const resumen = [
     "Tarjeta:",
@@ -88,12 +99,20 @@ export function TarjetaKanban({
           onAbrir(tarjeta.id);
         }
       }}
-      className={`group relative rounded-xl border bg-superficie p-3 text-left shadow-sm transition cursor-pointer select-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-acento ${
+      className={`group relative overflow-hidden rounded-xl border bg-superficie p-3 text-left shadow-sm transition cursor-pointer select-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-acento ${
         vencida
           ? "border-red-500/60 hover:border-red-500"
           : "border-borde hover:border-acento/60 hover:shadow-md"
       } ${soloLectura ? "cursor-pointer" : "active:cursor-grabbing"}`}
     >
+      {portadaEstilo ? (
+        <div
+          className="-mx-3 -mt-3 mb-2.5 h-20 w-[calc(100%+1.5rem)]"
+          style={portadaEstilo}
+          aria-hidden="true"
+        />
+      ) : null}
+
       {etiquetas.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
           {etiquetas.slice(0, 4).map((e) => (
@@ -109,10 +128,15 @@ export function TarjetaKanban({
         {tarjeta.titulo}
       </p>
 
-      {descripcionCorta ? (
-        <p className="mt-1 text-[11px] leading-snug text-tinta-suave line-clamp-2">
-          {descripcionCorta}
-        </p>
+      {descripcionVisible ? (
+        <div className="mt-1">
+          <MarkdownLite texto={descripcionVisible} compacto />
+          {hayMasDescripcion ? (
+            <span className="text-[10px] text-tinta-suave" aria-hidden="true">
+              …
+            </span>
+          ) : null}
+        </div>
       ) : null}
 
       {(tarjeta.fechaVence ||

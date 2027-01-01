@@ -9,7 +9,15 @@ import type {
   TarjetaTablero,
   UsuarioMini,
 } from "@/lib/tablero-tipos";
-import { fechaCortaTablero, fechaHoraCorta, iniciales } from "@/lib/tablero-utils";
+import {
+  FONDOS_TABLERO,
+  estiloFondo,
+  fechaCortaTablero,
+  fechaHoraCorta,
+  iniciales,
+  urlHttpSegura,
+} from "@/lib/tablero-utils";
+import { EditorDescripcion, type EditorDescripcionHandle } from "./EditorDescripcion";
 import { EtiquetaChip } from "./EtiquetaChip";
 import { MarkdownLite } from "./MarkdownLite";
 
@@ -36,6 +44,7 @@ const ICONO_ADJUNTO: Record<string, string> = {
 export interface CambiosTarjetaDetalle {
   titulo?: string;
   descripcion?: string;
+  portada?: string | null;
   hitoMacroId?: string | null;
   fechaInicio?: string | null;
   fechaVence?: string | null;
@@ -142,8 +151,9 @@ export function TarjetaDetalle({
   onReaccionar,
 }: TarjetaDetalleProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const descRef = useRef<HTMLTextAreaElement>(null);
-  const etiquetasRef = useRef<HTMLDivElement>(null);
+  const editorDescRef = useRef<EditorDescripcionHandle>(null);
+  const portadaRef = useRef<HTMLElement>(null);
+  const etiquetasRef = useRef<HTMLElement>(null);
   const checklistRef = useRef<HTMLElement>(null);
   const fechasRef = useRef<HTMLElement>(null);
   const adjuntosRef = useRef<HTMLElement>(null);
@@ -166,6 +176,9 @@ export function TarjetaDetalle({
   const [nuevaEtiquetaNombre, setNuevaEtiquetaNombre] = useState("");
   const [nuevaEtiquetaColor, setNuevaEtiquetaColor] = useState("#6366f1");
   const [creandoEtiqueta, setCreandoEtiqueta] = useState(false);
+
+  const [portadaUrl, setPortadaUrl] = useState("");
+  const [portadaError, setPortadaError] = useState("");
 
   const [adjUrl, setAdjUrl] = useState("");
   const [adjNombre, setAdjNombre] = useState("");
@@ -228,6 +241,8 @@ export function TarjetaDetalle({
     setAdjUrl("");
     setAdjNombre("");
     setMenciones(null);
+    setPortadaUrl("");
+    setPortadaError("");
   }, [tarjeta.id]);
 
   // Bloqueo de scroll, foco inicial, trampa de foco y restauración al cerrar.
@@ -318,26 +333,22 @@ export function TarjetaDetalle({
 
   const guardarDescripcion = () => {
     const limpia = descripcion.replace(/\r\n/g, "\n").trim().slice(0, 10000);
+    setDescFoco(false);
     if (limpia !== tarjeta.descripcion) {
       void onActualizar?.({ descripcion: limpia });
     }
     setModoDesc("preview");
   };
 
-  const insertarEnDescripcion = (antes: string, despues: string, marcador: string) => {
-    const ta = descRef.current;
-    if (!ta || soloLectura) return;
-    const inicio = ta.selectionStart ?? descripcion.length;
-    const fin = ta.selectionEnd ?? descripcion.length;
-    const seleccion = descripcion.slice(inicio, fin) || marcador;
-    const nueva =
-      descripcion.slice(0, inicio) + antes + seleccion + despues + descripcion.slice(fin);
-    setDescripcion(nueva);
-    window.requestAnimationFrame(() => {
-      ta.focus();
-      const p = inicio + antes.length;
-      ta.setSelectionRange(p, p + seleccion.length);
-    });
+  const aplicarPortadaUrl = () => {
+    const url = urlHttpSegura(portadaUrl);
+    if (!url) {
+      setPortadaError("Escribe una URL http(s) válida (https://…).");
+      return;
+    }
+    setPortadaError("");
+    setPortadaUrl("");
+    void onActualizar?.({ portada: url });
   };
 
   const guardarChecklist = (items: ChecklistItem[]) => {
@@ -434,9 +445,23 @@ export function TarjetaDetalle({
     }
   };
 
-  const irA = (ref: React.RefObject<HTMLElement | null>, extra?: () => void) => {
+  const irA = (
+    ref: React.RefObject<HTMLElement | null>,
+    extra?: () => void,
+    selectorFoco?: string
+  ) => {
     extra?.();
-    scrollSuave(ref.current);
+    const el = ref.current;
+    scrollSuave(el);
+    if (!el) return;
+    window.setTimeout(() => {
+      const objetivo =
+        (selectorFoco ? el.querySelector<HTMLElement>(selectorFoco) : null) ||
+        el.querySelector<HTMLElement>(
+          'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+      objetivo?.focus({ preventScroll: true });
+    }, 140);
   };
 
   const checklistHechos = tarjeta.checklist.filter((c) => c.hecho).length;
@@ -560,35 +585,165 @@ export function TarjetaDetalle({
               aria-label="Acciones de la tarjeta"
             >
               <AccionRapida
+                icono="🖼"
+                etiqueta="Portada"
+                onClick={() => irA(portadaRef)}
+              />
+              <AccionRapida
                 icono="📎"
                 etiqueta="Añadir"
-                onClick={() => irA(adjuntosRef)}
+                onClick={() =>
+                  irA(adjuntosRef, undefined, soloLectura ? undefined : "#adj-url")
+                }
               />
               <AccionRapida
                 icono="🏷"
                 etiqueta="Etiquetas"
                 onClick={() =>
-                  irA(etiquetasRef, () => {
-                    if (!soloLectura) setNuevaEtiquetaNombre("");
-                  })
+                  irA(
+                    etiquetasRef,
+                    () => {
+                      if (!soloLectura) setNuevaEtiquetaNombre("");
+                    },
+                    !soloLectura && onCrearEtiqueta
+                      ? "#nueva-etiqueta-nombre"
+                      : undefined
+                  )
                 }
               />
-              <AccionRapida icono="📅" etiqueta="Fechas" onClick={() => irA(fechasRef)} />
+              <AccionRapida
+                icono="📅"
+                etiqueta="Fechas"
+                onClick={() => irA(fechasRef, undefined, 'input[type="date"]')}
+              />
               <AccionRapida
                 icono="☑"
                 etiqueta="Checklist"
                 onClick={() =>
-                  irA(checklistRef, () => {
-                    if (!soloLectura) setMostrarChecklist(true);
-                  })
+                  irA(
+                    checklistRef,
+                    () => {
+                      if (!soloLectura) setMostrarChecklist(true);
+                    },
+                    !soloLectura ? "#nuevo-item-checklist" : undefined
+                  )
                 }
               />
               <AccionRapida
                 icono="👤"
                 etiqueta="Miembros"
-                onClick={() => irA(miembrosRef)}
+                onClick={() =>
+                  irA(miembrosRef, undefined, 'select[aria-label="Hito macro vinculado"]')
+                }
               />
             </div>
+
+            {/* Portada */}
+            <section
+              ref={portadaRef}
+              aria-labelledby="detalle-portada-titulo"
+              className="scroll-mt-4"
+            >
+              <h3
+                id="detalle-portada-titulo"
+                className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
+              >
+                Portada
+              </h3>
+              {tarjeta.portada ? (
+                <div
+                  className="mb-2 h-20 w-full rounded-xl border border-borde"
+                  style={estiloFondo(tarjeta.portada)}
+                  role="img"
+                  aria-label="Portada actual de la tarjeta"
+                />
+              ) : null}
+              {soloLectura ? (
+                !tarjeta.portada ? (
+                  <p className="text-[11px] text-tinta-suave">Sin portada.</p>
+                ) : null
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {FONDOS_TABLERO.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => void onActualizar?.({ portada: f.id })}
+                        aria-label={`Portada ${f.nombre}`}
+                        aria-pressed={tarjeta.portada === f.id}
+                        title={f.nombre}
+                        className={`h-7 w-11 rounded-md border-2 transition ${
+                          tarjeta.portada === f.id
+                            ? "border-tinta"
+                            : "border-transparent hover:border-borde-fuerte"
+                        }`}
+                        style={{ backgroundImage: f.css }}
+                      />
+                    ))}
+                    {COLORES_ETIQUETA.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => void onActualizar?.({ portada: c })}
+                        aria-label={`Portada color ${c}`}
+                        aria-pressed={(tarjeta.portada || "").toLowerCase() === c}
+                        className={`h-6 w-6 rounded-full border-2 transition ${
+                          (tarjeta.portada || "").toLowerCase() === c
+                            ? "border-tinta scale-110"
+                            : "border-transparent hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: c }}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <label htmlFor="portada-url" className="sr-only">
+                      URL de imagen para la portada
+                    </label>
+                    <input
+                      id="portada-url"
+                      type="url"
+                      value={portadaUrl}
+                      onChange={(e) => {
+                        setPortadaUrl(e.target.value);
+                        if (portadaError) setPortadaError("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          aplicarPortadaUrl();
+                        }
+                      }}
+                      placeholder="URL de imagen (https://…)"
+                      className={`${claseInput} min-w-[180px] flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={aplicarPortadaUrl}
+                      disabled={!portadaUrl.trim()}
+                      className="rounded-lg bg-acento px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-acento-hover disabled:opacity-40"
+                    >
+                      Aplicar
+                    </button>
+                    {tarjeta.portada ? (
+                      <button
+                        type="button"
+                        onClick={() => void onActualizar?.({ portada: null })}
+                        className="rounded-lg border border-borde px-3 py-1.5 text-[11px] font-medium text-tinta-suave hover:border-borde-fuerte hover:text-tinta"
+                      >
+                        Quitar
+                      </button>
+                    ) : null}
+                  </div>
+                  {portadaError ? (
+                    <p className="mt-1 text-[10px] text-red-700" role="alert">
+                      {portadaError}
+                    </p>
+                  ) : null}
+                </>
+              )}
+            </section>
 
             {/* Descripción */}
             <section aria-labelledby="detalle-desc-titulo">
@@ -605,7 +760,10 @@ export function TarjetaDetalle({
                       <>
                         <button
                           type="button"
-                          onClick={() => setModoDesc("preview")}
+                          onClick={() => {
+                            setDescFoco(false);
+                            setModoDesc("preview");
+                          }}
                           className="rounded-md border border-borde px-2 py-0.5 text-[10px] text-tinta-suave hover:text-tinta"
                         >
                           Vista previa
@@ -613,7 +771,7 @@ export function TarjetaDetalle({
                         <button
                           type="button"
                           onClick={guardarDescripcion}
-                          disabled={descripcion === tarjeta.descripcion}
+                          disabled={descripcion.trim() === tarjeta.descripcion}
                           className="rounded-md bg-acento px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-acento-hover disabled:opacity-40"
                         >
                           Guardar
@@ -641,7 +799,8 @@ export function TarjetaDetalle({
                   >
                     <button
                       type="button"
-                      onClick={() => insertarEnDescripcion("**", "**", "texto")}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => editorDescRef.current?.negrita()}
                       className="rounded px-2 py-0.5 text-[11px] font-bold text-tinta-suave hover:bg-tinta/10 hover:text-tinta"
                       title="Negrita"
                       aria-label="Aplicar negrita"
@@ -650,35 +809,36 @@ export function TarjetaDetalle({
                     </button>
                     <button
                       type="button"
-                      onClick={() => insertarEnDescripcion("\n- ", "", "elemento")}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => editorDescRef.current?.lista()}
                       className="rounded px-2 py-0.5 text-[11px] font-medium text-tinta-suave hover:bg-tinta/10 hover:text-tinta"
-                      title="Lista con viñetas"
+                      title="Lista con viñetas (Enter crea el siguiente punto)"
+                      aria-label="Insertar lista con viñetas"
                     >
                       • Lista
                     </button>
                     <button
                       type="button"
-                      onClick={() => insertarEnDescripcion("`", "`", "código")}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => editorDescRef.current?.codigo()}
                       className="rounded px-2 py-0.5 font-mono text-[11px] text-tinta-suave hover:bg-tinta/10 hover:text-tinta"
                       title="Código en línea"
+                      aria-label="Aplicar código en línea"
                     >
                       {"</>"}
                     </button>
                     <span className="ml-auto text-[10px] text-tinta-suave">
-                      Markdown básico: **negrita**, `código`, - lista
+                      Enter en una lista crea el siguiente punto
                     </span>
                   </div>
-                  <textarea
-                    ref={descRef}
-                    value={descripcion}
-                    onChange={(e) => setDescripcion(e.target.value)}
+                  <EditorDescripcion
+                    ref={editorDescRef}
+                    valor={descripcion}
+                    onChange={setDescripcion}
                     onFocus={() => setDescFoco(true)}
                     onBlur={() => setDescFoco(false)}
-                    rows={6}
-                    maxLength={10000}
                     placeholder="Describe el trabajo, criterios de aceptación, enlaces…"
-                    aria-label="Descripción de la tarjeta"
-                    className="w-full resize-y rounded-b-xl bg-fondo px-3 py-2 text-xs leading-relaxed text-tinta placeholder-tinta-suave focus:outline-none"
+                    ariaLabel="Descripción de la tarjeta"
                   />
                 </div>
               ) : (
@@ -690,8 +850,8 @@ export function TarjetaDetalle({
                     if (!soloLectura) setModoDesc("editar");
                   }}
                 >
-                  {tarjeta.descripcion ? (
-                    <MarkdownLite texto={tarjeta.descripcion} />
+                  {descripcion.trim() ? (
+                    <MarkdownLite texto={descripcion} />
                   ) : (
                     <p className="text-xs italic text-tinta-suave">
                       {soloLectura
@@ -966,18 +1126,18 @@ export function TarjetaDetalle({
             </section>
 
             {/* Etiquetas */}
-            <section aria-labelledby="detalle-etiquetas-titulo" className="scroll-mt-4">
+            <section
+              ref={etiquetasRef}
+              aria-labelledby="detalle-etiquetas-titulo"
+              className="scroll-mt-4"
+            >
               <h3
                 id="detalle-etiquetas-titulo"
                 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-tinta-suave"
               >
                 Etiquetas
               </h3>
-              <div
-                ref={etiquetasRef}
-                tabIndex={-1}
-                className="flex flex-wrap gap-1.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-acento"
-              >
+              <div className="flex flex-wrap gap-1.5 rounded-lg">
                 {etiquetas.length === 0 ? (
                   <p className="text-[11px] text-tinta-suave">Sin etiquetas disponibles.</p>
                 ) : (

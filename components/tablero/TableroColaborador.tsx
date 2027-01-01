@@ -6,6 +6,7 @@ import type { Hito } from "@/lib/proyectos-db";
 import type {
   ColumnaTablero,
   EtiquetaProyecto,
+  ProyectoResumenTablero,
   TableroColaborador as TableroInfo,
   TarjetaAdjunto,
   TarjetaComentario,
@@ -22,6 +23,7 @@ import {
   coincideVencimiento,
   esColumnaHecha,
   estaVencida,
+  estiloFondo,
   fechaCortaTablero,
   inferirTipoAdjunto,
   normalizarTexto,
@@ -29,7 +31,6 @@ import {
 } from "@/lib/tablero-utils";
 import type { EdicionColumna } from "./ColumnaKanban";
 import { EtiquetaChip } from "./EtiquetaChip";
-import { PanelHitosMacro, type ProyectoResumenTablero } from "./PanelHitosMacro";
 import { TableroKanban } from "./TableroKanban";
 import { TarjetaDetalle, type CambiosTarjetaDetalle } from "./TarjetaDetalle";
 import { ToolbarTablero } from "./ToolbarTablero";
@@ -134,7 +135,6 @@ export function TableroColaborador({
   const [filtroVencimiento, setFiltroVencimiento] = useState<FiltroVencimiento | null>(null);
   const [soloMias, setSoloMias] = useState(false);
   const [vista, setVista] = useState<"tablero" | "lista">("tablero");
-  const [panelHitosAbierto, setPanelHitosAbierto] = useState(true);
   const [tarjetaAbiertaId, setTarjetaAbiertaId] = useState<string | null>(null);
   const [columnaEnfocadaId, setColumnaEnfocadaId] = useState<string | null>(null);
   const [composerSignal, setComposerSignal] = useState<{
@@ -498,33 +498,28 @@ export function TableroColaborador({
     [hitosMacro, crearTarjeta, onToast]
   );
 
-  const usarHito = useCallback(
-    (hito: Hito) => {
-      const colId =
-        columnaEnfocadaId && columnasOrdenadas.some((c) => c.id === columnaEnfocadaId)
-          ? columnaEnfocadaId
-          : columnasOrdenadas[0]?.id;
-      if (!colId) {
-        onToast("Primero crea una columna en tu tablero.");
+  const cambiarFondo = useCallback(
+    async (nuevoFondo: string | null) => {
+      if (!proyectoId || !tablero) return;
+      const anterior = tablero;
+      setTablero((prev) =>
+        prev ? { ...prev, fondo: nuevoFondo || undefined } : prev
+      );
+      const res = await pedir("/api/panel/tablero", {
+        method: "PATCH",
+        body: JSON.stringify({ proyectoId, fondo: nuevoFondo }),
+      });
+      if (!res.ok) {
+        setTablero(anterior);
+        onToast(res.error || "No se pudo cambiar el fondo del tablero.");
         return;
       }
-      // Si había filtros activos la tarjeta nueva podría quedar oculta.
-      limpiarFiltros();
-      setVista("tablero");
-      const columna = columnasOrdenadas.find((c) => c.id === colId);
-      void crearDesdeHito(hito.id, colId).then((ok) => {
-        if (ok && columna) {
-          onToast(`Tarjeta creada en «${columna.titulo}»`);
-        }
-      });
+      if (res.data?.tablero) {
+        setTablero(res.data.tablero);
+      }
+      onToast(nuevoFondo ? "Fondo del tablero actualizado" : "Fondo del tablero quitado");
     },
-    [
-      columnaEnfocadaId,
-      columnasOrdenadas,
-      crearDesdeHito,
-      limpiarFiltros,
-      onToast,
-    ]
+    [proyectoId, tablero, onToast]
   );
 
   const dnd = useTableroDnD({
@@ -656,6 +651,7 @@ export function TableroColaborador({
       const parche: Partial<TarjetaTablero> = {};
       if (cambios.titulo !== undefined) parche.titulo = cambios.titulo;
       if (cambios.descripcion !== undefined) parche.descripcion = cambios.descripcion;
+      if (cambios.portada !== undefined) parche.portada = cambios.portada ?? undefined;
       if (cambios.hitoMacroId !== undefined) {
         parche.hitoMacroId = cambios.hitoMacroId ?? undefined;
       }
@@ -1117,16 +1113,13 @@ export function TableroColaborador({
       ) : null}
 
       {cargando ? (
-        <div className="flex flex-col gap-3 lg:flex-row" aria-busy="true" aria-live="polite">
-          <div className="h-40 w-full shrink-0 animate-pulse rounded-2xl border border-borde bg-superficie/60 lg:w-72" />
-          <div className="flex flex-1 gap-3 overflow-hidden">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-64 w-[280px] shrink-0 animate-pulse rounded-2xl border border-borde bg-superficie/60"
-              />
-            ))}
-          </div>
+        <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-live="polite">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-64 w-[280px] shrink-0 animate-pulse rounded-2xl border border-borde bg-superficie/60"
+            />
+          ))}
           <span className="sr-only">Cargando tu tablero…</span>
         </div>
       ) : errorCarga ? (
@@ -1162,6 +1155,8 @@ export function TableroColaborador({
               visibles: tarjetasFiltradas.length,
               vencidas: totalVencidas,
             }}
+            fondo={tablero?.fondo}
+            onCambiarFondo={cambiarFondo}
             onNuevaTarjeta={abrirComposer}
           />
 
@@ -1180,15 +1175,14 @@ export function TableroColaborador({
             onDragEnd={dnd.handleDragEnd}
             onDragCancel={dnd.handleDragCancel}
           >
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
-              <PanelHitosMacro
-                hitosMacro={hitosMacro}
-                tarjetas={tarjetasActivas}
-                abierto={panelHitosAbierto}
-                onToggle={() => setPanelHitosAbierto((v) => !v)}
-                onUsarHito={usarHito}
-              />
-
+            <div
+              className={`flex flex-col gap-3 lg:flex-row lg:items-start ${
+                tablero?.fondo
+                  ? "-mx-1 rounded-2xl border border-borde p-3 shadow-inner sm:mx-0"
+                  : ""
+              }`}
+              style={estiloFondo(tablero?.fondo)}
+            >
               {vista === "tablero" ? (
                 <TableroKanban
                   columnas={columnasOrdenadas}

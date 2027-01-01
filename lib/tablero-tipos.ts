@@ -35,6 +35,8 @@ export interface TableroColaborador {
   proyectoId: string;
   usuarioId: string;
   nombre: string;
+  /** Fondo personalizado: hex, `grad:*` o URL de imagen http(s). */
+  fondo?: string;
   creadoEn: string;
 }
 
@@ -82,6 +84,8 @@ export interface TarjetaTablero {
   hitoMacroId?: string;
   titulo: string;
   descripcion: string;
+  /** Portada de la tarjeta: hex, `grad:*` o URL de imagen http(s). */
+  portada?: string;
   orden: number;
   fechaInicio?: string;
   fechaVence?: string;
@@ -95,6 +99,16 @@ export interface TarjetaTablero {
   creadoEn: string;
   actualizadoEn: string;
   archivada: boolean;
+}
+
+/** Resumen del proyecto que acompaña a los tableros por colaborador. */
+export interface ProyectoResumenTablero {
+  id: string;
+  nombre: string;
+  cliente?: string;
+  descripcion?: string;
+  estado?: string;
+  fechaEntrega?: string;
 }
 
 export interface EtiquetaProyecto {
@@ -116,6 +130,7 @@ export interface TarjetaInput {
   columnaId: string;
   titulo: string;
   descripcion?: string;
+  portada?: string;
   hitoMacroId?: string;
   fechaInicio?: string;
   fechaVence?: string;
@@ -138,6 +153,7 @@ export type TarjetaUpdate = Partial<
   >
 > & {
   hitoMacroId?: string | null;
+  portada?: string | null;
   orden?: number;
   fechaCompletada?: string | null;
 };

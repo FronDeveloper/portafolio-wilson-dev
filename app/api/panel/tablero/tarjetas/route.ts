@@ -34,7 +34,7 @@ import {
   type TarjetaTablero,
   type TarjetaUpdate,
 } from "@/lib/tablero-db";
-import { esColumnaHecha } from "@/lib/tablero-utils";
+import { esColumnaHecha, normalizarFondo } from "@/lib/tablero-utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -149,6 +149,17 @@ export async function POST(request: Request) {
   if (!titulo) return errorJson("El título de la tarjeta es obligatorio.", 400);
 
   const descripcion = textoLibre(body.descripcion, 10000);
+  let portada: string | undefined;
+  if (body.portada !== undefined && body.portada !== null && body.portada !== "") {
+    const p = normalizarFondo(body.portada);
+    if (!p) {
+      return errorJson(
+        "Portada inválida. Usa un color, un degradado o una URL de imagen http(s).",
+        400
+      );
+    }
+    portada = p;
+  }
   const fechaInicio = fechaDia(body.fechaInicio);
   const fechaVence = fechaDia(body.fechaVence);
   if (!rangoFechasValido(fechaInicio, fechaVence)) {
@@ -188,6 +199,7 @@ export async function POST(request: Request) {
     columnaId: columna.id,
     titulo,
     descripcion,
+    portada,
     hitoMacroId,
     fechaInicio: fechaInicio || undefined,
     fechaVence: fechaVence || undefined,
@@ -286,6 +298,19 @@ export async function PATCH(request: Request) {
     if (descripcion !== tarjeta.descripcion) {
       data.descripcion = descripcion;
       cambios.push("descripción");
+    }
+  }
+  if (body.portada !== undefined) {
+    const portada = normalizarFondo(body.portada);
+    if (body.portada && !portada) {
+      return errorJson(
+        "Portada inválida. Usa un color, un degradado o una URL de imagen http(s).",
+        400
+      );
+    }
+    if ((portada || "") !== (tarjeta.portada || "")) {
+      data.portada = portada || null;
+      cambios.push("portada");
     }
   }
 

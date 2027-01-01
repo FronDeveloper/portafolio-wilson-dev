@@ -6,6 +6,7 @@ import React from "react";
  * Renderizador Markdown mínimo y seguro (sin dangerouslySetInnerHTML).
  * Soporta: **negrita**, `código`, @menciones, listas con "- " o "* " y
  * saltos de línea. Todo lo demás se muestra como texto plano.
+ * `compacto` reduce tipografía y espaciado para las tarjetas del tablero.
  */
 
 function inline(texto: string, prefijo: string): React.ReactNode[] {
@@ -44,9 +45,11 @@ function inline(texto: string, prefijo: string): React.ReactNode[] {
 export function MarkdownLite({
   texto,
   className = "",
+  compacto = false,
 }: {
   texto: string;
   className?: string;
+  compacto?: boolean;
 }) {
   const lineas = (texto || "").replace(/\r\n/g, "\n").split("\n");
   const bloques: React.ReactNode[] = [];
@@ -57,7 +60,14 @@ export function MarkdownLite({
   const cerrarLista = () => {
     if (!lista.length) return;
     bloques.push(
-      <ul key={`ul-${clave++}`} className="list-disc pl-5 space-y-0.5">
+      <ul
+        key={`ul-${clave++}`}
+        className={
+          compacto
+            ? "list-disc space-y-0.5 pl-4 marker:text-tinta-suave"
+            : "list-disc space-y-0.5 pl-5"
+        }
+      >
         {lista.map((item, idx) => (
           <li key={idx}>{inline(item, `l${clave}-${idx}`)}</li>
         ))}
@@ -77,10 +87,10 @@ export function MarkdownLite({
   };
 
   for (const linea of lineas) {
-    const itemLista = linea.match(/^\s*[-*]\s+(.*)$/);
+    const itemLista = linea.match(/^\s*[-*](?:\s+(.*))?$/);
     if (itemLista) {
       cerrarParrafo();
-      lista.push(itemLista[1]);
+      lista.push((itemLista[1] || "").trim());
       continue;
     }
     if (!linea.trim()) {
@@ -95,7 +105,25 @@ export function MarkdownLite({
   cerrarParrafo();
 
   if (!bloques.length) {
-    return <p className={`text-tinta-suave italic ${className}`}>Sin descripción.</p>;
+    return (
+      <p
+        className={`text-tinta-suave italic ${
+          compacto ? "text-[11px]" : "text-xs"
+        } ${className}`}
+      >
+        Sin descripción.
+      </p>
+    );
   }
-  return <div className={`space-y-2 text-xs leading-relaxed text-tinta ${className}`}>{bloques}</div>;
+  return (
+    <div
+      className={`${
+        compacto
+          ? "space-y-1 text-[11px] leading-snug text-tinta-suave"
+          : "space-y-2 text-xs leading-relaxed text-tinta"
+      } ${className}`}
+    >
+      {bloques}
+    </div>
+  );
 }
