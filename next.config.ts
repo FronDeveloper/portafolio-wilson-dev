@@ -26,7 +26,8 @@ const contentSecurityPolicy = [
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  "img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com",
+  // Portadas y fondos admiten imágenes por URL (cualquier dominio) y data: (subidas locales).
+  "img-src 'self' data: blob: https: http:",
   "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com",
   "frame-src https://www.facebook.com",
 ].join("; ");

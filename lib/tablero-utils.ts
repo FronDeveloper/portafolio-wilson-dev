@@ -85,9 +85,28 @@ export function esColorHex(valor: unknown): valor is string {
   return typeof valor === "string" && /^#[0-9a-fA-F]{6}$/.test(valor.trim());
 }
 
+/** Límite de una imagen local incrustada como data URL (caracteres). */
+export const MAX_IMAGEN_DATA_URL = 1_100_000;
+
+const DATA_URL_IMAGEN_RE =
+  /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+
 /**
- * Normaliza un fondo/portada: color hex, degradado predefinido (`grad:*`) o
- * URL http(s). Devuelve null si está vacío o no es válido.
+ * Acepta únicamente imágenes raster incrustadas (PNG/JPEG/WebP/GIF) en
+ * base64 y con un tamaño acotado. Rechaza SVG y cualquier otro esquema.
+ */
+export function esDataUrlImagen(valor: unknown): valor is string {
+  return (
+    typeof valor === "string" &&
+    valor.length <= MAX_IMAGEN_DATA_URL &&
+    DATA_URL_IMAGEN_RE.test(valor)
+  );
+}
+
+/**
+ * Normaliza un fondo/portada: color hex, degradado predefinido (`grad:*`),
+ * URL http(s) o imagen local incrustada (data URL de imagen). Devuelve null
+ * si está vacío o no es válido.
  */
 export function normalizarFondo(valor: unknown): string | null {
   if (typeof valor !== "string") return null;
@@ -95,6 +114,7 @@ export function normalizarFondo(valor: unknown): string | null {
   if (!v) return null;
   if (esColorHex(v)) return v.toLowerCase();
   if (FONDOS_POR_ID.has(v)) return v;
+  if (esDataUrlImagen(v)) return v;
   return urlHttpSegura(v);
 }
 
@@ -113,6 +133,14 @@ export function estiloFondo(valor?: string | null): EstiloFondo | undefined {
   if (esColorHex(v)) return { backgroundColor: v.toLowerCase() };
   const grad = FONDOS_POR_ID.get(v);
   if (grad) return { backgroundImage: grad.css };
+  if (esDataUrlImagen(v)) {
+    return {
+      backgroundImage: `url("${v}")`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+    };
+  }
   const url = urlHttpSegura(v);
   if (url) {
     return {

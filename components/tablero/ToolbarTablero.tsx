@@ -8,6 +8,7 @@ import {
   contrasteTexto,
   normalizarFondo,
 } from "@/lib/tablero-utils";
+import { comprimirImagen } from "@/lib/tablero-imagen";
 
 interface ToolbarTableroProps {
   etiquetas: EtiquetaProyecto[];
@@ -64,6 +65,7 @@ export function ToolbarTablero({
   const [fondoUrl, setFondoUrl] = useState("");
   const [fondoError, setFondoError] = useState("");
   const [fondoColor, setFondoColor] = useState("#1d4ed8");
+  const [fondoSubiendo, setFondoSubiendo] = useState(false);
   const etiquetasRef = useRef<HTMLDivElement>(null);
   const vencimientoRef = useRef<HTMLDivElement>(null);
   const fondoRef = useRef<HTMLDivElement>(null);
@@ -89,12 +91,35 @@ export function ToolbarTablero({
     if (!onCambiarFondo) return;
     const normalizado = valor ? normalizarFondo(valor) : null;
     if (valor && !normalizado) {
-      setFondoError("Usa un color, un degradado o una URL de imagen http(s).");
+      setFondoError(
+        "Usa un color, un degradado, una URL de imagen http(s) o sube una imagen."
+      );
       return;
     }
     setFondoError("");
     setFondoUrl("");
     onCambiarFondo(normalizado);
+  };
+
+  const subirFondoArchivo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!archivo) return;
+    setFondoSubiendo(true);
+    setFondoError("");
+    try {
+      const dataUrl = await comprimirImagen(archivo, {
+        maxLado: 1920,
+        maxChars: 1_000_000,
+      });
+      aplicarFondo(dataUrl);
+    } catch (err) {
+      setFondoError(
+        err instanceof Error ? err.message : "No se pudo procesar la imagen."
+      );
+    } finally {
+      setFondoSubiendo(false);
+    }
   };
 
   const toggleEtiqueta = (id: string) => {
@@ -426,6 +451,27 @@ export function ToolbarTablero({
                 >
                   Aplicar
                 </button>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <label
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-borde px-2.5 py-1.5 text-[11px] font-medium text-tinta transition hover:border-acento/60 hover:bg-acento/5 focus-within:ring-2 focus-within:ring-acento/40 ${
+                    fondoSubiendo ? "pointer-events-none opacity-50" : ""
+                  }`}
+                >
+                  <span aria-hidden="true">📁</span>
+                  {fondoSubiendo ? "Procesando…" : "Subir imagen local"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="sr-only"
+                    disabled={fondoSubiendo}
+                    onChange={subirFondoArchivo}
+                    aria-label="Subir imagen local para el fondo del tablero"
+                  />
+                </label>
+                <span className="text-[10px] text-tinta-suave">
+                  PNG, JPG, WebP o GIF
+                </span>
               </div>
               {fondoError ? (
                 <p className="mt-1 text-[10px] text-red-700" role="alert">

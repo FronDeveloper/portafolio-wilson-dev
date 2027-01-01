@@ -35,7 +35,7 @@ export interface TableroColaborador {
   proyectoId: string;
   usuarioId: string;
   nombre: string;
-  /** Fondo personalizado: hex, `grad:*` o URL de imagen http(s). */
+  /** Fondo personalizado: hex, `grad:*`, URL de imagen http(s) o data URL de imagen local. */
   fondo?: string;
   creadoEn: string;
 }
@@ -84,7 +84,7 @@ export interface TarjetaTablero {
   hitoMacroId?: string;
   titulo: string;
   descripcion: string;
-  /** Portada de la tarjeta: hex, `grad:*` o URL de imagen http(s). */
+  /** Portada de la tarjeta: hex, `grad:*`, URL de imagen http(s) o data URL de imagen local. */
   portada?: string;
   orden: number;
   fechaInicio?: string;

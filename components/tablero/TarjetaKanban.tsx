@@ -107,7 +107,7 @@ export function TarjetaKanban({
     >
       {portadaEstilo ? (
         <div
-          className="-mx-3 -mt-3 mb-2.5 h-20 w-[calc(100%+1.5rem)]"
+          className="-mx-3 -mt-3 mb-3 aspect-square w-[calc(100%+1.5rem)] overflow-hidden"
           style={portadaEstilo}
           aria-hidden="true"
         />

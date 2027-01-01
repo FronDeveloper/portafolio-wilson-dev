@@ -154,7 +154,7 @@ export async function POST(request: Request) {
     const p = normalizarFondo(body.portada);
     if (!p) {
       return errorJson(
-        "Portada inválida. Usa un color, un degradado o una URL de imagen http(s).",
+        "Portada inválida. Usa un color, un degradado, una URL de imagen http(s) o una imagen local.",
         400
       );
     }
@@ -304,7 +304,7 @@ export async function PATCH(request: Request) {
     const portada = normalizarFondo(body.portada);
     if (body.portada && !portada) {
       return errorJson(
-        "Portada inválida. Usa un color, un degradado o una URL de imagen http(s).",
+        "Portada inválida. Usa un color, un degradado, una URL de imagen http(s) o una imagen local.",
         400
       );
     }

@@ -77,7 +77,8 @@ export async function POST(request: Request) {
 /**
  * PATCH /api/panel/tablero
  * Body: { proyectoId, nombre?, fondo? }. Personaliza el tablero: nombre o
- * fondo (color hex, degradado `grad:*` o URL de imagen http(s); vacío lo quita).
+ * fondo (color hex, degradado `grad:*`, URL de imagen http(s) o data URL de
+ * imagen local; vacío lo quita).
  */
 export async function PATCH(request: Request) {
   const body = await leerJson(request);
@@ -96,7 +97,7 @@ export async function PATCH(request: Request) {
     const fondo = normalizarFondo(body.fondo);
     if (body.fondo && !fondo) {
       return errorJson(
-        "Fondo inválido. Usa un color, un degradado o una URL de imagen http(s).",
+        "Fondo inválido. Usa un color, un degradado, una URL de imagen http(s) o una imagen local.",
         400
       );
     }

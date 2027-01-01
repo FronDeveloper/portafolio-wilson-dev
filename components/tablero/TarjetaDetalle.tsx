@@ -17,6 +17,7 @@ import {
   iniciales,
   urlHttpSegura,
 } from "@/lib/tablero-utils";
+import { comprimirImagen } from "@/lib/tablero-imagen";
 import { EditorDescripcion, type EditorDescripcionHandle } from "./EditorDescripcion";
 import { EtiquetaChip } from "./EtiquetaChip";
 import { MarkdownLite } from "./MarkdownLite";
@@ -179,6 +180,7 @@ export function TarjetaDetalle({
 
   const [portadaUrl, setPortadaUrl] = useState("");
   const [portadaError, setPortadaError] = useState("");
+  const [portadaSubiendo, setPortadaSubiendo] = useState(false);
 
   const [adjUrl, setAdjUrl] = useState("");
   const [adjNombre, setAdjNombre] = useState("");
@@ -243,6 +245,7 @@ export function TarjetaDetalle({
     setMenciones(null);
     setPortadaUrl("");
     setPortadaError("");
+    setPortadaSubiendo(false);
   }, [tarjeta.id]);
 
   // Bloqueo de scroll, foco inicial, trampa de foco y restauración al cerrar.
@@ -349,6 +352,30 @@ export function TarjetaDetalle({
     setPortadaError("");
     setPortadaUrl("");
     void onActualizar?.({ portada: url });
+  };
+
+  const subirPortadaArchivo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!archivo) return;
+    setPortadaSubiendo(true);
+    setPortadaError("");
+    try {
+      const dataUrl = await comprimirImagen(archivo, {
+        maxLado: 640,
+        maxChars: 320_000,
+      });
+      const ok = await onActualizar?.({ portada: dataUrl });
+      if (ok === false) {
+        setPortadaError("No se pudo guardar la portada. Intenta de nuevo.");
+      }
+    } catch (err) {
+      setPortadaError(
+        err instanceof Error ? err.message : "No se pudo procesar la imagen."
+      );
+    } finally {
+      setPortadaSubiendo(false);
+    }
   };
 
   const guardarChecklist = (items: ChecklistItem[]) => {
@@ -652,7 +679,7 @@ export function TarjetaDetalle({
               </h3>
               {tarjeta.portada ? (
                 <div
-                  className="mb-2 h-20 w-full rounded-xl border border-borde"
+                  className="mb-2 aspect-square w-40 max-w-full overflow-hidden rounded-xl border border-borde"
                   style={estiloFondo(tarjeta.portada)}
                   role="img"
                   aria-label="Portada actual de la tarjeta"
@@ -673,7 +700,7 @@ export function TarjetaDetalle({
                         aria-label={`Portada ${f.nombre}`}
                         aria-pressed={tarjeta.portada === f.id}
                         title={f.nombre}
-                        className={`h-7 w-11 rounded-md border-2 transition ${
+                        className={`h-9 w-9 rounded-lg border-2 transition ${
                           tarjeta.portada === f.id
                             ? "border-tinta"
                             : "border-transparent hover:border-borde-fuerte"
@@ -735,6 +762,27 @@ export function TarjetaDetalle({
                         Quitar
                       </button>
                     ) : null}
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <label
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-borde px-3 py-1.5 text-[11px] font-medium text-tinta transition hover:border-acento/60 hover:bg-acento/5 focus-within:ring-2 focus-within:ring-acento/40 ${
+                        portadaSubiendo ? "pointer-events-none opacity-50" : ""
+                      }`}
+                    >
+                      <span aria-hidden="true">📁</span>
+                      {portadaSubiendo ? "Procesando…" : "Subir imagen local"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        className="sr-only"
+                        disabled={portadaSubiendo}
+                        onChange={subirPortadaArchivo}
+                        aria-label="Subir imagen de portada desde tu equipo"
+                      />
+                    </label>
+                    <span className="text-[10px] text-tinta-suave">
+                      PNG, JPG, WebP o GIF · se optimiza al guardar
+                    </span>
                   </div>
                   {portadaError ? (
                     <p className="mt-1 text-[10px] text-red-700" role="alert">

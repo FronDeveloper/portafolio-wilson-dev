@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { TableroColaborador } from "@/components/tablero/TableroColaborador";
 import { VistaSeguimiento } from "@/components/tablero/VistaSeguimiento";
+import { estiloFondo } from "@/lib/tablero-utils";
 
 /**
  * /panel/proyectos — administración del portal de clientes.
@@ -188,6 +189,12 @@ export default function PanelProyectosPage() {
   const [errorCarga, setErrorCarga] = useState("");
   const [proyectos, setProyectos] = useState<Proyecto[]>([]);
   const [toast, setToast] = useState("");
+  // Fondo del tablero del colaborador activo: se pinta en toda la página.
+  const [fondoVista, setFondoVista] = useState<string | null>(null);
+  const estiloBasePagina = estiloFondo(fondoVista);
+  const estiloPagina = estiloBasePagina
+    ? { ...estiloBasePagina, backgroundAttachment: "fixed" as const }
+    : undefined;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -533,7 +540,10 @@ export default function PanelProyectosPage() {
   }
 
   return (
-    <main className="min-h-screen bg-fondo">
+    <main
+      className={`min-h-screen ${fondoVista ? "" : "bg-fondo"}`}
+      style={estiloPagina}
+    >
       <div
         className={`mx-auto px-4 py-8 sm:py-10 ${
           tab === "tablero" || tab === "mi-tablero" || tab === "seguimiento"
@@ -542,7 +552,13 @@ export default function PanelProyectosPage() {
         }`}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 mb-6 ${
+            fondoVista
+              ? "rounded-2xl bg-superficie/80 px-4 py-3 backdrop-blur-sm"
+              : ""
+          }`}
+        >
           <div>
             <h1 className="text-tinta text-lg sm:text-xl font-semibold">
               Portal de clientes <span className="text-acento">· privado</span>
@@ -588,7 +604,11 @@ export default function PanelProyectosPage() {
 
         {/* Tabs */}
         <div
-          className="flex flex-wrap gap-2 mb-6"
+          className={`flex flex-wrap gap-2 mb-6 ${
+            fondoVista
+              ? "w-fit rounded-2xl bg-superficie/80 px-3 py-2 backdrop-blur-sm"
+              : ""
+          }`}
           role="tablist"
           aria-label="Secciones del portal"
         >
@@ -675,6 +695,7 @@ export default function PanelProyectosPage() {
             usuario={yo}
             usuarios={usuarios}
             onToast={showToast}
+            onFondoVista={setFondoVista}
           />
         )}
 
@@ -686,7 +707,13 @@ export default function PanelProyectosPage() {
           <ConfigCobros onToast={showToast} />
         )}
 
-        <p className="text-tinta-suave text-[11px] text-center mt-10 pb-6">
+        <p
+          className={`text-tinta-suave text-[11px] text-center mt-10 pb-6 ${
+            fondoVista
+              ? "mx-auto w-fit rounded-full bg-superficie/80 px-3 py-1 backdrop-blur-sm"
+              : ""
+          }`}
+        >
           Panel privado · no indexado · los enlaces de cada cliente son únicos
         </p>
       </div>

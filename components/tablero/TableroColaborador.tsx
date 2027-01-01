@@ -23,7 +23,6 @@ import {
   coincideVencimiento,
   esColumnaHecha,
   estaVencida,
-  estiloFondo,
   fechaCortaTablero,
   inferirTipoAdjunto,
   normalizarTexto,
@@ -79,6 +78,8 @@ interface TableroColaboradorProps {
   usuario: UsuarioMini | null;
   usuarios: UsuarioMini[];
   onToast: (msg: string) => void;
+  /** Informa el fondo del tablero activo para pintarlo en toda la página. */
+  onFondoVista?: (fondo: string | null) => void;
 }
 
 interface NuevaTarjetaInput {
@@ -107,6 +108,7 @@ export function TableroColaborador({
   usuario,
   usuarios,
   onToast,
+  onFondoVista,
 }: TableroColaboradorProps) {
   const claveProyecto = `indexxel-tablero-proyecto:${usuario?.id || "anon"}`;
 
@@ -222,6 +224,17 @@ export function TableroColaborador({
     }
     void cargar(proyectoId);
   }, [proyectoId, cargar]);
+
+  // El fondo del tablero activo se pinta en toda la página (body/main).
+  useEffect(() => {
+    onFondoVista?.(tablero?.fondo ?? null);
+  }, [tablero?.fondo, onFondoVista]);
+  useEffect(
+    () => () => {
+      onFondoVista?.(null);
+    },
+    [onFondoVista]
+  );
 
   const proyectoActual = proyectos.find((p) => p.id === proyectoId);
 
@@ -1175,14 +1188,7 @@ export function TableroColaborador({
             onDragEnd={dnd.handleDragEnd}
             onDragCancel={dnd.handleDragCancel}
           >
-            <div
-              className={`flex flex-col gap-3 lg:flex-row lg:items-start ${
-                tablero?.fondo
-                  ? "-mx-1 rounded-2xl border border-borde p-3 shadow-inner sm:mx-0"
-                  : ""
-              }`}
-              style={estiloFondo(tablero?.fondo)}
-            >
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
               {vista === "tablero" ? (
                 <TableroKanban
                   columnas={columnasOrdenadas}
