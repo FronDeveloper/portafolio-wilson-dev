@@ -85,6 +85,8 @@ export function TarjetaKanban({
       style={style}
       data-tarjeta-id={tarjeta.id}
       data-columna-id={tarjeta.columnaId}
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
       {...attributes}
       {...listeners}
       role="button"
@@ -107,8 +109,10 @@ export function TarjetaKanban({
     >
       {portadaEstilo ? (
         <div
-          className="-mx-3 -mt-3 mb-3 aspect-square w-[calc(100%+1.5rem)] overflow-hidden"
+          className="pointer-events-none -mx-3 -mt-3 mb-3 aspect-square w-[calc(100%+1.5rem)] overflow-hidden"
           style={portadaEstilo}
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
           aria-hidden="true"
         />
       ) : null}

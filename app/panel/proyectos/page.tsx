@@ -541,7 +541,7 @@ export default function PanelProyectosPage() {
 
   return (
     <main
-      className={`min-h-screen ${fondoVista ? "" : "bg-fondo"}`}
+      className={`tablero-sin-arrastre min-h-screen ${fondoVista ? "" : "bg-fondo"}`}
       style={estiloPagina}
     >
       <div

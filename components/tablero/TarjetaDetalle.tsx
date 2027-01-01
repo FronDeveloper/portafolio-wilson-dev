@@ -520,7 +520,8 @@ export function TarjetaDetalle({
         aria-modal="true"
         aria-labelledby="detalle-titulo"
         tabIndex={-1}
-        className="relative max-h-[calc(100dvh-1rem)] w-full max-w-[1080px] overflow-y-auto rounded-2xl border border-borde bg-superficie shadow-2xl focus:outline-none sm:max-h-[calc(100dvh-3rem)]"
+        onDragStart={(e) => e.preventDefault()}
+        className="tablero-sin-arrastre relative max-h-[calc(100dvh-1rem)] w-full max-w-[1080px] overflow-y-auto rounded-2xl border border-borde bg-superficie shadow-2xl focus:outline-none sm:max-h-[calc(100dvh-3rem)]"
       >
         {/* Cabecera de color (estilo Trello) */}
         <div
@@ -683,6 +684,8 @@ export function TarjetaDetalle({
                   style={estiloFondo(tarjeta.portada)}
                   role="img"
                   aria-label="Portada actual de la tarjeta"
+                  draggable={false}
+                  onDragStart={(e) => e.preventDefault()}
                 />
               ) : null}
               {soloLectura ? (

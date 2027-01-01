@@ -1044,7 +1044,10 @@ export function TableroColaborador({
   }
 
   return (
-    <div>
+    <div
+      className="tablero-sin-arrastre"
+      onDragStart={(e) => e.preventDefault()}
+    >
       {/* Selector de proyecto */}
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         {proyectos.length > 1 ? (
