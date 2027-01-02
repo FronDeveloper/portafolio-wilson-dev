@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   // registre (las builds fallan la primera ejecución con SecurityFatalError).
   experimental: {
     agentUpgrade: "security",
+    // 404 global con múltiples layouts raíz (app/(es) y app/(en)).
+    globalNotFound: true,
   },
   poweredByHeader: false,
   compress: true,
