@@ -37,19 +37,26 @@ export default function ProjectCard({
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-borde bg-superficie transition hover:border-acento"
       >
         <Link href={link} className="block shrink-0" tabIndex={-1} aria-hidden="true">
-          <div className="relative aspect-video w-full overflow-hidden">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-slate-100 via-white to-slate-200 p-3 sm:p-4">
             <motion.div
-              variants={{ hidden: { scale: 1.14 }, visible: { scale: 1 } }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0"
+              variants={{ hidden: { opacity: 0, y: 12, scale: 1.02 }, visible: { opacity: 1, y: 0, scale: 1 } }}
+              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.16)]"
             >
-              <Image
-                src={image}
-                alt=""
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 hover:scale-105"
-              />
+              <div className="flex h-6 items-center gap-1.5 border-b border-slate-200 bg-white px-3">
+                <span className="h-2 w-2 rounded-full bg-slate-300" />
+                <span className="h-2 w-2 rounded-full bg-slate-300" />
+                <span className="h-2 w-2 rounded-full bg-slate-300" />
+              </div>
+              <div className="relative h-[calc(100%-1.5rem)] w-full overflow-hidden bg-slate-50">
+                <Image
+                  src={image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-contain object-top transition-transform duration-500 hover:scale-[1.02]"
+                />
+              </div>
             </motion.div>
             {badge && (
               <span

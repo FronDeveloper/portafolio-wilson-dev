@@ -68,15 +68,24 @@ export default function ProyectoDetalle({
           {c.description}
         </p>
 
-        <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-2xl border border-borde">
-          <Image
-            src={proyecto.image}
-            alt={c.title}
-            fill
-            sizes="(max-width: 896px) 100vw, 896px"
-            className="object-cover object-top"
-            priority
-          />
+        <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-borde bg-gradient-to-br from-slate-100 via-white to-slate-200 p-3 sm:p-5">
+          <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_18px_38px_rgba(15,23,42,0.16)]">
+            <div className="flex h-8 items-center gap-1.5 border-b border-slate-200 bg-white px-4">
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+            </div>
+            <div className="relative h-[calc(100%-2rem)] w-full overflow-hidden bg-slate-50">
+              <Image
+                src={proyecto.image}
+                alt={c.title}
+                fill
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-contain object-top"
+                priority
+              />
+            </div>
+          </div>
         </div>
 
         <div className="mt-10 grid gap-8 md:grid-cols-2">
