@@ -229,28 +229,12 @@ export function useTableroDnD({
       if (!targetCol) return;
       setColumnaDestacadaId(targetCol);
 
-      const actual = tarjetasRef.current;
-      const activa = actual.find((t) => t.id === cardId);
-      if (!activa) return;
-
-      // Solo se previsualiza al cruzar a otra columna; dentro de la misma
-      // columna dnd-kit ya anima el desplazamiento con transform.
-      if (activa.columnaId === targetCol) return;
-
-      let antesDe: string | null = null;
-      const overCardId = cardIdDe(overStr);
-      if (overCardId && overCardId !== cardId) antesDe = overCardId;
-      const siguiente = moverTarjetaAntesDe(
-        columnasRef.current,
-        actual,
-        cardId,
-        targetCol,
-        antesDe
-      );
-      tarjetasRef.current = siguiente;
-      setTarjetas(siguiente);
+      // El estado no se modifica durante `onDragOver`. El movimiento se
+      // calcula una sola vez en `onDragEnd` usando el snapshot original.
+      // Esto evita renders intermedios con la tarjeta duplicada o en una
+      // columna incompleta, algo especialmente sensible con portadas grandes.
     },
-    [resolverColumna, setTarjetas]
+    [resolverColumna]
   );
 
   const limpiarArrastre = useCallback(() => {
