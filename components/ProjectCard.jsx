@@ -32,6 +32,15 @@ export default function ProjectCard({
     verde: "bg-gradient-to-br from-emerald-100 via-white to-lime-100",
     neutro: "bg-gradient-to-br from-slate-100 via-white to-slate-200",
   }[visualTheme] || "bg-gradient-to-br from-slate-100 via-white to-slate-200";
+  const projectHost = liveUrl
+    ? (() => {
+        try {
+          return new URL(liveUrl).hostname.replace(/^www\./, "");
+        } catch {
+          return null;
+        }
+      })()
+    : null;
 
   return (
     <SpotlightCard className="h-full rounded-2xl" maxTilt={2}>
@@ -45,17 +54,25 @@ export default function ProjectCard({
       >
         <Link href={link} className="block shrink-0" tabIndex={-1} aria-hidden="true">
           <div className={`relative aspect-[16/10] w-full overflow-hidden ${stageTheme} p-3 sm:p-4`}>
+            <div className="pointer-events-none absolute inset-x-8 top-5 h-24 rounded-full bg-white/70 blur-3xl" />
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12, scale: 1.02 }, visible: { opacity: 1, y: 0, scale: 1 } }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
               className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.16)]"
             >
-              <div className="flex h-6 items-center gap-1.5 border-b border-slate-200 bg-white px-3">
-                <span className="h-2 w-2 rounded-full bg-slate-300" />
-                <span className="h-2 w-2 rounded-full bg-slate-300" />
-                <span className="h-2 w-2 rounded-full bg-slate-300" />
+              <div className="flex h-7 items-center justify-between border-b border-slate-200 bg-white px-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-slate-300" />
+                  <span className="h-2 w-2 rounded-full bg-slate-300" />
+                  <span className="h-2 w-2 rounded-full bg-slate-300" />
+                </div>
+                {projectHost && (
+                  <span className="max-w-[58%] truncate text-[9px] font-medium tracking-wide text-slate-400">
+                    {projectHost}
+                  </span>
+                )}
               </div>
-              <div className="relative h-[calc(100%-1.5rem)] w-full overflow-hidden bg-slate-50">
+              <div className="relative h-[calc(100%-1.75rem)] w-full overflow-hidden bg-slate-50">
                 <Image
                   src={image}
                   alt=""
@@ -67,7 +84,7 @@ export default function ProjectCard({
             </motion.div>
             {badge && (
               <span
-                className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur ${
+                className={`absolute left-5 top-5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur ${
                   badge.tipo === "caso"
                     ? "bg-emerald-500/95 text-white"
                     : "bg-white/95 text-navy-950"

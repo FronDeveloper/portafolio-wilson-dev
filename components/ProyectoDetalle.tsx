@@ -42,6 +42,15 @@ export default function ProyectoDetalle({
     verde: "bg-gradient-to-br from-emerald-100 via-white to-lime-100",
     neutro: "bg-gradient-to-br from-slate-100 via-white to-slate-200",
   }[proyecto.temaVisual || "neutro"];
+  const projectHost = proyecto.liveUrl
+    ? (() => {
+        try {
+          return new URL(proyecto.liveUrl).hostname.replace(/^www\./, "");
+        } catch {
+          return null;
+        }
+      })()
+    : null;
 
   const otros = PROYECTOS_CONTENIDO.filter(
     (p) => p.slug !== proyecto.slug && p.tipo === proyecto.tipo
@@ -75,13 +84,21 @@ export default function ProyectoDetalle({
         </p>
 
         <div className={`relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-borde ${stageTheme} p-3 sm:p-5`}>
+          <div className="pointer-events-none absolute inset-x-16 top-8 h-32 rounded-full bg-white/70 blur-3xl" />
           <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_18px_38px_rgba(15,23,42,0.16)]">
-            <div className="flex h-8 items-center gap-1.5 border-b border-slate-200 bg-white px-4">
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+            <div className="flex h-9 items-center justify-between border-b border-slate-200 bg-white px-4">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+              </div>
+              {projectHost && (
+                <span className="truncate text-[10px] font-medium tracking-wide text-slate-400">
+                  {projectHost}
+                </span>
+              )}
             </div>
-            <div className="relative h-[calc(100%-2rem)] w-full overflow-hidden bg-slate-50">
+            <div className="relative h-[calc(100%-2.25rem)] w-full overflow-hidden bg-slate-50">
               <Image
                 src={proyecto.image}
                 alt={c.title}
@@ -93,6 +110,11 @@ export default function ProyectoDetalle({
             </div>
           </div>
         </div>
+        {projectHost && (
+          <p className="mt-3 text-center text-xs font-medium tracking-wide text-tinta-suave">
+            {esCaso ? (locale === "en" ? "Live project" : "Proyecto publicado") : (locale === "en" ? "Product preview" : "Vista del producto")} · {projectHost}
+          </p>
+        )}
 
         {proyecto.gallery && proyecto.gallery.length > 0 && (
           <section className="mt-10" aria-labelledby="galeria-proyecto">
