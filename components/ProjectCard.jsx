@@ -17,6 +17,7 @@ export default function ProjectCard({
   facts = [],
   link,
   image,
+  visualTheme = "neutro",
   liveUrl = null,
   badge = null,
   incluyeLabel = "Qué incluye",
@@ -25,6 +26,12 @@ export default function ProjectCard({
   headingLevel = "h3",
 }) {
   const CardTitle = headingLevel;
+  const stageTheme = {
+    azul: "bg-gradient-to-br from-blue-100 via-white to-cyan-100",
+    oscuro: "bg-gradient-to-br from-slate-200 via-slate-100 to-rose-100",
+    verde: "bg-gradient-to-br from-emerald-100 via-white to-lime-100",
+    neutro: "bg-gradient-to-br from-slate-100 via-white to-slate-200",
+  }[visualTheme] || "bg-gradient-to-br from-slate-100 via-white to-slate-200";
 
   return (
     <SpotlightCard className="h-full rounded-2xl" maxTilt={2}>
@@ -37,7 +44,7 @@ export default function ProjectCard({
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-borde bg-superficie transition hover:border-acento"
       >
         <Link href={link} className="block shrink-0" tabIndex={-1} aria-hidden="true">
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-slate-100 via-white to-slate-200 p-3 sm:p-4">
+          <div className={`relative aspect-[16/10] w-full overflow-hidden ${stageTheme} p-3 sm:p-4`}>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12, scale: 1.02 }, visible: { opacity: 1, y: 0, scale: 1 } }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}

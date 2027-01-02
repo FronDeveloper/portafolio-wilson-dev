@@ -14,6 +14,7 @@
 import type { Locale } from "./i18n";
 
 export type TipoProyectoPublico = "caso" | "solucion";
+export type TemaVisualProyecto = "azul" | "oscuro" | "verde" | "neutro";
 
 export interface ProyectoContenido {
   title: string;
@@ -27,6 +28,7 @@ export interface ProyectoItem {
   slug: string;
   image: string;
   gallery?: string[];
+  temaVisual?: TemaVisualProyecto;
   liveUrl?: string;
   tipo: TipoProyectoPublico;
   es: ProyectoContenido;
@@ -71,6 +73,7 @@ export const PROYECTOS_CONTENIDO: ProyectoItem[] = [
   {
     slug: "pisarte",
     image: "/images/pisarte.jpg",
+    temaVisual: "oscuro",
     liveUrl: "https://pisarteoficial.com",
     tipo: "caso",
     es: {
@@ -105,6 +108,7 @@ export const PROYECTOS_CONTENIDO: ProyectoItem[] = [
   {
     slug: "faebo",
     image: "/images/faebo.jpg",
+    temaVisual: "verde",
     liveUrl: "https://fundacionfaebo.com",
     tipo: "caso",
     es: {
@@ -145,6 +149,7 @@ export const PROYECTOS_CONTENIDO: ProyectoItem[] = [
       "/images/flowbill-invoices.png",
       "/images/flowbill-portal-client.png",
     ],
+    temaVisual: "azul",
     liveUrl: "https://flowbill-web.vercel.app",
     tipo: "solucion",
     es: {
@@ -247,6 +252,7 @@ export const PROYECTOS_CONTENIDO: ProyectoItem[] = [
   {
     slug: "saberly",
     image: "/images/saberly.jpg",
+    temaVisual: "azul",
     liveUrl: "https://saberly.co",
     tipo: "solucion",
     es: {

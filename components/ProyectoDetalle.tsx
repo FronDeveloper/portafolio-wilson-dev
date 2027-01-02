@@ -36,6 +36,12 @@ export default function ProyectoDetalle({
   const liveLabel = esEnVivo ? t.verEnVivo : t.probarDemo;
   const contacto = rutaLocalizada(locale, "/contact");
   const proyectosHref = rutaLocalizada(locale, "/projects");
+  const stageTheme = {
+    azul: "bg-gradient-to-br from-blue-100 via-white to-cyan-100",
+    oscuro: "bg-gradient-to-br from-slate-200 via-slate-100 to-rose-100",
+    verde: "bg-gradient-to-br from-emerald-100 via-white to-lime-100",
+    neutro: "bg-gradient-to-br from-slate-100 via-white to-slate-200",
+  }[proyecto.temaVisual || "neutro"];
 
   const otros = PROYECTOS_CONTENIDO.filter(
     (p) => p.slug !== proyecto.slug && p.tipo === proyecto.tipo
@@ -68,7 +74,7 @@ export default function ProyectoDetalle({
           {c.description}
         </p>
 
-        <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-borde bg-gradient-to-br from-slate-100 via-white to-slate-200 p-3 sm:p-5">
+        <div className={`relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-borde ${stageTheme} p-3 sm:p-5`}>
           <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_18px_38px_rgba(15,23,42,0.16)]">
             <div className="flex h-8 items-center gap-1.5 border-b border-slate-200 bg-white px-4">
               <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />

@@ -87,6 +87,7 @@ export default function Projects({
               facts={c.facts}
               link={rutaLocalizada(locale, `/projects/${p.slug}`)}
               image={p.image}
+              visualTheme={p.temaVisual}
               liveUrl={p.liveUrl}
               badge={{
                 tipo: p.tipo,
