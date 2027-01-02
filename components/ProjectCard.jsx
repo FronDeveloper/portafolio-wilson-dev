@@ -17,7 +17,6 @@ export default function ProjectCard({
   facts = [],
   link,
   image,
-  visualTheme = "neutro",
   liveUrl = null,
   badge = null,
   incluyeLabel = "Qué incluye",
@@ -26,12 +25,6 @@ export default function ProjectCard({
   headingLevel = "h3",
 }) {
   const CardTitle = headingLevel;
-  const stageTheme = {
-    azul: "bg-gradient-to-br from-blue-100 via-white to-cyan-100",
-    oscuro: "bg-gradient-to-br from-slate-200 via-slate-100 to-rose-100",
-    verde: "bg-gradient-to-br from-emerald-100 via-white to-lime-100",
-    neutro: "bg-gradient-to-br from-slate-100 via-white to-slate-200",
-  }[visualTheme] || "bg-gradient-to-br from-slate-100 via-white to-slate-200";
   const projectHost = liveUrl
     ? (() => {
         try {
@@ -53,34 +46,25 @@ export default function ProjectCard({
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-borde bg-superficie transition hover:border-acento"
       >
         <Link href={link} className="block shrink-0" tabIndex={-1} aria-hidden="true">
-          <div className={`relative aspect-[16/10] w-full overflow-hidden ${stageTheme} p-3 sm:p-4`}>
-            <div className="pointer-events-none absolute inset-x-8 top-5 h-24 rounded-full bg-white/70 blur-3xl" />
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12, scale: 1.02 }, visible: { opacity: 1, y: 0, scale: 1 } }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.16)]"
+              className="relative h-full w-full overflow-hidden rounded-xl bg-white shadow-[0_14px_30px_rgba(15,23,42,0.16)]"
             >
-              <div className="flex h-7 items-center justify-between border-b border-slate-200 bg-white px-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-slate-300" />
-                  <span className="h-2 w-2 rounded-full bg-slate-300" />
-                  <span className="h-2 w-2 rounded-full bg-slate-300" />
-                </div>
-                {projectHost && (
-                  <span className="max-w-[58%] truncate text-[9px] font-medium tracking-wide text-slate-400">
-                    {projectHost}
-                  </span>
-                )}
-              </div>
-              <div className="relative h-[calc(100%-1.75rem)] w-full overflow-hidden bg-slate-50">
-                <Image
-                  src={image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-contain object-top transition-transform duration-500 hover:scale-[1.02]"
-                />
-              </div>
+              <Image
+                src={image}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition-transform duration-500 hover:scale-[1.02]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent" />
+              {projectHost && (
+                <span className="absolute bottom-3 right-3 max-w-[65%] truncate rounded-full border border-white/40 bg-slate-950/55 px-2.5 py-1 text-[9px] font-medium tracking-wide text-white backdrop-blur-sm">
+                  {projectHost}
+                </span>
+              )}
             </motion.div>
             {badge && (
               <span

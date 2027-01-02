@@ -3,6 +3,7 @@ import ProyectoDetalle from "@/components/ProyectoDetalle";
 import {
   PROYECTOS_CONTENIDO,
   getContenidoProyecto,
+  getProyectoPortada,
   getProyectoContenido,
 } from "@/lib/proyectos-contenido";
 import { alternatesIdioma } from "@/lib/i18n";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: c.title,
       description: c.description,
       url: `/en/projects/${proyecto.slug}`,
-      images: [proyecto.image],
+      images: [getProyectoPortada(proyecto)],
     },
   };
 }

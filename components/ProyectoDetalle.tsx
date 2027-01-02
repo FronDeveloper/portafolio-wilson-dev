@@ -6,6 +6,7 @@ import Footer from "./Footer";
 import {
   PROYECTOS_CONTENIDO,
   getContenidoProyecto,
+  getProyectoPanoramica,
   getProyectoContenido,
 } from "@/lib/proyectos-contenido";
 import { rutaLocalizada, TEXTOS, type Locale } from "@/lib/i18n";
@@ -83,31 +84,18 @@ export default function ProyectoDetalle({
           {c.description}
         </p>
 
-        <div className={`relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-borde ${stageTheme} p-3 sm:p-5`}>
-          <div className="pointer-events-none absolute inset-x-16 top-8 h-32 rounded-full bg-white/70 blur-3xl" />
-          <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_18px_38px_rgba(15,23,42,0.16)]">
-            <div className="flex h-9 items-center justify-between border-b border-slate-200 bg-white px-4">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-              </div>
-              {projectHost && (
-                <span className="truncate text-[10px] font-medium tracking-wide text-slate-400">
-                  {projectHost}
-                </span>
-              )}
-            </div>
-            <div className="relative h-[calc(100%-2.25rem)] w-full overflow-hidden bg-slate-50">
-              <Image
-                src={proyecto.image}
-                alt={c.title}
-                fill
-                sizes="(max-width: 896px) 100vw, 896px"
-                className="object-contain object-top"
-                priority
-              />
-            </div>
+        <div className={`relative mt-8 aspect-[2/1] w-full overflow-hidden rounded-2xl border border-borde ${stageTheme} shadow-[0_18px_38px_rgba(15,23,42,0.16)]`}>
+          <Image
+            src={getProyectoPanoramica(proyecto)}
+            alt={c.title}
+            fill
+            sizes="(max-width: 896px) 100vw, 896px"
+            className="object-cover"
+            priority
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-transparent" />
+          <div className="absolute bottom-4 left-4 rounded-full border border-white/40 bg-slate-950/55 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+            {esCaso ? (locale === "en" ? "Success story" : "Caso de éxito") : (locale === "en" ? "Product showcase" : "Producto destacado")}
           </div>
         </div>
         {projectHost && (

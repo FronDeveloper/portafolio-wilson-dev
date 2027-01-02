@@ -16,6 +16,18 @@ import type { Locale } from "./i18n";
 export type TipoProyectoPublico = "caso" | "solucion";
 export type TemaVisualProyecto = "azul" | "oscuro" | "verde" | "neutro";
 
+const PORTADAS: Record<string, string> = {
+  "fuzychat-ai": "fuzychat-ai",
+  pisarte: "pisarte",
+  faebo: "faebo",
+  flowbill: "flowbill",
+  "minimo-studio": "minimo-studio",
+  "agenda-pro": "agenda-pro",
+  saberly: "saberly",
+  "insightai-dashboard": "insightai-dashboard",
+  rpg: "rpg-app",
+};
+
 export interface ProyectoContenido {
   title: string;
   description: string;
@@ -376,6 +388,16 @@ export function getContenidoProyecto(
   locale: Locale
 ): ProyectoContenido {
   return locale === "en" ? proyecto.en : proyecto.es;
+}
+
+export function getProyectoPortada(proyecto: ProyectoItem): string {
+  const archivo = PORTADAS[proyecto.slug];
+  return archivo ? `/images/portadas/${archivo}.webp` : proyecto.image;
+}
+
+export function getProyectoPanoramica(proyecto: ProyectoItem): string {
+  const archivo = PORTADAS[proyecto.slug];
+  return archivo ? `/images/panoramicas/${archivo}.webp` : getProyectoPortada(proyecto);
 }
 
 /** Slugs de proyectos con página de detalle propia en español. */

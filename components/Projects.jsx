@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import ProjectCard from "./ProjectCard";
-import { PROYECTOS_CONTENIDO, getContenidoProyecto } from "@/lib/proyectos-contenido";
+import { PROYECTOS_CONTENIDO, getContenidoProyecto, getProyectoPortada } from "@/lib/proyectos-contenido";
 import { rutaLocalizada, TEXTOS } from "@/lib/i18n";
 import { LineaAcento } from "./Reveal";
 
@@ -86,8 +86,7 @@ export default function Projects({
               description={c.description}
               facts={c.facts}
               link={rutaLocalizada(locale, `/projects/${p.slug}`)}
-              image={p.image}
-              visualTheme={p.temaVisual}
+              image={getProyectoPortada(p)}
               liveUrl={p.liveUrl}
               badge={{
                 tipo: p.tipo,

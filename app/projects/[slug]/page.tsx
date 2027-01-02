@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import ProyectoDetalle from "@/components/ProyectoDetalle";
 import {
   getContenidoProyecto,
+  getProyectoPortada,
   getProyectoContenido,
   PROYECTOS_CONTENIDO,
 } from "@/lib/proyectos-contenido";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: c.title,
       description: c.description,
       url: `/projects/${proyecto.slug}`,
-      images: [proyecto.image],
+      images: [getProyectoPortada(proyecto)],
     },
   };
 }
