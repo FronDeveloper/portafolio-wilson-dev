@@ -446,6 +446,30 @@ select:focus {
   animation: flotar 12s ease-in-out infinite;
 }
 
+/* Barra horizontal del tablero: discreta hasta que el usuario la necesita. */
+.tablero-scroll-horizontal {
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+}
+.tablero-scroll-horizontal::-webkit-scrollbar {
+  height: 7px;
+}
+.tablero-scroll-horizontal::-webkit-scrollbar-track {
+  background: transparent;
+}
+.tablero-scroll-horizontal::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+.tablero-scroll-horizontal:hover {
+  scrollbar-color: rgba(29, 78, 216, 0.72) transparent;
+}
+.tablero-scroll-horizontal:hover::-webkit-scrollbar-thumb,
+.tablero-scroll-horizontal::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 78, 216, 0.72);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="on"]) .marquee-track {
     animation: none;

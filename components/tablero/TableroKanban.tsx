@@ -61,7 +61,7 @@ export function TableroKanban({
     <div
       role="region"
       aria-label="Columnas del tablero"
-      className="flex h-full min-h-0 min-w-0 flex-1 items-stretch gap-3 overflow-x-auto pb-3"
+      className="tablero-scroll-horizontal -mb-1 flex h-full min-h-0 min-w-0 flex-1 items-stretch gap-3 overflow-x-auto pb-2"
     >
       <SortableContext
         items={columnas.map((c) => `col-${c.id}`)}
