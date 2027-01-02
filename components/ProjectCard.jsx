@@ -50,7 +50,7 @@ export default function ProjectCard({
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12, scale: 1.02 }, visible: { opacity: 1, y: 0, scale: 1 } }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              className="relative h-full w-full overflow-hidden rounded-xl bg-white shadow-[0_14px_30px_rgba(15,23,42,0.16)]"
+              className="relative h-full w-full overflow-hidden bg-white"
             >
               <Image
                 src={image}
@@ -60,27 +60,22 @@ export default function ProjectCard({
                 className="object-cover transition-transform duration-500 hover:scale-[1.02]"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent" />
-              {projectHost && (
-                <span className="absolute bottom-3 right-3 max-w-[65%] truncate rounded-full border border-white/40 bg-slate-950/55 px-2.5 py-1 text-[9px] font-medium tracking-wide text-white backdrop-blur-sm">
-                  {projectHost}
-                </span>
-              )}
             </motion.div>
-            {badge && (
-              <span
-                className={`absolute left-5 top-5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur ${
-                  badge.tipo === "caso"
-                    ? "bg-emerald-500/95 text-white"
-                    : "bg-white/95 text-navy-950"
-                }`}
-              >
-                {badge.label}
-              </span>
-            )}
           </div>
         </Link>
 
         <div className="flex flex-1 flex-col p-6 2xl:p-7">
+          {badge && (
+            <span
+              className={`mb-3 inline-flex w-fit rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
+                badge.tipo === "caso"
+                  ? "bg-emerald-500/15 text-emerald-700"
+                  : "bg-acento/10 text-acento"
+              }`}
+            >
+              {badge.label}
+            </span>
+          )}
           <CardTitle className="text-xl font-semibold leading-snug text-tinta">
             <Link href={link} className="transition hover:text-acento">
               {title}
@@ -121,7 +116,9 @@ export default function ProjectCard({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-acento hover:underline"
               >
-                {liveLabel} <FaArrowRight className="text-[10px]" aria-hidden="true" />
+                {liveLabel}
+                {projectHost && <span className="font-normal text-tinta-suave"> · {projectHost}</span>}
+                <FaArrowRight className="text-[10px]" aria-hidden="true" />
               </a>
             )}
             <Link

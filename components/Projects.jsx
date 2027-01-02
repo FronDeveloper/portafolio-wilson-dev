@@ -33,7 +33,7 @@ export default function Projects({
       : PROYECTOS_CONTENIDO;
   const mostrarVerTodos = Boolean(slugs || limite);
   const gridCols = slugs
-    ? "sm:grid-cols-2 xl:grid-cols-4"
+    ? "sm:grid-cols-2"
     : "sm:grid-cols-2 lg:grid-cols-3";
 
   const titulo = variante === "pagina" ? t.pageTitulo : t.homeTitulo;
