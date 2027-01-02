@@ -26,6 +26,7 @@ export interface ProyectoContenido {
 export interface ProyectoItem {
   slug: string;
   image: string;
+  gallery?: string[];
   liveUrl?: string;
   tipo: TipoProyectoPublico;
   es: ProyectoContenido;
@@ -138,6 +139,12 @@ export const PROYECTOS_CONTENIDO: ProyectoItem[] = [
   {
     slug: "flowbill",
     image: "/images/flowbill.jpg",
+    gallery: [
+      "/images/flowbill-dashboard.png",
+      "/images/flowbill-kanban.png",
+      "/images/flowbill-invoices.png",
+      "/images/flowbill-portal-client.png",
+    ],
     liveUrl: "https://flowbill-web.vercel.app",
     tipo: "solucion",
     es: {

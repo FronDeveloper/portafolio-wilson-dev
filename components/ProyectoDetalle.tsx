@@ -88,6 +88,41 @@ export default function ProyectoDetalle({
           </div>
         </div>
 
+        {proyecto.gallery && proyecto.gallery.length > 0 && (
+          <section className="mt-10" aria-labelledby="galeria-proyecto">
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <div>
+                <h2 id="galeria-proyecto" className="text-xl font-semibold">
+                  {locale === "en" ? "A closer look" : "Así se ve por dentro"}
+                </h2>
+                <p className="mt-1 text-sm text-tinta-suave">
+                  {locale === "en"
+                    ? "Real screens from the product, presented in context."
+                    : "Pantallas reales del producto, presentadas en contexto."}
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {proyecto.gallery.map((src, index) => (
+                <div
+                  key={src}
+                  className="overflow-hidden rounded-xl border border-borde bg-slate-100 p-2 shadow-sm"
+                >
+                  <div className="relative aspect-video overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <Image
+                      src={src}
+                      alt={`${c.title} ${locale === "en" ? "screen" : "pantalla"} ${index + 1}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-contain object-top"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <div className="mt-10 grid gap-8 md:grid-cols-2">
           <div className="rounded-2xl border border-borde bg-superficie p-6">
             <h2 className="mb-3 text-xl font-semibold">{t.reto}</h2>
